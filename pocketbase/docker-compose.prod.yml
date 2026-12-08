@@ -1,0 +1,21 @@
+# What Should We Watch? — PocketBase (Datenbank, Login, Echtzeit)
+#   Im Heimnetz   http://<server-ip>:8091      (Adminbereich: /_/)
+#   Öffentlich    über Tailscale Funnel (siehe README)
+#
+# Liegt auf dem Server unter /srv/docker/whatshouldwewatch,
+# die Daten unter /srv/appdata/whatshouldwewatch.
+# Aktualisieren: Dateien aus dem Repo (pocketbase/) hierher kopieren, dann
+#   docker compose up -d --build
+services:
+  pocketbase:
+    build: .
+    image: whatshouldwewatch-pocketbase
+    container_name: whatshouldwewatch
+    restart: unless-stopped
+    ports:
+      # aussen 8091, innen 8080
+      - "8091:8080"
+    volumes:
+      - /srv/appdata/whatshouldwewatch:/pb/pb_data
+    environment:
+      TZ: Europe/Berlin

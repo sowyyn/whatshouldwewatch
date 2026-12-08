@@ -5,7 +5,8 @@ FROM alpine:3
 ARG PB_VERSION=0.40.6
 ARG TARGETARCH=amd64
 
-RUN apk add --no-cache unzip ca-certificates
+# sqlite: für konsistente Backups im laufenden Betrieb (siehe backup.sh)
+RUN apk add --no-cache unzip ca-certificates sqlite
 
 ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_${TARGETARCH}.zip /tmp/pb.zip
 RUN unzip /tmp/pb.zip -d /pb/ && rm /tmp/pb.zip
