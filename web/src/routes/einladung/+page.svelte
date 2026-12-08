@@ -45,7 +45,7 @@
 			<LinkShare link={auth.loginLink} label={t('profile.linkTitle')} />
 			<p class="warning">{t('saveLink.warning')}</p>
 		</div>
-		<button class="btn btn-primary" onclick={() => goto('/')}>{t('saveLink.continue')}</button>
+		<button class="btn btn-primary" onclick={() => goto('/nachtragen?start')}>{t('saveLink.continue')}</button>
 	{:else if alreadySignedIn}
 		<h1 class="display">{t('invite.title')}</h1>
 		<p class="lead">{t('invite.alreadyIn', { name: auth.user?.name ?? '' })}</p>

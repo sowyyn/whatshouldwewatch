@@ -41,7 +41,10 @@
 </script>
 
 <div class="page">
-	<h1 class="display">{t('library.title')}</h1>
+	<div class="title-row">
+		<h1 class="display">{t('library.title')}</h1>
+		<a class="btn btn-ghost" href="/nachtragen"><Icon name="cards" size={20} />{t('swipe.more')}</a>
+	</div>
 
 	<div class="tabs" role="tablist" aria-label={t('library.title')}>
 		{#each tabs as x (x.status)}
@@ -84,7 +87,10 @@
 			<div class="empty">
 				<p class="message">{t(current.empty)}</p>
 				{#if tab !== 'not_interested'}
-					<a class="btn btn-primary" href="/suche"><Icon name="search" size={20} />{t('library.toSearch')}</a>
+					<div class="cta">
+						<a class="btn btn-primary" href="/nachtragen"><Icon name="cards" size={20} />{t('swipe.fillLibrary')}</a>
+						<a class="btn btn-ghost" href="/suche"><Icon name="search" size={20} />{t('library.toSearch')}</a>
+					</div>
 				{/if}
 			</div>
 		{:else}
@@ -112,6 +118,18 @@
 	h1 {
 		font-size: clamp(44px, 12vw, 80px);
 		line-height: 0.9;
+	}
+	.title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
 	.tabs {
 		display: flex;

@@ -266,6 +266,39 @@ module.exports = {
 		};
 	},
 
+	/**
+	 * Karten für das Nachtragen per Wischen (Issue #5).
+	 * known-*: meistbewertete Titel (die kennt fast jeder), popular-*: was gerade läuft.
+	 */
+	deck(source, language, page) {
+		const l = LANGS[lang(language)];
+		const p = Math.max(1, Math.min(50, Number(page) || 1));
+		const sources = {
+			'known-movie': ['/discover/movie', { sort_by: 'vote_count.desc', include_adult: 'false' }, 'movie'],
+			'known-tv': ['/discover/tv', { sort_by: 'vote_count.desc', include_adult: 'false', without_genres: '10767,10763,10764' }, 'tv'],
+			'popular-movie': ['/movie/popular', { region: 'DE' }, 'movie'],
+			'popular-tv': ['/tv/popular', {}, 'tv']
+		};
+		const src = sources[source];
+		if (!src) throw new BadRequestError('source_invalid');
+		const data = get(src[0], Object.assign({ language: l, page: p }, src[1]));
+		return {
+			page: data.page,
+			totalPages: data.total_pages,
+			results: (data.results || []).filter((r) => r.poster_path).map((r) => summary(r, src[2]))
+		};
+	},
+
+	/** Ähnliche Titel (TMDB-Empfehlungen) für den lernenden Stapel und später #7 */
+	similar(type, id, language) {
+		const data = get(`/${type}/${id}/recommendations`, { language: LANGS[lang(language)], page: 1 });
+		return {
+			results: (data.results || [])
+				.filter((r) => r.poster_path && (r.media_type === 'movie' || r.media_type === 'tv' || !r.media_type))
+				.map((r) => summary(r, r.media_type || type))
+		};
+	},
+
 	/** Titel aus dem Zwischenspeicher oder frisch von TMDB */
 	title(app, type, id, language) {
 		return cached(app, type, id, language, (l) => {

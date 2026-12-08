@@ -59,3 +59,30 @@ routerAdd(
 	},
 	$apis.requireAuth('users')
 );
+
+// GET /api/wsww/tmdb/deck?source=known-movie|known-tv|popular-movie|popular-tv&page=1&lang=de  (Issue #5)
+routerAdd(
+	'GET',
+	'/api/wsww/tmdb/deck',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		const q = e.request.url.query();
+		return e.json(200, tmdb.deck(String(q.get('source') || ''), q.get('lang'), q.get('page')));
+	},
+	$apis.requireAuth('users')
+);
+
+// GET /api/wsww/tmdb/similar/{movie|tv}/{id}?lang=de  (Issues #5, #7)
+routerAdd(
+	'GET',
+	'/api/wsww/tmdb/similar/{type}/{id}',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		const type = e.request.pathValue('type');
+		const id = Number(e.request.pathValue('id'));
+		if (type !== 'movie' && type !== 'tv') throw new BadRequestError('type_invalid');
+		if (!Number.isInteger(id) || id <= 0) throw new BadRequestError('id_invalid');
+		return e.json(200, tmdb.similar(type, id, e.request.url.query().get('lang')));
+	},
+	$apis.requireAuth('users')
+);

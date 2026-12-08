@@ -124,3 +124,15 @@ export interface Ratings {
 export function getRatings(type: MediaType, id: number): Promise<Ratings> {
 	return pb.send<Ratings>(`/api/wsww/ratings/${type}/${id}`, { requestKey: null });
 }
+
+export type DeckSource = 'known-movie' | 'known-tv' | 'popular-movie' | 'popular-tv';
+
+/** Karten für das Nachtragen per Wischen */
+export function getDeck(source: DeckSource, page: number): Promise<SearchPage & { results: TitleSummary[] }> {
+	return pb.send(`/api/wsww/tmdb/deck`, { query: { source, page, lang: i18n.locale }, requestKey: null });
+}
+
+/** Ähnliche Titel (TMDB-Empfehlungen) */
+export function getSimilar(type: MediaType, id: number): Promise<{ results: TitleSummary[] }> {
+	return pb.send(`/api/wsww/tmdb/similar/${type}/${id}`, { query: { lang: i18n.locale }, requestKey: null });
+}

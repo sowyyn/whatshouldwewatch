@@ -38,9 +38,13 @@
 		<h1 class="display">{t('home.greeting', { name: auth.user?.name ?? '' })}</h1>
 		{#if isEmpty}
 			<p class="lead"><strong>{t('library.homeEmptyTitle')}.</strong> {t('library.homeEmptyText')}</p>
-			<a class="btn btn-primary" href="/suche"><Icon name="search" size={20} />{t('library.toSearch')}</a>
+			<div class="cta">
+				<a class="btn btn-primary" href="/nachtragen?start"><Icon name="cards" size={20} />{t('swipe.fillLibrary')}</a>
+				<a class="btn btn-ghost" href="/suche"><Icon name="search" size={20} />{t('library.toSearch')}</a>
+			</div>
 		{:else}
 			<p class="lead">{t('home.lead')}</p>
+			<a class="btn btn-ghost" href="/nachtragen"><Icon name="cards" size={20} />{t('swipe.more')}</a>
 		{/if}
 	</div>
 </section>
@@ -118,6 +122,11 @@
 	}
 	.lead {
 		max-width: 60ch;
+	}
+	.cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
 	}
 	.status-panel {
 		margin: var(--section) var(--gutter) 0;

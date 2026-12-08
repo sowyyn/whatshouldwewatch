@@ -7,6 +7,7 @@
 	import Welcome from '#lib/components/Welcome.svelte';
 	import { auth } from '#lib/auth.svelte.ts';
 	import { library } from '#lib/library.svelte.ts';
+	import { deck } from '#lib/deck.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -27,7 +28,10 @@
 	// Bibliothek laden, sobald jemand angemeldet ist; beim Abmelden vergessen
 	$effect(() => {
 		if (auth.user) library.load().catch(() => {});
-		else library.reset();
+		else {
+			library.reset();
+			deck.reset();
+		}
 	});
 </script>
 
