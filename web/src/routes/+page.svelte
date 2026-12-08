@@ -113,7 +113,7 @@
 		</div>
 		<ul class="shelf">
 			{#each recs.results.slice(0, 20) as r (r.type + r.id)}
-				<li><PosterCard item={r} sub={becauseText(r.because, t)} /></li>
+				<li><PosterCard item={r} sub={becauseText(r.because, t)} score={r.rating} /></li>
 			{/each}
 		</ul>
 	</section>
@@ -135,7 +135,7 @@
 			<a href="/bibliothek?tab=watchlist">{t('library.all')}<Icon name="chevron" size={18} /></a>
 		</div>
 		<ul class="shelf">
-			{#each watchlist as e (e.id)}<li><PosterCard item={toItem(e)} /></li>{/each}
+			{#each watchlist as e (e.id)}<li><PosterCard item={toItem(e)} score={e.vote} /></li>{/each}
 		</ul>
 	</section>
 {/if}

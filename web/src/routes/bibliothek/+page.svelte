@@ -87,6 +87,7 @@
 				<PosterCard
 					item={{ id: e.tmdb_id, type: e.media_type, title: e.title, year: e.year || null, poster: e.poster || null }}
 					showRating={tab === 'seen'}
+					score={tab === 'watchlist' ? e.vote : null}
 				/>
 			</li>
 		{/each}
@@ -96,7 +97,10 @@
 <div class="page">
 	<div class="title-row">
 		<h1 class="display">{t('library.title')}</h1>
-		<a class="btn btn-ghost" href="/nachtragen"><Icon name="cards" size={20} />{t('swipe.more')}</a>
+		<div class="title-actions">
+			<a class="btn btn-ghost" href="/top10"><Icon name="trophy" size={20} />{t('top.title')}</a>
+			<a class="btn btn-ghost" href="/nachtragen"><Icon name="cards" size={20} />{t('swipe.more')}</a>
+		</div>
 	</div>
 
 	<div class="tabs" role="tablist" aria-label={t('library.title')}>
@@ -188,6 +192,11 @@
 		align-items: flex-end;
 		justify-content: space-between;
 		gap: 12px;
+	}
+	.title-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 	.cta {
 		display: flex;

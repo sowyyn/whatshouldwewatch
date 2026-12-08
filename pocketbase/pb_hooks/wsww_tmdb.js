@@ -5,7 +5,7 @@ const API = 'https://api.themoviedb.org/3';
 const MAX_AGE_DAYS = 7; // danach neu laden; TMDB erlaubt höchstens 6 Monate
 const LANGS = { de: 'de-DE', en: 'en-US' };
 // Erhöhen, wenn sich die Form der gespeicherten Daten ändert: ältere Einträge werden dann neu geladen
-const DATA_VERSION = 4;
+const DATA_VERSION = 5;
 // Talkshow, Nachrichten, Reality: bei Personen ausblenden
 const NOISE_GENRES = [10767, 10763, 10764];
 // Genres für das Wischen: App-Schlüssel → TMDB-Genre bei Filmen bzw. Serien (null = gibt es dort nicht)
@@ -85,7 +85,9 @@ function summary(item, typeOverride) {
 		backdrop: item.backdrop_path || null,
 		overview: item.overview || '',
 		rating: item.vote_average ? Math.round(item.vote_average * 10) / 10 : null,
-		votes: item.vote_count || 0
+		votes: item.vote_count || 0,
+		// App-Genres, z. B. für die Genre-Passung bei Empfehlungen
+		genres: genreKeys(item.genre_ids || (item.genres || []).map((g) => g.id), type, item.original_language)
 	};
 }
 
@@ -213,14 +215,24 @@ function cached(app, type, id, language, load) {
 
 	const result = load(l);
 
-	if (!record) {
+	const isNew = !record;
+	if (isNew) {
 		record = new Record(app.findCollectionByNameOrId('titles'));
 		record.set('tmdb_id', id);
 		record.set('media_type', type);
 	}
 	record.set(dataField, result);
 	record.set(fetchedField, new Date().toISOString());
-	app.save(record);
+	try {
+		app.save(record);
+	} catch (err) {
+		// Zwei Anfragen gleichzeitig (z. B. Titel und Bewertungen): die andere hat den Eintrag gerade angelegt
+		if (!isNew) throw err;
+		const existing = app.findFirstRecordByFilter('titles', 'media_type = {:type} && tmdb_id = {:id}', { type, id });
+		existing.set(dataField, result);
+		existing.set(fetchedField, new Date().toISOString());
+		app.save(existing);
+	}
 	return result;
 }
 
@@ -262,12 +274,13 @@ module.exports = {
 	lang,
 	GENRES,
 
-	/** App-Genres eines Titels (aus dem Zwischenspeicher); bei Fehlern null */
-	genresFor(app, type, id) {
+	/** App-Genres und TMDB-Bewertung eines Titels (aus dem Zwischenspeicher); bei Fehlern null */
+	infoFor(app, type, id) {
 		try {
-			return this.title(app, type, id, 'de').genreKeys || [];
+			const d = this.title(app, type, id, 'de');
+			return { genres: d.genreKeys || [], vote: d.rating || 0 };
 		} catch (err) {
-			console.log('wsww genresFor', type, id, err);
+			console.log('wsww infoFor', type, id, err);
 			return null;
 		}
 	},
@@ -277,9 +290,10 @@ module.exports = {
 		const missing = app.findRecordsByFilter('library', "genres = '' || genres = null", '', limit || 40, 0);
 		let filled = 0;
 		missing.forEach((r) => {
-			const keys = this.genresFor(app, r.getString('media_type'), r.getInt('tmdb_id'));
-			if (!keys) return;
-			r.set('genres', keys);
+			const info = this.infoFor(app, r.getString('media_type'), r.getInt('tmdb_id'));
+			if (!info) return;
+			r.set('genres', info.genres);
+			r.set('vote', info.vote);
 			app.saveNoValidate(r);
 			filled++;
 		});
@@ -375,7 +389,11 @@ module.exports = {
 			}
 			if (record && isFresh(record.getString(fetched))) {
 				const raw = record.getString(field);
-				if (raw && raw !== 'null') return { results: JSON.parse(raw) };
+				if (raw && raw !== 'null') {
+					const cachedList = JSON.parse(raw);
+					// ältere Einträge ohne Genres neu laden (für die Genre-Passung)
+					if (!cachedList.length || cachedList[0].genres) return { results: cachedList };
+				}
 			}
 		}
 		const data = get(`/${type}/${id}/recommendations`, { language: LANGS[l], page: 1 });
@@ -390,7 +408,11 @@ module.exports = {
 			}
 			record.set(field, results);
 			record.set(fetched, new Date().toISOString());
-			app.save(record);
+			try {
+				app.save(record);
+			} catch (_) {
+				/* gleichzeitig angelegt: dann eben beim nächsten Mal speichern */
+			}
 		}
 		return { results };
 	},
@@ -401,30 +423,87 @@ module.exports = {
 	 * Alles, was schon in der eigenen Bibliothek steht (egal welcher Status), fällt raus.
 	 */
 	recommendations(app, userId, language, onlyMine) {
-		const liked = app.findRecordsByFilter(
-			'library',
-			"user = {:user} && status = 'seen' && rating >= 7",
-			'-rating,-updated',
-			15,
-			0,
-			{ user: userId }
+		const user = app.findRecordById('users', userId);
+		const readJson = (field) => {
+			try {
+				const v = JSON.parse(user.getString(field) || 'null');
+				return Array.isArray(v) ? v : [];
+			} catch (_) {
+				return [];
+			}
+		};
+		const all = app.findRecordsByFilter('library', 'user = {:user}', '-updated', 5000, 0, { user: userId });
+		const own = {};
+		const genresOf = {};
+		all.forEach((r) => {
+			const key = r.getString('media_type') + r.getInt('tmdb_id');
+			own[key] = true;
+			try {
+				genresOf[key] = JSON.parse(r.getString('genres') || '[]') || [];
+			} catch (_) {
+				genresOf[key] = [];
+			}
+		});
+
+		// Quellen: Top 10 (zählen am meisten, Platz 1 am stärksten) und gut bewertete Titel (ab 7)
+		const sources = {};
+		const addSource = (type, id, title, weight) => {
+			const key = type + id;
+			if (!sources[key] || sources[key].weight < weight) sources[key] = { type, id, title, weight, key };
+		};
+		['top_movie', 'top_tv'].forEach((field) =>
+			readJson(field)
+				.slice(0, 10)
+				.forEach((t, rank) => addSource(t.type, Number(t.id), t.title, 7 - rank * 0.25))
 		);
+		all
+			.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') >= 7)
+			.sort((a, b) => b.getInt('rating') - a.getInt('rating'))
+			.slice(0, 15)
+			.forEach((r) => addSource(r.getString('media_type'), r.getInt('tmdb_id'), r.getString('title'), r.getInt('rating') - 5));
+		const liked = Object.keys(sources).map((k) => sources[k]);
 		if (liked.length < 1) return { needMore: true, basedOn: 0, results: [] };
 
-		const own = {};
-		app
-			.findRecordsByFilter('library', 'user = {:user}', '', 5000, 0, { user: userId })
-			.forEach((r) => (own[r.getString('media_type') + r.getInt('tmdb_id')] = true));
+		// Genre-Geschmack: gut bewertet, Top 10 und Lieblingsgenres plus, „kein Interesse“ und schwach bewertet minus
+		const taste = {};
+		const bump = (keys, v) => (keys || []).forEach((g) => (taste[g] = (taste[g] || 0) + v));
+		all.forEach((r) => {
+			const key = r.getString('media_type') + r.getInt('tmdb_id');
+			const status = r.getString('status');
+			const rating = r.getInt('rating');
+			if (status === 'seen') bump(genresOf[key], rating ? (rating - 5.5) / 2 : 0.3);
+			else if (status === 'watchlist') bump(genresOf[key], 0.5);
+			else if (status === 'not_interested') bump(genresOf[key], -1.5);
+		});
+		liked.forEach((s) => s.weight > 5 && bump(genresOf[s.key], 1.5));
+		bump(readJson('genres'), 2);
+		const maxTaste = Math.max(1, ...Object.keys(taste).map((g) => Math.abs(taste[g])));
+		// Drama steckt in fast allem und sagt wenig aus
+		const genreWeight = (g) => (g === 'drama' ? 0.35 : 1);
+		const fit = (genres) => {
+			if (!genres || !genres.length) return 1;
+			let sum = 0;
+			let w = 0;
+			genres.forEach((g) => {
+				sum += ((taste[g] || 0) / maxTaste) * genreWeight(g);
+				w += genreWeight(g);
+			});
+			return Math.max(0.4, Math.min(1.6, 1 + 0.6 * (sum / w)));
+		};
+		// Hat die Empfehlung überhaupt etwas mit dem Ausgangstitel zu tun?
+		const overlap = (srcGenres, genres) => {
+			if (!srcGenres || !srcGenres.length || !genres || !genres.length) return 1;
+			const shared = genres.filter((g) => srcGenres.indexOf(g) !== -1);
+			if (!shared.length) return 0.45;
+			if (shared.length === 1 && shared[0] === 'drama' && srcGenres.length > 1) return 0.7;
+			return 1;
+		};
 
 		const pool = {};
 		liked.forEach((src) => {
-			const type = src.getString('media_type');
-			const id = src.getInt('tmdb_id');
-			const weight = src.getInt('rating') - 5; // 7 → 2 … 10 → 5
-			const srcKey = type + id;
 			let list = [];
 			try {
-				list = this.similar(type, id, language, app).results;
+				list = this.similar(src.type, src.id, language, app).results;
 			} catch (_) {
 				return;
 			}
@@ -434,14 +513,15 @@ module.exports = {
 				// Kaum bekannte oder schwach bewertete Titel raus
 				if (item.votes < 150 || (item.rating || 0) < 6) return;
 				// weiter vorn in TMDBs Liste zählt mehr, gute TMDB-Bewertung auch
-				const points = weight * (1 - rank / 30) * ((item.rating || 6) / 7.5);
+				const points = src.weight * (1 - rank / 30) * ((item.rating || 6) / 7.5) * overlap(genresOf[src.key], item.genres);
 				if (!pool[key]) pool[key] = Object.assign({}, item, { score: 0, because: [], sources: {} });
-				if (pool[key].sources[srcKey]) return;
-				pool[key].sources[srcKey] = true;
+				if (pool[key].sources[src.key]) return;
+				pool[key].sources[src.key] = true;
 				pool[key].score += points;
-				pool[key].because.push(src.getString('title'));
+				pool[key].because.push(src.title);
 			});
 		});
+		Object.keys(pool).forEach((k) => (pool[k].score *= fit(pool[k].genres)));
 
 		// Mehrere Quellen = deutlich besser („Wer X und Y mochte …“)
 		const scored = Object.keys(pool)
@@ -468,7 +548,6 @@ module.exports = {
 			return out;
 		});
 		if (onlyMine) {
-			const user = app.findRecordById('users', userId);
 			let services = [];
 			try {
 				services = JSON.parse(user.getString('services') || '[]') || [];

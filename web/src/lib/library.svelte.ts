@@ -21,6 +21,8 @@ export interface LibraryEntry extends RecordModel {
 	year: number;
 	/** App-Genres (Schlüssel aus GENRES), vom Server gesetzt */
 	genres?: string[] | null;
+	/** TMDB-Bewertung (0 = unbekannt), vom Server gesetzt */
+	vote?: number;
 	created: string;
 	updated: string;
 }

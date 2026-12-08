@@ -102,7 +102,7 @@
 	{:else}
 		<ul class="grid" aria-label={t('search.results')}>
 			{#each results as item (item.type + item.id)}
-				<li>{#if item.type === 'person'}<PersonCard person={item} />{:else}<PosterCard {item} />{/if}</li>
+				<li>{#if item.type === 'person'}<PersonCard person={item} />{:else}<PosterCard {item} score={item.rating} />{/if}</li>
 			{/each}
 		</ul>
 		{#if page < totalPages}

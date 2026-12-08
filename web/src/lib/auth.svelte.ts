@@ -13,6 +13,9 @@ export interface User extends RecordModel {
 	genres?: string[];
 	/** darf den Admin-Bereich sehen (nur über den Server setzbar) */
 	admin?: boolean;
+	/** Top 10 (siehe top10.ts) */
+	top_movie?: unknown;
+	top_tv?: unknown;
 }
 
 let user = $state<User | null>(pb.authStore.isValid ? (pb.authStore.record as User) : null);
@@ -106,7 +109,7 @@ export const auth = {
 		return { link: `${location.origin}/einladung#token=${res.token}`, expiresAt: res.expiresAt };
 	},
 
-	async updateProfile(data: Partial<Pick<User, 'name' | 'language' | 'services' | 'genres'>>) {
+	async updateProfile(data: Partial<Pick<User, 'name' | 'language' | 'services' | 'genres' | 'top_movie' | 'top_tv'>>) {
 		if (!user) return;
 		const record = await pb.collection('users').update<User>(user.id, data);
 		pb.authStore.save(pb.authStore.token, record);

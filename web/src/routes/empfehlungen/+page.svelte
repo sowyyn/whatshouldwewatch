@@ -71,7 +71,7 @@
 		{:else}
 			<ul class="grid">
 				{#each recs.results as r (r.type + r.id)}
-					<li><PosterCard item={r} sub={becauseText(r.because, t)} /></li>
+					<li><PosterCard item={r} sub={becauseText(r.because, t)} score={r.rating} /></li>
 				{/each}
 			</ul>
 		{/if}

@@ -10,6 +10,11 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import PosterCard from '#lib/components/PosterCard.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
+	import TopShelf from '#lib/components/TopShelf.svelte';
+	import { readTop, type TopList } from '#lib/top10.ts';
+
+	let topMovies = $state<TopList>([]);
+	let topSeries = $state<TopList>([]);
 
 	let name = $state('');
 	let entries = $state<LibraryEntry[] | null>(null);
@@ -25,6 +30,8 @@
 		Promise.all([getMember(userId), memberLibrary(userId)])
 			.then(([u, list]) => {
 				name = u.name;
+				topMovies = readTop(u, 'movie');
+				topSeries = readTop(u, 'tv');
 				entries = list;
 			})
 			.catch((err) => (error = errorCode(err) === 'the requested resource wasn\'t found' ? 'member_hidden' : errorCode(err)));
@@ -61,6 +68,19 @@
 				<p class="message">{t('member.stats', { seen: seen.length, watchlist: watchlist.length })}</p>
 			</div>
 		</header>
+
+		{#if topMovies.length}
+			<section class="top" aria-labelledby="top-m">
+				<h2 id="top-m">{t('top.ofPerson', { name })} · {t('top.movies')}</h2>
+				<TopShelf list={topMovies} label={t('top.movies')} />
+			</section>
+		{/if}
+		{#if topSeries.length}
+			<section class="top" aria-labelledby="top-s">
+				<h2 id="top-s">{t('top.ofPerson', { name })} · {t('top.series')}</h2>
+				<TopShelf list={topSeries} label={t('top.series')} />
+			</section>
+		{/if}
 
 		{#if sharedWatchlist.length}
 			<p class="shared">{t('member.sharedWatchlist', { n: sharedWatchlist.length })}</p>
@@ -111,6 +131,15 @@
 	}
 	.message {
 		color: var(--mute);
+	}
+	.top {
+		display: grid;
+		gap: 8px;
+		min-width: 0;
+	}
+	.top h2 {
+		font: 800 22px/1 var(--font-display);
+		text-transform: uppercase;
 	}
 	.shared {
 		color: var(--amber);

@@ -6,6 +6,11 @@
 	import LinkShare from '#lib/components/LinkShare.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import ServicePicker from '#lib/components/ServicePicker.svelte';
+	import TopShelf from '#lib/components/TopShelf.svelte';
+	import { readTop } from '#lib/top10.ts';
+
+	const topMovies = $derived(readTop(auth.user, 'movie'));
+	const topSeries = $derived(readTop(auth.user, 'tv'));
 
 	function errorText(code: string) {
 		const key = `error.${code}` as MessageKey;
@@ -99,6 +104,24 @@
 		</button>
 	</form>
 
+	<section class="panel top" aria-labelledby="top-h">
+		<div class="top-head">
+			<h2 id="top-h">{t('top.title')}</h2>
+			<a class="btn btn-ghost" href="/top10">{topMovies.length || topSeries.length ? t('top.edit') : t('top.create')}</a>
+		</div>
+		{#if topMovies.length}
+			<h3>{t('top.movies')}</h3>
+			<TopShelf list={topMovies} label={t('top.movies')} />
+		{/if}
+		{#if topSeries.length}
+			<h3>{t('top.series')}</h3>
+			<TopShelf list={topSeries} label={t('top.series')} />
+		{/if}
+		{#if !topMovies.length && !topSeries.length}
+			<p class="top-hint">{t('top.profileHint')}</p>
+		{/if}
+	</section>
+
 	<section class="panel" aria-labelledby="lang-h">
 		<h2 id="lang-h">{t('lang.label')}</h2>
 		<div class="segmented" role="radiogroup" aria-labelledby="lang-h">
@@ -169,6 +192,26 @@
 </div>
 
 <style>
+	.top {
+		width: 100%;
+		overflow: hidden;
+	}
+	.top-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		width: 100%;
+	}
+	.top h3 {
+		font-size: 14px;
+		font-weight: 650;
+		color: var(--mute);
+	}
+	.top-hint {
+		color: var(--mute);
+		font-size: 14px;
+	}
 	.page {
 		padding: 8px var(--gutter) 0;
 		display: grid;

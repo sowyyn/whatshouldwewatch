@@ -3,10 +3,10 @@
 
 onRecordCreate((e) => {
 	const tmdb = require(`${__hooks}/wsww_tmdb.js`);
-	const current = e.record.get('genres');
-	if (!current || !current.length) {
-		const keys = tmdb.genresFor(e.app, e.record.getString('media_type'), e.record.getInt('tmdb_id'));
-		if (keys) e.record.set('genres', keys);
+	const info = tmdb.infoFor(e.app, e.record.getString('media_type'), e.record.getInt('tmdb_id'));
+	if (info) {
+		e.record.set('genres', info.genres);
+		e.record.set('vote', info.vote);
 	}
 	e.next();
 }, 'library');
@@ -24,9 +24,11 @@ cronAdd('wsww_library_genres', '*/10 * * * *', () => {
 $app.rootCmd.addCommand(
 	new Command({
 		use: 'fill-genres',
-		short: 'Trägt fehlende Genres in der Bibliothek nach',
+		short: 'Trägt fehlende Genres und TMDB-Bewertungen in der Bibliothek nach',
 		run: () => {
 			const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+			// Einmalig für alle Einträge ohne TMDB-Bewertung: Genres leeren, damit sie neu geholt werden
+			$app.db().newQuery("UPDATE library SET genres = NULL WHERE vote IS NULL OR vote = 0").execute();
 			let total = 0;
 			for (let i = 0; i < 50; i++) {
 				const r = tmdb.fillLibraryGenres($app, 40);

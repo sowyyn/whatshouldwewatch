@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { imageUrl, titleHref, type MediaType } from '#lib/tmdb.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import { library } from '#lib/library.svelte.ts';
 	import StarRating from './StarRating.svelte';
 	import Icon from './Icon.svelte';
@@ -9,7 +9,8 @@
 		item,
 		showRating = false,
 		markSeen = true,
-		sub
+		sub,
+		score = null
 	}: {
 		item: { id: number; type: MediaType; title: string; year: number | null; poster: string | null };
 		/** eigene Bewertung unter dem Titel zeigen (Bibliothek) */
@@ -18,12 +19,15 @@
 		markSeen?: boolean;
 		/** eigene Zeile statt „Jahr · Film“ */
 		sub?: string;
+		/** TMDB-Bewertung (0–10) als kleines Zeichen auf dem Poster */
+		score?: number | null;
 	} = $props();
 
 	const poster = $derived(imageUrl(item.poster, 'w342'));
 	const kind = $derived(item.type === 'tv' ? t('title.series') : t('title.movie'));
 	const entry = $derived(library.get(item.type, item.id));
 	const seen = $derived(entry?.status === 'seen');
+	const scoreText = $derived(score ? score.toLocaleString(i18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '');
 </script>
 
 <a class="card" href={titleHref(item)}>
@@ -32,6 +36,12 @@
 			<img src={poster} alt="" loading="lazy" decoding="async" />
 		{:else}
 			<span class="fallback">{item.title}</span>
+		{/if}
+		{#if scoreText}
+			<span class="score" title={t('card.scoreTitle', { n: scoreText })}>
+				<Icon name="star" size={11} /><span aria-hidden="true">{scoreText}</span>
+				<span class="visually-hidden">{t('card.scoreTitle', { n: scoreText })}</span>
+			</span>
 		{/if}
 		{#if markSeen && seen && !showRating}
 			<span class="seen-mark" title={t('library.seenBadge')}>
@@ -84,6 +94,26 @@
 		text-transform: uppercase;
 		color: var(--screen);
 		overflow-wrap: anywhere;
+	}
+	.score {
+		position: absolute;
+		top: 6px;
+		left: 6px;
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		padding: 3px 7px 3px 6px;
+		border-radius: var(--radius-pill);
+		background: rgba(20, 10, 14, 0.82);
+		color: var(--screen);
+		font-size: 12px;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		backdrop-filter: blur(4px);
+	}
+	.score :global(svg) {
+		color: var(--amber);
+		fill: var(--amber);
 	}
 	.seen-mark {
 		position: absolute;
