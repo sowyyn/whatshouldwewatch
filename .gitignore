@@ -14,6 +14,7 @@ build/
 
 # PocketBase (lokale Entwicklungsdaten)
 pocketbase/pb_data/
+pocketbase/.env
 
 # System
 .DS_Store

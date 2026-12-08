@@ -19,3 +19,7 @@ services:
       - /srv/appdata/whatshouldwewatch:/pb/pb_data
     environment:
       TZ: Europe/Berlin
+    # Geheimnisse (TMDB_API_TOKEN, WSWW_APP_URL) in .env neben dieser Datei, nur für den Besitzer lesbar
+    env_file:
+      - path: .env
+        required: false

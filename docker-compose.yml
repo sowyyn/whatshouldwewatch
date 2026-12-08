@@ -11,4 +11,8 @@ services:
       # Migrationen und Hooks live aus dem Repo, damit Änderungen ohne Neubau greifen
       - ./pocketbase/pb_migrations:/pb/pb_migrations
       - ./pocketbase/pb_hooks:/pb/pb_hooks
+    # TMDB-Schlüssel u. Ä. (Vorlage: pocketbase/.env.example)
+    env_file:
+      - path: ./pocketbase/.env
+        required: false
     restart: unless-stopped

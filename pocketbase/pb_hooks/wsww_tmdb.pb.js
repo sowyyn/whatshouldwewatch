@@ -1,0 +1,33 @@
+/// <reference path="../pb_data/types.d.ts" />
+// Issue #3: TMDB-Proxy. Nur für angemeldete Personen; der TMDB-Schlüssel verlässt nie den Server.
+
+// GET /api/wsww/tmdb/search?q=…&lang=de|en&page=1
+routerAdd(
+	'GET',
+	'/api/wsww/tmdb/search',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		const query = e.request.url.query();
+		const q = String(query.get('q') || '').trim();
+		if (q.length < 1) return e.json(200, { page: 1, totalPages: 0, results: [] });
+		if (q.length > 100) throw new BadRequestError('query_too_long');
+		const page = Math.max(1, Math.min(20, Number(query.get('page')) || 1));
+		return e.json(200, tmdb.search(q, query.get('lang'), page));
+	},
+	$apis.requireAuth('users')
+);
+
+// GET /api/wsww/tmdb/title/{movie|tv}/{id}?lang=de|en
+routerAdd(
+	'GET',
+	'/api/wsww/tmdb/title/{type}/{id}',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		const type = e.request.pathValue('type');
+		const id = Number(e.request.pathValue('id'));
+		if (type !== 'movie' && type !== 'tv') throw new BadRequestError('type_invalid');
+		if (!Number.isInteger(id) || id <= 0) throw new BadRequestError('id_invalid');
+		return e.json(200, tmdb.title($app, type, id, e.request.url.query().get('lang')));
+	},
+	$apis.requireAuth('users')
+);
