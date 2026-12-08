@@ -1,6 +1,6 @@
 # What Should We Watch? — PocketBase (Datenbank, Login, Echtzeit)
-#   Im Heimnetz   http://<server-ip>:8091      (Adminbereich: /_/)
-#   Öffentlich    über Tailscale Funnel (siehe README)
+#   App + Server  im Heimnetz http://<server-ip>:8091, öffentlich über Tailscale Funnel
+#   Adminbereich  /_/
 #
 # Liegt auf dem Server unter /srv/docker/whatshouldwewatch,
 # die Daten unter /srv/appdata/whatshouldwewatch.
@@ -17,6 +17,8 @@ services:
       - "8091:8080"
     volumes:
       - /srv/appdata/whatshouldwewatch:/pb/pb_data
+      # Die gebaute Web-App (scripts/deploy.sh); PocketBase liefert sie unter derselben Adresse aus
+      - ./pb_public:/pb/pb_public:ro
     environment:
       TZ: Europe/Berlin
     # Geheimnisse (TMDB_API_TOKEN, WSWW_APP_URL) in .env neben dieser Datei, nur für den Besitzer lesbar

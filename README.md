@@ -11,9 +11,10 @@ Empfehlungen und Gruppen, in denen ihr gemeinsam entscheidet, was ihr als Nächs
 
 | Ordner | Inhalt |
 |---|---|
-| `web/` | Oberfläche: SvelteKit + TypeScript, statische PWA für Cloudflare Pages |
+| `web/` | Oberfläche: SvelteKit + TypeScript, statische PWA (wird von PocketBase ausgeliefert) |
 | `pocketbase/` | Backend: PocketBase (Docker), Migrationen in `pb_migrations/`, eigene Hooks in `pb_hooks/` |
 | `docs/` | Spezifikation |
+| `scripts/` | `deploy.sh` zum Einspielen auf den Heimserver |
 | `prototype/` | Design-Prototyp der Startseite |
 
 ## Lokal starten
@@ -44,18 +45,18 @@ Die Startseite zeigt an, ob die Verbindung zu PocketBase steht.
 | `npm run build` | Statischen Build nach `web/build/` erzeugen |
 | `npm run preview` | Build lokal ansehen |
 
-## Deploy der Oberfläche (Cloudflare Pages)
+## Einspielen (Deploy)
 
-Im Cloudflare-Dashboard ein Pages-Projekt mit diesem GitHub-Repo verbinden:
+App und Server laufen zusammen auf dem Heimserver: PocketBase liefert die gebaute App aus `pb_public/`
+selbst aus, unter derselben Adresse wie die API. Ein eigenes Hosting (z. B. Cloudflare) ist nicht nötig.
 
-| Einstellung | Wert |
-|---|---|
-| Root directory | `web` |
-| Build command | `npm run build` |
-| Build output directory | `build` |
-| Umgebungsvariable | `PUBLIC_POCKETBASE_URL` = öffentliche PocketBase-Adresse (Tailscale Funnel) |
+```sh
+scripts/deploy.sh          # App bauen + Hooks/Migrationen hochladen + Container neu bauen
+scripts/deploy.sh --web    # nur die App (schnell)
+```
 
-Alle Routen landen auf `index.html` (Single-Page-App); die Daten kommen zur Laufzeit von PocketBase.
+Das Skript baut die App mit `PUBLIC_POCKETBASE_URL=/`, kopiert sie per SSH (Schlüssel `~/.ssh/id_deploy`)
+nach `/srv/docker/whatshouldwewatch/pb_public` und prüft danach Server, App und Unterseiten.
 
 ## Server (PocketBase auf dem Heimserver)
 
@@ -64,12 +65,20 @@ Alle Routen landen auf `index.html` (Single-Page-App); die Daten kommen zur Lauf
 | Rechner | Linux-Laptop im Heimnetz (`<server-ip>`), Docker |
 | Ordner | `/srv/docker/whatshouldwewatch` (Compose, Dockerfile, `backup.sh`) |
 | Daten | `/srv/appdata/whatshouldwewatch` |
-| Heimnetz | `http://<server-ip>:8091` (Adminbereich: `/_/`) |
-| Öffentlich | `https://<server>.<tailnet>.ts.net` (Tailscale Funnel → `127.0.0.1:8091`) |
+| App öffentlich | **https://<server>.<tailnet>.ts.net** (Tailscale Funnel → `127.0.0.1:8091`) |
+| Heimnetz | `http://<server-ip>:8091` |
+| Adminbereich | `/_/` an beiden Adressen |
 
 Die Dateien in `pocketbase/` sind die Vorlage: `docker-compose.prod.yml` liegt auf dem Server als
-`docker-compose.yml`. Aktualisieren: geänderte Dateien hinüberkopieren, dann auf dem Server
-`docker compose up -d --build`.
+`docker-compose.yml`. Aktualisieren mit `scripts/deploy.sh`. Geheimnisse (`TMDB_API_TOKEN`, `OMDB_API_KEY`,
+`WSWW_APP_URL`) stehen auf dem Server in `.env` neben der Compose-Datei.
+
+Admin-Befehle auf dem Server:
+
+```sh
+docker exec whatshouldwewatch /pb/pocketbase invite "für Lisa"     # neue Einladung (7 Tage, einmalig)
+docker exec whatshouldwewatch /pb/pocketbase login-link "Lisa"     # neuer Anmeldelink, der alte wird ungültig
+```
 
 Funnel prüfen bzw. neu einschalten (auf dem Server): `tailscale funnel status` bzw. `tailscale funnel --bg 8091`.
 
