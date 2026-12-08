@@ -1,16 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
-	import { searchTitles, type TitleSummary } from '#lib/tmdb.ts';
+	import { searchTitles, type TitleSummary, type PersonSummary } from '#lib/tmdb.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
 	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import PosterCard from '#lib/components/PosterCard.svelte';
+	import PersonCard from '#lib/components/PersonCard.svelte';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 
 	let query = $state(new URLSearchParams(location.search).get('q') ?? '');
-	let results = $state<TitleSummary[]>([]);
+	let results = $state<(TitleSummary | PersonSummary)[]>([]);
 	let page = $state(1);
 	let totalPages = $state(0);
 	let status = $state<'idle' | 'loading' | 'done' | 'more'>('idle');
@@ -101,7 +102,7 @@
 	{:else}
 		<ul class="grid" aria-label={t('search.results')}>
 			{#each results as item (item.type + item.id)}
-				<li><PosterCard {item} /></li>
+				<li>{#if item.type === 'person'}<PersonCard person={item} />{:else}<PosterCard {item} />{/if}</li>
 			{/each}
 		</ul>
 		{#if page < totalPages}

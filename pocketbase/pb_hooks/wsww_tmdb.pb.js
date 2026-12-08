@@ -31,3 +31,16 @@ routerAdd(
 	},
 	$apis.requireAuth('users')
 );
+
+// GET /api/wsww/tmdb/person/{id}?lang=de|en   (Issue #14)
+routerAdd(
+	'GET',
+	'/api/wsww/tmdb/person/{id}',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		const id = Number(e.request.pathValue('id'));
+		if (!Number.isInteger(id) || id <= 0) throw new BadRequestError('id_invalid');
+		return e.json(200, tmdb.person($app, id, e.request.url.query().get('lang')));
+	},
+	$apis.requireAuth('users')
+);

@@ -1,9 +1,13 @@
-// TMDB-Anbindung (Issue #3). Wird in den Handlern per require(`${__hooks}/wsww_tmdb.js`) geladen.
+// TMDB-Anbindung (Issues #3, #14). Wird in den Handlern per require(`${__hooks}/wsww_tmdb.js`) geladen.
 // Der Schlüssel bleibt auf dem Server (Umgebungsvariable TMDB_API_TOKEN).
 
 const API = 'https://api.themoviedb.org/3';
 const MAX_AGE_DAYS = 7; // danach neu laden; TMDB erlaubt höchstens 6 Monate
 const LANGS = { de: 'de-DE', en: 'en-US' };
+// Erhöhen, wenn sich die Form der gespeicherten Daten ändert: ältere Einträge werden dann neu geladen
+const DATA_VERSION = 2;
+// Talkshow, Nachrichten, Reality: bei Personen ausblenden
+const NOISE_GENRES = [10767, 10763, 10764];
 
 function lang(value) {
 	return value === 'en' ? 'en' : 'de';
@@ -56,12 +60,28 @@ function summary(item, typeOverride) {
 	};
 }
 
+/** Person als Suchergebnis */
+function personSummary(item) {
+	return {
+		id: item.id,
+		type: 'person',
+		title: item.name,
+		profile: item.profile_path || null,
+		department: item.known_for_department || '',
+		knownFor: (item.known_for || [])
+			.map((k) => (k.media_type === 'tv' ? k.name : k.title))
+			.filter(Boolean)
+			.slice(0, 3)
+	};
+}
+
 /** Ausführliche Form für die Detailseite */
 function detail(raw, type) {
 	const base = summary(raw, type);
 	const credits = raw.credits || {};
 	const crew = credits.crew || [];
 	return Object.assign(base, {
+		v: DATA_VERSION,
 		tagline: raw.tagline || '',
 		genres: (raw.genres || []).map((g) => g.name),
 		runtime: type === 'movie' ? raw.runtime || null : null,
@@ -70,11 +90,11 @@ function detail(raw, type) {
 		episodes: type === 'tv' ? raw.number_of_episodes || null : null,
 		status: raw.status || '',
 		lastYear: type === 'tv' ? year(raw.last_air_date) : null,
-		directors:
-			type === 'movie'
-				? crew.filter((c) => c.job === 'Director').map((c) => c.name).slice(0, 3)
-				: (raw.created_by || []).map((c) => c.name).slice(0, 3),
+		directors: (type === 'movie' ? crew.filter((c) => c.job === 'Director') : raw.created_by || [])
+			.slice(0, 3)
+			.map((c) => ({ id: c.id, name: c.name })),
 		cast: (credits.cast || []).slice(0, 12).map((c) => ({
+			id: c.id,
 			name: c.name,
 			character: c.character || '',
 			profile: c.profile_path || null
@@ -84,10 +104,93 @@ function detail(raw, type) {
 	});
 }
 
+/** Personenseite: Daten, „Bekannt für“ und Filmografie */
+function personDetail(raw) {
+	const combined = raw.combined_credits || {};
+	const isNoise = (c) =>
+		(c.genre_ids || []).some((g) => NOISE_GENRES.indexOf(g) !== -1) ||
+		/^(self|himself|herself|themselves)\b/i.test(String(c.character || '').trim());
+
+	const byKey = {};
+	const add = (c, role) => {
+		if (c.media_type !== 'movie' && c.media_type !== 'tv') return;
+		if (isNoise(c)) return;
+		const key = c.media_type + c.id;
+		if (byKey[key]) {
+			if (role && byKey[key].roles.indexOf(role) === -1) byKey[key].roles.push(role);
+			return;
+		}
+		byKey[key] = Object.assign(summary(c), {
+			roles: role ? [role] : [],
+			episodes: c.episode_count || null,
+			popularity: c.popularity || 0
+		});
+	};
+	(combined.cast || []).forEach((c) => add(c, c.character || ''));
+	(combined.crew || [])
+		.filter((c) => ['Directing', 'Writing', 'Creator'].indexOf(c.department) !== -1 || c.job === 'Creator')
+		.forEach((c) => add(c, c.job));
+
+	const all = Object.keys(byKey).map((k) => byKey[k]);
+	const knownFor = all
+		.filter((c) => c.poster && c.votes >= 50)
+		.sort((a, b) => b.votes - a.votes)
+		.slice(0, 12);
+	const credits = all.sort((a, b) => (b.year || 9999) - (a.year || 9999) || b.popularity - a.popularity);
+
+	return {
+		v: DATA_VERSION,
+		id: raw.id,
+		type: 'person',
+		name: raw.name,
+		profile: raw.profile_path || null,
+		biography: raw.biography || '',
+		birthday: raw.birthday || null,
+		deathday: raw.deathday || null,
+		placeOfBirth: raw.place_of_birth || '',
+		department: raw.known_for_department || '',
+		knownFor,
+		credits
+	};
+}
+
 function isFresh(pbDate) {
 	if (!pbDate) return false;
 	const t = new Date(String(pbDate).replace(' ', 'T')).getTime();
 	return Date.now() - t < MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/** Gemeinsamer Zwischenspeicher für Titel und Personen (Collection „titles“) */
+function cached(app, type, id, language, load) {
+	const l = lang(language);
+	const dataField = `data_${l}`;
+	const fetchedField = `fetched_${l}`;
+
+	let record = null;
+	try {
+		record = app.findFirstRecordByFilter('titles', 'media_type = {:type} && tmdb_id = {:id}', { type, id });
+	} catch (_) {
+		record = null;
+	}
+	if (record && isFresh(record.getString(fetchedField))) {
+		const raw = record.getString(dataField);
+		if (raw && raw !== 'null') {
+			const data = JSON.parse(raw);
+			if (data.v === DATA_VERSION) return data;
+		}
+	}
+
+	const result = load(l);
+
+	if (!record) {
+		record = new Record(app.findCollectionByNameOrId('titles'));
+		record.set('tmdb_id', id);
+		record.set('media_type', type);
+	}
+	record.set(dataField, result);
+	record.set(fetchedField, new Date().toISOString());
+	app.save(record);
+	return result;
 }
 
 module.exports = {
@@ -104,49 +207,43 @@ module.exports = {
 			page: data.page,
 			totalPages: data.total_pages,
 			results: (data.results || [])
-				.filter((r) => r.media_type === 'movie' || r.media_type === 'tv')
-				.map((r) => summary(r))
+				.filter((r) => r.media_type === 'movie' || r.media_type === 'tv' || (r.media_type === 'person' && r.profile_path))
+				.map((r) => (r.media_type === 'person' ? personSummary(r) : summary(r)))
 		};
 	},
 
 	/** Titel aus dem Zwischenspeicher oder frisch von TMDB */
 	title(app, type, id, language) {
-		const l = lang(language);
-		const dataField = `data_${l}`;
-		const fetchedField = `fetched_${l}`;
-
-		let record = null;
-		try {
-			record = app.findFirstRecordByFilter('titles', 'media_type = {:type} && tmdb_id = {:id}', { type, id });
-		} catch (_) {
-			record = null;
-		}
-		if (record && isFresh(record.getString(fetchedField))) {
-			const cached = record.getString(dataField);
-			if (cached && cached !== 'null') return JSON.parse(cached);
-		}
-
-		const raw = get(`/${type}/${id}`, { language: LANGS[l], append_to_response: 'credits,watch/providers' });
-		const result = detail(raw, type);
-
-		// Keine deutsche Beschreibung? Dann die englische nehmen.
-		if (l === 'de' && !result.overview) {
-			try {
-				result.overview = get(`/${type}/${id}`, { language: LANGS.en }).overview || '';
-				result.overviewLang = 'en';
-			} catch (_) {
-				/* ohne Beschreibung weiter */
+		return cached(app, type, id, language, (l) => {
+			const raw = get(`/${type}/${id}`, { language: LANGS[l], append_to_response: 'credits,watch/providers' });
+			const result = detail(raw, type);
+			// Keine deutsche Beschreibung? Dann die englische nehmen.
+			if (l === 'de' && !result.overview) {
+				try {
+					result.overview = get(`/${type}/${id}`, { language: LANGS.en }).overview || '';
+					result.overviewLang = 'en';
+				} catch (_) {
+					/* ohne Beschreibung weiter */
+				}
 			}
-		}
+			return result;
+		});
+	},
 
-		if (!record) {
-			record = new Record(app.findCollectionByNameOrId('titles'));
-			record.set('tmdb_id', id);
-			record.set('media_type', type);
-		}
-		record.set(dataField, result);
-		record.set(fetchedField, new Date().toISOString());
-		app.save(record);
-		return result;
+	/** Person aus dem Zwischenspeicher oder frisch von TMDB */
+	person(app, id, language) {
+		return cached(app, 'person', id, language, (l) => {
+			const raw = get(`/person/${id}`, { language: LANGS[l], append_to_response: 'combined_credits' });
+			const result = personDetail(raw);
+			if (l === 'de' && !result.biography) {
+				try {
+					result.biography = get(`/person/${id}`, { language: LANGS.en }).biography || '';
+					if (result.biography) result.biographyLang = 'en';
+				} catch (_) {
+					/* ohne Biografie weiter */
+				}
+			}
+			return result;
+		});
 	}
 };

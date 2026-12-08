@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getTitle, imageUrl, type MediaType, type TitleDetail } from '#lib/tmdb.ts';
+	import { getTitle, imageUrl, personHref, type MediaType, type TitleDetail } from '#lib/tmdb.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
 	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
@@ -107,7 +107,9 @@
 					{#if title.directors.length}
 						<div>
 							<dt>{title.type === 'tv' ? t('title.createdBy') : t('title.directedBy')}</dt>
-							<dd>{title.directors.join(', ')}</dd>
+							<dd>
+								{#each title.directors as person, i (person.id)}{#if i}, {/if}<a class="link" href={personHref(person.id)}>{person.name}</a>{/each}
+							</dd>
 						</div>
 					{/if}
 					{#if title.type === 'tv' && title.episodes}
@@ -131,8 +133,9 @@
 			<section class="cast" aria-labelledby="cast-h">
 				<h2 id="cast-h" class="display">{t('title.cast')}</h2>
 				<ul class="shelf">
-					{#each title.cast as person (person.name + person.character)}
+					{#each title.cast as person (person.id + person.character)}
 						<li>
+							<a class="person-link" href={personHref(person.id)}>
 							<div class="face">
 								{#if person.profile}
 									<img src={imageUrl(person.profile, 'w185')} alt="" loading="lazy" />
@@ -142,6 +145,7 @@
 							</div>
 							<span class="person">{person.name}</span>
 							{#if person.character}<span class="role">{person.character}</span>{/if}
+							</a>
 						</li>
 					{/each}
 				</ul>
@@ -322,9 +326,29 @@
 	.shelf li {
 		flex: none;
 		width: 96px;
+		scroll-snap-align: start;
+	}
+	.person-link {
 		display: grid;
 		gap: 2px;
-		scroll-snap-align: start;
+	}
+	.person-link:hover .person {
+		color: var(--amber);
+	}
+	.face {
+		transition: transform 0.3s var(--ease-out);
+	}
+	.person-link:hover .face {
+		transform: translateY(-3px);
+	}
+	.link {
+		text-decoration: underline;
+		text-decoration-color: var(--velvet-line);
+		text-underline-offset: 3px;
+	}
+	.link:hover {
+		color: var(--amber);
+		text-decoration-color: currentColor;
 	}
 	.face {
 		width: 96px;

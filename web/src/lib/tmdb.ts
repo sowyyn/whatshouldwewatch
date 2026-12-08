@@ -17,9 +17,55 @@ export interface TitleSummary {
 }
 
 export interface CastMember {
+	id: number;
 	name: string;
 	character: string;
 	profile: string | null;
+}
+
+export interface PersonRef {
+	id: number;
+	name: string;
+}
+
+export interface PersonSummary {
+	id: number;
+	type: 'person';
+	title: string;
+	profile: string | null;
+	department: string;
+	knownFor: string[];
+}
+
+export interface PersonCredit extends TitleSummary {
+	roles: string[];
+	episodes: number | null;
+}
+
+export interface PersonDetail {
+	id: number;
+	type: 'person';
+	name: string;
+	profile: string | null;
+	biography: string;
+	biographyLang?: 'en';
+	birthday: string | null;
+	deathday: string | null;
+	placeOfBirth: string;
+	department: string;
+	knownFor: PersonCredit[];
+	credits: PersonCredit[];
+}
+
+export function personHref(id: number): string {
+	return `/person/${id}`;
+}
+
+export function getPerson(id: number): Promise<PersonDetail> {
+	return pb.send<PersonDetail>(`/api/wsww/tmdb/person/${id}`, {
+		query: { lang: i18n.locale },
+		requestKey: null
+	});
 }
 
 export interface TitleDetail extends TitleSummary {
@@ -31,7 +77,7 @@ export interface TitleDetail extends TitleSummary {
 	episodes: number | null;
 	status: string;
 	lastYear: number | null;
-	directors: string[];
+	directors: PersonRef[];
 	cast: CastMember[];
 	overviewLang?: 'en';
 }
@@ -39,7 +85,7 @@ export interface TitleDetail extends TitleSummary {
 export interface SearchPage {
 	page: number;
 	totalPages: number;
-	results: TitleSummary[];
+	results: (TitleSummary | PersonSummary)[];
 }
 
 /** Bildgrößen laut TMDB-Konfiguration */
