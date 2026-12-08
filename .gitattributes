@@ -1,0 +1,3 @@
+# Skripte und Hooks laufen auf Linux: immer mit LF-Zeilenenden auschecken
+*.sh text eol=lf
+pocketbase/** text eol=lf

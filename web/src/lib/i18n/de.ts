@@ -9,7 +9,7 @@ const de = {
 	'nav.profile': 'Profil',
 	'nav.searchAction': 'Suchen',
 
-	'home.title': 'Gleich geht das Licht aus',
+	'home.greeting': 'Hallo {name}',
 	'home.lead':
 		'Hier entsteht deine Startseite: Empfehlung für heute Abend, Watchlist und was deine Gruppen gerade abstimmen.',
 	'home.serverTitle': 'Verbindung zum Server',
@@ -17,6 +17,69 @@ const de = {
 	'home.serverOk': 'Server erreichbar',
 	'home.serverDown': 'Server nicht erreichbar. Läuft PocketBase?',
 	'home.serverRetry': 'Erneut prüfen',
+
+	'welcome.title': 'Nur mit Einladung',
+	'welcome.text':
+		'What Should We Watch? ist privat. Hol dir einen Einladungslink von jemandem aus deinem Freundeskreis, dann bist du in einer Minute dabei.',
+	'welcome.hasLink': 'Du hattest schon einen Anmeldelink? Öffne ihn einfach noch einmal.',
+
+	'invite.title': 'Du bist eingeladen',
+	'invite.lead': 'Wie sollen dich die anderen sehen? Dein Name erscheint in Gruppen und Abstimmungen.',
+	'invite.nameLabel': 'Dein Name',
+	'invite.namePlaceholder': 'z. B. Lisa',
+	'invite.submit': 'Los geht’s',
+	'invite.working': 'Einen Moment …',
+	'invite.alreadyIn': 'Du bist schon angemeldet, als {name}. Diese Einladung kannst du an jemand anderen weitergeben.',
+	'invite.toHome': 'Zur Startseite',
+
+	'saveLink.title': 'Speicher dir diesen Link',
+	'saveLink.lead':
+		'Das ist dein persönlicher Schlüssel, ein Passwort gibt es nicht. Mit dem Link kommst du jederzeit wieder rein, auch auf einem anderen Gerät.',
+	'saveLink.warning': 'Behalte ihn für dich: Wer den Link hat, ist du.',
+	'saveLink.continue': 'Gespeichert, weiter',
+
+	'login.working': 'Du wirst angemeldet …',
+	'login.title': 'Das hat nicht geklappt',
+
+	'error.invite_missing': 'In diesem Link fehlt die Einladung. Prüf, ob du ihn vollständig kopiert hast.',
+	'error.invite_invalid': 'Diese Einladung gibt es nicht. Prüf, ob du den Link vollständig kopiert hast.',
+	'error.invite_used': 'Diese Einladung wurde schon benutzt. Frag nach einer neuen.',
+	'error.invite_expired': 'Diese Einladung ist abgelaufen (sie gilt 7 Tage). Frag nach einer neuen.',
+	'error.name_invalid': 'Bitte gib einen Namen mit 1 bis 40 Zeichen ein.',
+	'error.key_missing': 'In diesem Link fehlt dein Schlüssel. Prüf, ob du ihn vollständig kopiert hast.',
+	'error.key_invalid':
+		'Dieser Anmeldelink gilt nicht mehr. Vielleicht wurde ein neuer erzeugt. Frag den Admin nach einem neuen Link.',
+	'error.network': 'Keine Verbindung zum Server. Prüf deine Internetverbindung und versuch es noch einmal.',
+	'error.unknown': 'Da ist etwas schiefgelaufen. Versuch es bitte noch einmal.',
+
+	'profile.title': 'Profil',
+	'profile.nameLabel': 'Anzeigename',
+	'profile.save': 'Speichern',
+	'profile.saved': 'Gespeichert',
+	'profile.linkTitle': 'Dein Anmeldelink',
+	'profile.linkLead':
+		'Öffne ihn auf einem anderen Gerät oder scanne den QR-Code, um dich dort anzumelden. Wer den Link hat, ist du.',
+	'profile.linkShow': 'Link anzeigen',
+	'profile.linkHide': 'Link verbergen',
+	'profile.linkMissing': 'Auf diesem Gerät ist dein Link nicht gespeichert. Erzeug einen neuen.',
+	'profile.rotate': 'Neuen Link erzeugen',
+	'profile.rotateConfirm': 'Dein bisheriger Link funktioniert danach nicht mehr. Neuen Link erzeugen?',
+	'profile.inviteTitle': 'Jemanden einladen',
+	'profile.inviteLead': 'Der Link gilt 7 Tage und nur für eine Person.',
+	'profile.inviteNoteLabel': 'Für wen? (nur für dich)',
+	'profile.inviteNotePlaceholder': 'z. B. Tom',
+	'profile.inviteCreate': 'Einladung erstellen',
+	'profile.inviteReady': 'Einladung für {note} ist bereit',
+	'profile.inviteReadyNoNote': 'Einladung ist bereit',
+	'profile.inviteShareTitle': 'Einladung zu What Should We Watch?',
+	'profile.logout': 'Abmelden',
+	'profile.logoutConfirm':
+		'Auf diesem Gerät abmelden? Du kommst nur mit deinem Anmeldelink wieder rein, speicher ihn vorher.',
+
+	'share.copy': 'Kopieren',
+	'share.copied': 'Kopiert',
+	'share.share': 'Teilen',
+	'share.qrHint': 'Mit der Handykamera scannen',
 
 	'lang.label': 'Sprache',
 	'lang.de': 'Deutsch',

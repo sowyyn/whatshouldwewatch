@@ -1,0 +1,56 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { auth, errorCode, hashParam } from '#lib/auth.svelte.ts';
+	import { t } from '#lib/i18n/index.svelte.ts';
+	import type { MessageKey } from '#lib/i18n/de.ts';
+
+	let error = $state<string | null>(null);
+
+	onMount(async () => {
+		const key = hashParam('key');
+		// Schlüssel sofort aus der Adresszeile entfernen
+		history.replaceState(null, '', '/login');
+		if (!key) {
+			error = 'key_missing';
+			return;
+		}
+		try {
+			await auth.loginWithKey(key);
+			await goto('/', { replaceState: true });
+		} catch (err) {
+			error = errorCode(err);
+		}
+	});
+
+	function errorText(code: string) {
+		const key = `error.${code}` as MessageKey;
+		return t(key) === key ? t('error.unknown') : t(key);
+	}
+</script>
+
+<section class="page">
+	{#if error}
+		<h1 class="display">{t('login.title')}</h1>
+		<p class="lead error-text" role="alert">{errorText(error)}</p>
+	{:else}
+		<p class="lead" role="status">{t('login.working')}</p>
+	{/if}
+</section>
+
+<style>
+	.page {
+		padding: 24px var(--gutter);
+		display: grid;
+		gap: 18px;
+		max-width: 640px;
+	}
+	h1 {
+		font-size: clamp(44px, 12vw, 80px);
+		line-height: 0.9;
+		text-wrap: balance;
+	}
+	.lead {
+		max-width: 52ch;
+	}
+</style>

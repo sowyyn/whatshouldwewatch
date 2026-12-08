@@ -165,6 +165,64 @@ button {
 	background: rgba(244, 239, 232, 0.2);
 }
 
+.btn:disabled {
+	opacity: 0.55;
+	cursor: default;
+}
+
+/* Fläche (Samt) für Einstellungen und Formulare */
+.panel {
+	position: relative;
+	z-index: 1;
+	padding: 18px 20px;
+	border-radius: var(--radius-surface);
+	background: var(--velvet);
+	border: 1px solid var(--velvet-line);
+	display: grid;
+	gap: 12px;
+	justify-items: start;
+}
+.panel > h2 {
+	font: 800 26px/1 var(--font-display);
+	text-transform: uppercase;
+	letter-spacing: 0.01em;
+}
+.panel > p {
+	color: var(--mute);
+	max-width: 60ch;
+}
+
+/* Eingabefelder */
+.input-label {
+	display: grid;
+	gap: 6px;
+	width: 100%;
+	font-weight: 600;
+	font-size: 14px;
+}
+.input {
+	width: 100%;
+	height: 48px;
+	padding: 0 14px;
+	border-radius: var(--radius-surface);
+	border: 1px solid var(--velvet-line);
+	background: var(--ground);
+	color: var(--screen);
+	font: 16px/1 var(--font-ui);
+}
+.input::placeholder {
+	color: var(--faint);
+}
+.input:focus-visible {
+	outline-offset: 0;
+	border-color: var(--amber);
+}
+
+.error-text {
+	color: #f2a093;
+	font-weight: 600;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	* {
 		transition: none !important;
