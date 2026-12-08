@@ -2,8 +2,8 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { deck, type SwipeAction } from '#lib/deck.svelte.ts';
-	import { imageUrl, type TitleSummary } from '#lib/tmdb.ts';
-	import { errorCode } from '#lib/auth.svelte.ts';
+	import { GENRES, imageUrl, type TitleSummary } from '#lib/tmdb.ts';
+	import { auth, errorCode } from '#lib/auth.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
@@ -11,6 +11,26 @@
 
 	const firstRun = new URLSearchParams(location.search).has('start');
 	let intro = $state(firstRun);
+	// Lieblingsgenres: beim ersten Mal in der Einführung, später über „Genres“
+	let picking = $state(false);
+	let genres = $state<string[]>([...(auth.user?.genres ?? [])]);
+
+	function toggleGenre(key: string) {
+		genres = genres.includes(key) ? genres.filter((g) => g !== key) : [...genres, key];
+	}
+
+	async function applyGenres() {
+		picking = false;
+		intro = false;
+		try {
+			await auth.updateProfile({ genres });
+		} catch {
+			/* Auswahl gilt trotzdem für diese Sitzung */
+		}
+		deck.setFavourites(genres);
+		deck.reset();
+		deck.start(genres).catch((err) => (error = errorCode(err)));
+	}
 	let error = $state<string | null>(null);
 
 	// Bewertung direkt nach „Gesehen“
@@ -134,7 +154,7 @@
 	}
 
 	function onKey(e: KeyboardEvent) {
-		if (intro || (e.target as HTMLElement)?.closest('input, select, textarea, [role="slider"]')) return;
+		if (intro || picking || (e.target as HTMLElement)?.closest('input, select, textarea, [role="slider"]')) return;
 		if (rateCard) {
 			if (e.key === 'Escape') finishRating(0);
 			return;
@@ -160,11 +180,25 @@
 	}
 
 	onMount(() => {
-		deck.start().catch((err) => (error = errorCode(err)));
+		deck.start(auth.user?.genres ?? []).catch((err) => (error = errorCode(err)));
 	});
 </script>
 
 <svelte:window onkeydown={onKey} />
+
+{#snippet genrePicker()}
+	<div class="genre-block">
+		<p class="genre-q">{t('swipe.genresQuestion')}</p>
+		<div class="chips">
+			{#each GENRES as g (g.key)}
+				<button class="chip" aria-pressed={genres.includes(g.key)} onclick={() => toggleGenre(g.key)}>
+					{#if genres.includes(g.key)}<Icon name="check" size={14} />{/if}{t(`genre.${g.key}` as MessageKey)}
+				</button>
+			{/each}
+		</div>
+		<p class="genre-hint">{t('swipe.genresHint')}</p>
+	</div>
+{/snippet}
 
 <div class="page">
 	{#if intro}
@@ -177,15 +211,26 @@
 				<li><span class="key">↑</span>{t('swipe.legendWatchlist')}</li>
 				<li><span class="key">↓</span>{t('swipe.legendNotInterested')}</li>
 			</ul>
+			{@render genrePicker()}
 			<div class="intro-actions">
-				<button class="btn btn-primary" onclick={() => (intro = false)}>{t('swipe.introStart')}</button>
+				<button class="btn btn-primary" onclick={applyGenres}>{t('swipe.introStart')}</button>
 				<button class="btn btn-ghost" onclick={() => goto('/')}>{t('swipe.introLater')}</button>
+			</div>
+		</section>
+	{:else if picking}
+		<section class="intro">
+			<h1 class="display">{t('swipe.genresTitle')}</h1>
+			{@render genrePicker()}
+			<div class="intro-actions">
+				<button class="btn btn-primary" onclick={applyGenres}>{t('swipe.genresApply')}</button>
+				<button class="btn btn-ghost" onclick={() => (picking = false)}>{t('groups.cancel')}</button>
 			</div>
 		</section>
 	{:else}
 		<header class="head">
 			<h1 class="display">{t('swipe.title')}</h1>
 			<span class="added" aria-live="polite">{t('swipe.added', { n: deck.added })}</span>
+			<button class="genres-btn" onclick={() => (picking = true)}>{t('swipe.genresButton')}</button>
 		</header>
 
 		<div class="stage">
@@ -316,6 +361,47 @@
 	}
 	.head h1 {
 		font-size: clamp(32px, 8vw, 52px);
+	}
+	.genre-block {
+		display: grid;
+		gap: 10px;
+	}
+	.genre-q {
+		font-weight: 650;
+	}
+	.genre-hint {
+		color: var(--mute);
+		font-size: 13px;
+	}
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		height: 38px;
+		padding: 0 14px;
+		border-radius: var(--radius-pill);
+		border: 1.5px solid var(--velvet-line);
+		background: var(--velvet);
+		color: var(--mute);
+		font-weight: 600;
+		font-size: 14px;
+	}
+	.chip[aria-pressed='true'] {
+		border-color: var(--amber);
+		background: var(--amber);
+		color: var(--amber-ink);
+	}
+	.genres-btn {
+		color: var(--mute);
+		font-size: 13px;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		min-height: 44px;
 	}
 	.added {
 		color: var(--mute);

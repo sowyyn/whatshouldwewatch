@@ -127,10 +127,28 @@ export function getRatings(type: MediaType, id: number): Promise<Ratings> {
 	return pb.send<Ratings>(`/api/wsww/ratings/${type}/${id}`, { requestKey: null });
 }
 
-export type DeckSource = 'known-movie' | 'known-tv' | 'popular-movie' | 'popular-tv';
+export type DeckSource = 'known-movie' | 'known-tv' | 'popular-movie' | 'popular-tv' | `genre:${string}:${'movie' | 'tv'}`;
+
+/** Genres fürs Wischen (Schlüssel wie im Server, wsww_tmdb.js GENRES); tv: false = gibt es bei Serien nicht */
+export const GENRES: { key: string; tv: boolean }[] = [
+	{ key: 'action', tv: true },
+	{ key: 'comedy', tv: true },
+	{ key: 'drama', tv: true },
+	{ key: 'crime', tv: true },
+	{ key: 'thriller', tv: true },
+	{ key: 'horror', tv: false },
+	{ key: 'scifi', tv: true },
+	{ key: 'fantasy', tv: true },
+	{ key: 'romance', tv: false },
+	{ key: 'animation', tv: true },
+	{ key: 'documentary', tv: true },
+	{ key: 'family', tv: true },
+	{ key: 'mystery', tv: true },
+	{ key: 'history', tv: true }
+];
 
 /** Karten für das Nachtragen per Wischen */
-export function getDeck(source: DeckSource, page: number): Promise<SearchPage & { results: TitleSummary[] }> {
+export function getDeck(source: DeckSource, page: number): Promise<{ page: number; totalPages: number; results: TitleSummary[] }> {
 	return pb.send(`/api/wsww/tmdb/deck`, { query: { source, page, lang: i18n.locale }, requestKey: null });
 }
 

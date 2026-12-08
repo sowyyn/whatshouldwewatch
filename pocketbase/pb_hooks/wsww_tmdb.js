@@ -8,6 +8,23 @@ const LANGS = { de: 'de-DE', en: 'en-US' };
 const DATA_VERSION = 3;
 // Talkshow, Nachrichten, Reality: bei Personen ausblenden
 const NOISE_GENRES = [10767, 10763, 10764];
+// Genres für das Wischen: App-Schlüssel → TMDB-Genre bei Filmen bzw. Serien (null = gibt es dort nicht)
+const GENRES = {
+	action: { movie: 28, tv: 10759 },
+	comedy: { movie: 35, tv: 35 },
+	drama: { movie: 18, tv: 18 },
+	crime: { movie: 80, tv: 80 },
+	thriller: { movie: 53, tv: 9648 },
+	horror: { movie: 27, tv: null },
+	scifi: { movie: 878, tv: 10765 },
+	fantasy: { movie: 14, tv: 10765 },
+	romance: { movie: 10749, tv: null },
+	animation: { movie: 16, tv: 16 },
+	documentary: { movie: 99, tv: 99 },
+	family: { movie: 10751, tv: 10751 },
+	mystery: { movie: 9648, tv: 9648 },
+	history: { movie: 36, tv: 10768 }
+};
 
 function lang(value) {
 	return value === 'en' ? 'en' : 'de';
@@ -230,6 +247,7 @@ function omdbRatings(imdbId) {
 
 module.exports = {
 	lang,
+	GENRES,
 
 	/** Bewertungen aus dem Zwischenspeicher oder frisch von OMDb */
 	ratings(app, type, id) {
@@ -279,7 +297,20 @@ module.exports = {
 			'popular-movie': ['/movie/popular', { region: 'DE' }, 'movie'],
 			'popular-tv': ['/tv/popular', {}, 'tv']
 		};
-		const src = sources[source];
+		let src = sources[source];
+		// genre:<schlüssel>:<movie|tv> – die bekanntesten Titel eines Genres
+		const m = /^genre:([a-z]+):(movie|tv)$/.exec(String(source));
+		if (!src && m && GENRES[m[1]] && GENRES[m[1]][m[2]]) {
+			const type = m[2];
+			const params = {
+				sort_by: 'vote_count.desc',
+				include_adult: 'false',
+				with_genres: String(GENRES[m[1]][type]),
+				'vote_count.gte': type === 'movie' ? '500' : '150'
+			};
+			if (type === 'tv') params.without_genres = '10767,10763,10764';
+			src = [`/discover/${type}`, params, type];
+		}
 		if (!src) throw new BadRequestError('source_invalid');
 		const data = get(src[0], Object.assign({ language: l, page: p }, src[1]));
 		return {

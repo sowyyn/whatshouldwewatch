@@ -9,6 +9,8 @@ export interface User extends RecordModel {
 	name: string;
 	language?: Locale | '';
 	services?: number[];
+	/** Lieblingsgenres (Schlüssel aus GENRES in tmdb.ts) */
+	genres?: string[];
 }
 
 let user = $state<User | null>(pb.authStore.isValid ? (pb.authStore.record as User) : null);
@@ -102,7 +104,7 @@ export const auth = {
 		return { link: `${location.origin}/einladung#token=${res.token}`, expiresAt: res.expiresAt };
 	},
 
-	async updateProfile(data: Partial<Pick<User, 'name' | 'language' | 'services'>>) {
+	async updateProfile(data: Partial<Pick<User, 'name' | 'language' | 'services' | 'genres'>>) {
 		if (!user) return;
 		const record = await pb.collection('users').update<User>(user.id, data);
 		pb.authStore.save(pb.authStore.token, record);
