@@ -18,6 +18,8 @@ export interface PollOption {
 
 export interface PollState {
 	id: string;
+	/** „Haben wir geschaut“ (Issue #11) */
+	watched: { on: string; attendees: { id: string; name: string }[] } | null;
 	group: { id: string; name: string };
 	title: string;
 	createdBy: { id: string; name: string };
@@ -73,6 +75,10 @@ export function getPoll(id: string) {
 
 export function vote(id: string, option: string, value: VoteValue) {
 	return pb.send<PollState>(`/api/wsww/polls/${id}/vote`, { method: 'POST', body: { option, value }, requestKey: null });
+}
+
+export function markWatched(id: string, attendees: string[]) {
+	return pb.send<PollState>(`/api/wsww/polls/${id}/watched`, { method: 'POST', body: { attendees } });
 }
 
 export function closePoll(id: string) {

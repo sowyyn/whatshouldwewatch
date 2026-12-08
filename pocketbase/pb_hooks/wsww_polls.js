@@ -155,6 +155,76 @@ module.exports = {
 		app.save(poll);
 	},
 
+	/**
+	 * „Haben wir geschaut“ (Issue #11): den Gewinner bei allen Anwesenden als gesehen eintragen.
+	 * Wer ihn schon bewertet hatte, behält die Bewertung. Ohne Bewertung entsteht „Bewertung offen“.
+	 */
+	markWatched(app, pollId, userId, attendeeIds) {
+		const u = require(`${__hooks}/wsww_utils.js`);
+		const poll = app.findRecordById('polls', pollId);
+		const groupId = poll.getString('group');
+		if (!u.isMember(app, groupId, userId)) throw new ForbiddenError('not_a_member');
+		if (poll.getString('status') !== 'closed' || !poll.getString('winner')) throw new BadRequestError('poll_not_finished');
+
+		const members = memberIds(app, groupId);
+		const attendees = (Array.isArray(attendeeIds) ? attendeeIds : []).filter((id) => members.indexOf(id) !== -1);
+		if (!attendees.length) throw new BadRequestError('attendees_missing');
+
+		const winner = app.findRecordById('poll_options', poll.getString('winner'));
+		const type = winner.getString('media_type');
+		const tmdbId = winner.getInt('tmdb_id');
+		const today = new Date().toISOString();
+
+		app.runInTransaction((tx) => {
+			let event;
+			try {
+				event = tx.findFirstRecordByFilter('watch_events', 'poll = {:p}', { p: pollId });
+			} catch (_) {
+				event = new Record(tx.findCollectionByNameOrId('watch_events'));
+				event.set('group', groupId);
+				event.set('poll', pollId);
+				event.set('tmdb_id', tmdbId);
+				event.set('media_type', type);
+				event.set('title', winner.getString('title'));
+				event.set('poster', winner.getString('poster'));
+				event.set('year', winner.getInt('year') || null);
+				event.set('watched_on', today);
+			}
+			event.set('attendees', attendees);
+			event.set('recorded_by', userId);
+			tx.save(event);
+
+			attendees.forEach((uid) => {
+				let entry;
+				try {
+					entry = tx.findFirstRecordByFilter('library', 'user = {:u} && media_type = {:t} && tmdb_id = {:i}', {
+						u: uid,
+						t: type,
+						i: tmdbId
+					});
+				} catch (_) {
+					entry = new Record(tx.findCollectionByNameOrId('library'));
+					entry.set('user', uid);
+					entry.set('tmdb_id', tmdbId);
+					entry.set('media_type', type);
+					entry.set('title', winner.getString('title'));
+					entry.set('poster', winner.getString('poster'));
+					entry.set('year', winner.getInt('year') || null);
+				}
+				if (entry.getString('status') !== 'seen') {
+					entry.set('status', 'seen');
+					entry.set('rating', null);
+				}
+				if (!entry.getString('seen_on')) entry.set('seen_on', today);
+				tx.save(entry);
+			});
+		});
+
+		// Mitglieder live benachrichtigen (Seite lädt neu)
+		app.save(poll);
+		return this.state(app, pollId, userId);
+	},
+
 	/** Alles für die Abstimmungsseite. Einzelne Stimmen anderer erst nach dem Ende. */
 	state(app, pollId, userId) {
 		const u = require(`${__hooks}/wsww_utils.js`);
@@ -187,8 +257,18 @@ module.exports = {
 			voters = JSON.parse(poll.getString('voters') || '[]') || [];
 		} catch (_) {}
 
+		let watched = null;
+		try {
+			const ev = app.findFirstRecordByFilter('watch_events', 'poll = {:p}', { p: pollId });
+			watched = {
+				on: ev.getString('watched_on'),
+				attendees: ev.getStringSlice('attendees').map((id) => ({ id, name: names[id] || '?' }))
+			};
+		} catch (_) {}
+
 		return {
 			id: poll.id,
+			watched,
 			group: { id: groupId, name: group.getString('name') },
 			title: poll.getString('title'),
 			createdBy: { id: poll.getString('created_by'), name: names[poll.getString('created_by')] || '' },

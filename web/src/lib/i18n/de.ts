@@ -319,6 +319,22 @@ const de = {
 	'error.poll_not_yours': 'Nur wer die Abstimmung gestartet hat, kann sie beenden.',
 	'error.vote_invalid': 'Diese Stimme passt nicht zur Abstimmung.',
 
+	'watched.question': 'Habt ihr ihn geschaut?',
+	'watched.lead': 'Hak ab, wer dabei war. Bei allen landet der Titel als gesehen, und wer will, bewertet ihn danach.',
+	'watched.button': 'Haben wir geschaut',
+	'watched.doneTitle': 'Geschaut am {date}',
+	'watched.howWasIt': 'Wie fandest du {title}?',
+	'watched.edit': 'Wer war dabei? Ändern',
+	'rate.title': 'Bewertungen offen',
+	'rate.notice': '{n} Bewertungen offen',
+	'rate.notice1': '1 Bewertung offen',
+	'rate.open': 'Noch {n} offen. Ein Tipp auf die Sterne genügt.',
+	'rate.allDone': 'Alles bewertet, danke! Daraus werden deine Empfehlungen besser.',
+	'rate.none': 'Nichts offen. Alles, was du gesehen hast, ist bewertet.',
+	'rate.ratingFor': 'Bewertung für {title}',
+	'error.poll_not_finished': 'Die Abstimmung ist noch nicht beendet.',
+	'error.attendees_missing': 'Bitte hak mindestens eine Person ab.',
+
 	'tmdb.credit': 'Film- und Seriendaten und Bilder von TMDB (The Movie Database). Diese App nutzt TMDB und die TMDB-APIs, ist aber nicht von TMDB unterstützt, zertifiziert oder anderweitig genehmigt.',
 
 	'error.tmdb_not_configured': 'Die Filmdatenbank ist noch nicht eingerichtet (TMDB-Schlüssel fehlt auf dem Server).',

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Abstimmung (Issue #10): abstimmen mit Ja / Egal / Nein, live sehen, wer fertig ist, danach Gewinner und alle Stimmen
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { closePoll, getPoll, remaining, vote, watchPoll, type PollState, type VoteValue } from '#lib/polls.ts';
 	import { imageUrl, titleHref } from '#lib/tmdb.ts';
@@ -9,6 +9,8 @@
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
+	import WatchedPanel from '#lib/components/WatchedPanel.svelte';
+	import { library } from '#lib/library.svelte.ts';
 
 	let poll = $state<PollState | null>(null);
 	let error = $state<string | null>(null);
@@ -21,7 +23,10 @@
 
 	async function refresh() {
 		try {
+			const before = poll?.watched?.attendees.length ?? -1;
 			poll = await getPoll(id);
+			// jemand anderes hat „Haben wir geschaut“ eingetragen: eigene Bibliothek nachladen
+			if ((poll.watched?.attendees.length ?? -1) !== before && before !== -1) library.refresh();
 		} catch (err) {
 			error = errorCode(err);
 		}
@@ -29,10 +34,13 @@
 
 	$effect(() => {
 		const pollId = id;
-		poll = null;
-		error = null;
-		refresh();
-		watchPoll(pollId, refresh)
+		// nur von der ID abhängig: Laden und Abo dürfen den Effekt nicht erneut auslösen
+		untrack(() => {
+			poll = null;
+			error = null;
+			refresh();
+		});
+		watchPoll(pollId, () => untrack(refresh))
 			.then((stop) => (unsubscribe = stop))
 			.catch(() => {});
 		return () => {
@@ -142,6 +150,10 @@
 					{#if poll.veto}<span class="badge">{t('poll.vetoOn')}</span>{/if}
 				</p>
 			</header>
+		{/if}
+
+		{#if poll.status === 'closed' && winner}
+			<WatchedPanel {poll} onUpdate={(p) => (poll = p)} />
 		{/if}
 
 		<section class="voters" aria-label={t('poll.whoVoted')}>

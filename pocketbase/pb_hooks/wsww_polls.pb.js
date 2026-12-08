@@ -61,6 +61,18 @@ routerAdd(
 	$apis.requireAuth('users')
 );
 
+// „Haben wir geschaut“: Gewinner bei den Anwesenden als gesehen eintragen.  Body: { attendees: [userId] }  (Issue #11)
+routerAdd(
+	'POST',
+	'/api/wsww/polls/{id}/watched',
+	(e) => {
+		const polls = require(`${__hooks}/wsww_polls.js`);
+		const body = e.requestInfo().body || {};
+		return e.json(200, polls.markWatched($app, e.request.pathValue('id'), e.auth.id, body.attendees));
+	},
+	$apis.requireAuth('users')
+);
+
 // Abgelaufene Abstimmungen alle 5 Minuten auswerten
 cronAdd('wsww_close_due_polls', '*/5 * * * *', () => {
 	const polls = require(`${__hooks}/wsww_polls.js`);

@@ -77,6 +77,19 @@
 	</section>
 {/if}
 
+{#if library.pending.length}
+	<section class="notices">
+		<a class="notice" href="/bewerten">
+			<Icon name="star" size={22} />
+			<span class="notice-text">
+				<strong>{library.pending.length === 1 ? t('rate.notice1') : t('rate.notice', { n: library.pending.length })}</strong>
+				<span>{library.pending.slice(0, 2).map((e) => e.title).join(', ')}{library.pending.length > 2 ? ' …' : ''}</span>
+			</span>
+			<Icon name="chevron" size={20} />
+		</a>
+	</section>
+{/if}
+
 {#if openPolls.length}
 	<section class="notices">
 		{#each openPolls as p (p.id)}

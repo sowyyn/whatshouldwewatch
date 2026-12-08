@@ -65,6 +65,19 @@ export const library = {
 
 	load,
 
+	/** Neu vom Server laden (z. B. nachdem „Haben wir geschaut“ Einträge angelegt hat) */
+	async refresh() {
+		loadedFor = null;
+		await load();
+	},
+
+	/** Gesehen, aber noch nicht bewertet */
+	get pending(): LibraryEntry[] {
+		return Object.values(entries)
+			.filter((e) => e.status === 'seen' && !e.rating)
+			.sort((a, b) => b.updated.localeCompare(a.updated));
+	},
+
 	/** Abmelden: lokale Daten vergessen */
 	reset() {
 		entries = {};

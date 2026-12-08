@@ -321,6 +321,22 @@ const en: Partial<Record<MessageKey, string>> = {
 	'error.poll_not_yours': 'Only the person who started the vote can end it.',
 	'error.vote_invalid': "This vote doesn't belong to this poll.",
 
+	'watched.question': 'Did you watch it?',
+	'watched.lead': 'Tick who was there. The title is marked as seen for everyone, and each person can rate it afterwards.',
+	'watched.button': 'We watched it',
+	'watched.doneTitle': 'Watched on {date}',
+	'watched.howWasIt': 'How did you like {title}?',
+	'watched.edit': 'Who was there? Change',
+	'rate.title': 'Ratings to do',
+	'rate.notice': '{n} ratings to do',
+	'rate.notice1': '1 rating to do',
+	'rate.open': '{n} still open. One tap on the stars is enough.',
+	'rate.allDone': 'All rated, thanks! Your recommendations get better from this.',
+	'rate.none': 'Nothing open. Everything you have seen is rated.',
+	'rate.ratingFor': 'Rating for {title}',
+	'error.poll_not_finished': "The vote hasn't ended yet.",
+	'error.attendees_missing': 'Please tick at least one person.',
+
 	'tmdb.credit': 'Movie and series data and images from TMDB (The Movie Database). This app uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
 
 	'error.tmdb_not_configured': 'The movie database is not set up yet (TMDB key missing on the server).',
