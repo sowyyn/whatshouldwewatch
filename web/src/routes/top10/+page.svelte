@@ -4,7 +4,7 @@
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
 	import { library, type TitleRef } from '#lib/library.svelte.ts';
 	import { imageUrl, type MediaType } from '#lib/tmdb.ts';
-	import { readTop, TOP_MAX, type TopList } from '#lib/top10.ts';
+	import { readTop, topField, TOP_MAX, type TopList } from '#lib/top10.ts';
 	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
@@ -33,7 +33,7 @@
 	let timer: ReturnType<typeof setTimeout>;
 	function save(next: TopList) {
 		lists = { ...lists, [type]: next };
-		const field = type === 'movie' ? 'top_movie' : 'top_tv';
+		const field = topField(type);
 		const value = next;
 		clearTimeout(timer);
 		timer = setTimeout(async () => {

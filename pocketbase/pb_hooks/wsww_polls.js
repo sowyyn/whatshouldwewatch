@@ -74,27 +74,31 @@ module.exports = {
 	/** Stimme abgeben oder ändern (value 0, 1, 2) */
 	vote(app, pollId, userId, optionId, value) {
 		const u = require(`${__hooks}/wsww_utils.js`);
-		const poll = app.findRecordById('polls', pollId);
-		if (!u.isMember(app, poll.getString('group'), userId)) throw new ForbiddenError('not_a_member');
-		this.closeIfDue(app, poll);
-		if (poll.getString('status') !== 'open') throw new BadRequestError('poll_closed');
 		const v = Number(value);
 		if (!(v === 0 || v === 1 || v === 2)) throw new BadRequestError('vote_invalid');
-		const option = app.findRecordById('poll_options', optionId);
-		if (option.getString('poll') !== pollId) throw new BadRequestError('vote_invalid');
+		// Alles in einer Transaktion mit frisch gelesener Abstimmung: eine späte Stimme kann eine
+		// gerade beendete Abstimmung sonst wieder auf „offen“ zurückschreiben
+		app.runInTransaction((tx) => {
+			const poll = tx.findRecordById('polls', pollId);
+			if (!u.isMember(tx, poll.getString('group'), userId)) throw new ForbiddenError('not_a_member');
+			this.closeIfDue(tx, poll);
+			if (tx.findRecordById('polls', pollId).getString('status') !== 'open') throw new BadRequestError('poll_closed');
+			const option = tx.findRecordById('poll_options', optionId);
+			if (option.getString('poll') !== pollId) throw new BadRequestError('vote_invalid');
 
-		let vote;
-		try {
-			vote = app.findFirstRecordByFilter('votes', 'poll_option = {:o} && user = {:u}', { o: optionId, u: userId });
-		} catch (_) {
-			vote = new Record(app.findCollectionByNameOrId('votes'));
-			vote.set('poll_option', optionId);
-			vote.set('user', userId);
-		}
-		vote.set('value', v);
-		app.save(vote);
+			let vote;
+			try {
+				vote = tx.findFirstRecordByFilter('votes', 'poll_option = {:o} && user = {:u}', { o: optionId, u: userId });
+			} catch (_) {
+				vote = new Record(tx.findCollectionByNameOrId('votes'));
+				vote.set('poll_option', optionId);
+				vote.set('user', userId);
+			}
+			vote.set('value', v);
+			tx.save(vote);
 
-		this.updateVoters(app, poll);
+			this.updateVoters(tx, poll);
+		});
 		return this.state(app, pollId, userId);
 	},
 
@@ -116,8 +120,12 @@ module.exports = {
 		if (poll.getString('status') === 'open' && isPast(poll.getString('deadline'))) this.close(app, poll);
 	},
 
-	/** Auswerten und beenden */
-	close(app, poll) {
+	/** Auswerten und beenden (liest die Abstimmung frisch, damit sie nie zweimal ausgewertet wird) */
+	close(app, stale) {
+		app.runInTransaction((tx) => this.closeNow(tx, tx.findRecordById('polls', stale.id)));
+	},
+
+	closeNow(app, poll) {
 		if (poll.getString('status') !== 'open') return;
 		const options = optionsOf(app, poll.id);
 		const votes = votesOf(app, options.map((o) => o.id));

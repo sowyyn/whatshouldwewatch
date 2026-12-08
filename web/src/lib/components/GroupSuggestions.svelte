@@ -198,7 +198,7 @@
 									{#if s.seen.some((p) => p.rating)}
 										– {s.seen
 											.filter((p) => p.rating)
-											.map((p) => `${p.name} ${p.rating}/10`)
+											.map((p) => t('gsugg.personRating', { name: p.name, n: p.rating ?? 0 }))
 											.join(', ')}
 									{/if}
 								</span>

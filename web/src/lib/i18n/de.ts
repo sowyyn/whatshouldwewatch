@@ -433,6 +433,14 @@ const de = {
 	'top.profileHint': 'Stell deine Top 10 Filme und Serien auf. Sie verbessern deine Empfehlungen, und deine Gruppen sehen sie auf deinem Profil.',
 	'top.ofPerson': 'Top 10 von {name}',
 
+	'gsugg.personRating': '{name} {n} von 10',
+	'admin.badge': 'Admin',
+	'error.type_invalid': 'Unbekannte Art von Titel.',
+	'error.id_invalid': 'Ungültige Titel-Nummer.',
+	'error.source_invalid': 'Unbekannte Quelle für die Karten.',
+	'take.title': 'Aus deinen Gruppen',
+	'take.seenUnrated': 'gesehen, noch nicht bewertet',
+	'take.onWatchlist': 'auf der Watchlist',
 	'tmdb.credit': 'Film- und Seriendaten und Bilder von TMDB (The Movie Database). Diese App nutzt TMDB und die TMDB-APIs, ist aber nicht von TMDB unterstützt, zertifiziert oder anderweitig genehmigt.',
 
 	'error.tmdb_not_configured': 'Die Filmdatenbank ist noch nicht eingerichtet (TMDB-Schlüssel fehlt auf dem Server).',

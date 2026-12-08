@@ -1,7 +1,7 @@
 import type { MessageKey } from './de';
 
-// English texts. Fehlende Schlüssel fallen automatisch auf Deutsch zurück.
-const en: Partial<Record<MessageKey, string>> = {
+// English texts. Jeder deutsche Schlüssel muss hier auch stehen (prüft TypeScript).
+const en: Record<MessageKey, string> = {
 	'app.name': 'What Should We Watch?',
 	'nav.main': 'Main navigation',
 	'nav.home': 'Home',
@@ -435,6 +435,14 @@ const en: Partial<Record<MessageKey, string>> = {
 	'top.profileHint': 'Set up your top 10 films and series. They improve your recommendations, and your groups see them on your profile.',
 	'top.ofPerson': "{name}'s top 10",
 
+	'gsugg.personRating': '{name} {n} out of 10',
+	'admin.badge': 'Admin',
+	'error.type_invalid': 'Unknown kind of title.',
+	'error.id_invalid': 'Invalid title number.',
+	'error.source_invalid': 'Unknown source for the cards.',
+	'take.title': 'From your groups',
+	'take.seenUnrated': 'seen, not rated yet',
+	'take.onWatchlist': 'on the watchlist',
 	'tmdb.credit': 'Movie and series data and images from TMDB (The Movie Database). This app uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
 
 	'error.tmdb_not_configured': 'The movie database is not set up yet (TMDB key missing on the server).',

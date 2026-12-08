@@ -58,6 +58,19 @@ module.exports = {
 		// 1. Bibliotheken aller Mitglieder
 		const liked = [];
 		memberIds.forEach((mid) => {
+			// Top 10 der Mitglieder zählen wie eine 10 von 10 (je Liste die ersten 5)
+			const user = app.findRecordById('users', mid);
+			['top_movie', 'top_tv'].forEach((field) => {
+				let list = [];
+				try {
+					list = JSON.parse(user.getString(field) || '[]') || [];
+				} catch (_) {}
+				if (!Array.isArray(list)) return;
+				list
+					.filter((t) => t && (t.type === 'movie' || t.type === 'tv') && Number(t.id) > 0)
+					.slice(0, 5)
+					.forEach((t) => liked.push({ type: t.type, id: Number(t.id), rating: 10, title: String(t.title || '') }));
+			});
 			const rows = app.findRecordsByFilter('library', 'user = {:u}', '-rating,-updated', 5000, 0, { u: mid });
 			rows.forEach((r) => {
 				const type = r.getString('media_type');
@@ -71,7 +84,7 @@ module.exports = {
 			});
 			// gute Bewertungen als Quelle für Empfehlungen (die besten je Person)
 			rows
-				.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') >= 8)
+				.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') >= 7)
 				.slice(0, REC_SOURCES_PER_MEMBER)
 				.forEach((r) =>
 					liked.push({ type: r.getString('media_type'), id: r.getInt('tmdb_id'), rating: r.getInt('rating'), title: r.getString('title') })
@@ -110,14 +123,14 @@ module.exports = {
 			.map((k) => pool[k])
 			// nur echte Kandidaten: auf einer Watchlist, vorgeschlagen oder empfohlen
 			.filter((e) => e.watchlist.length || e.suggestedBy.length || e.recPoints > 0)
-			// was schon alle gesehen haben, ist kein Vorschlag mehr
-			.filter((e) => e.seen.length < count)
 			.map((e) => {
 				let score = e.watchlist.length * 4 + e.suggestedBy.length * 4 + Math.min(e.recPoints, 8);
 				if (e.watchlist.length >= 2) score += 3 * (e.watchlist.length - 1); // Überschneidung
 				// Gesehen von anderen: gut bewertet = Empfehlung, aber weiter unten für die Gruppe
 				const avgSeen = e.seen.length ? e.seen.reduce((s, p) => s + (p.rating || 6), 0) / e.seen.length : 0;
 				score -= (e.seen.length / count) * 6;
+				// alle haben ihn schon gesehen: ganz nach unten, aber nicht ausblenden (Spec 3.6)
+				if (count && e.seen.length >= count) score -= 12;
 				if (e.seen.length) score += (avgSeen - 6) * 0.5;
 				if (e.notInterested.length) score -= 6 * e.notInterested.length;
 				return Object.assign(e, { score: Math.round(score * 10) / 10 });
@@ -132,7 +145,7 @@ module.exports = {
 			if (!ids.length) {
 				noServices = true;
 				results = [];
-			} else results = results.slice(0, 60).filter((e) => tmdb.availableOn(app, e.type, e.id, ids));
+			} else results = results.slice(0, 150).filter((e) => tmdb.availableOn(app, e.type, e.id, ids));
 		}
 
 		return {

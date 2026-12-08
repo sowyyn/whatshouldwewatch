@@ -4,6 +4,7 @@
 	import { errorCode } from '#lib/auth.svelte.ts';
 	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
+	import GroupTake from '#lib/components/GroupTake.svelte';
 	import LibraryActions from '#lib/components/LibraryActions.svelte';
 	import WhereToWatch from '#lib/components/WhereToWatch.svelte';
 
@@ -123,6 +124,8 @@
 				seasons={title.seasons}
 			/>
 		</div>
+
+		<GroupTake type={title.type} id={title.id} />
 
 		<div class="body">
 			{#if title.poster}

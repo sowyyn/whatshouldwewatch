@@ -16,9 +16,13 @@
 	let busy = $state(false);
 	let error = $state<string | null>(null);
 
-	// Vorauswahl: alle (bzw. die schon eingetragenen)
+	// Vorauswahl: alle (bzw. die schon eingetragenen). Nicht während des Abhakens überschreiben,
+	// nur wenn sich die gespeicherte Anwesenheit ändert (Echtzeit-Updates laden die Abstimmung neu).
+	const savedPresent = $derived(
+		(poll.watched ? poll.watched.attendees.map((a) => a.id) : poll.members.map((m) => m.id)).join(',')
+	);
 	$effect(() => {
-		present = poll.watched ? poll.watched.attendees.map((a) => a.id) : poll.members.map((m) => m.id);
+		present = savedPresent ? savedPresent.split(',') : [];
 	});
 
 	const iWasThere = $derived(!!poll.watched?.attendees.some((a) => a.id === auth.user?.id));

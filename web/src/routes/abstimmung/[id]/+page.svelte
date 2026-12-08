@@ -40,10 +40,16 @@
 			error = null;
 			refresh();
 		});
+		let active = true;
 		watchPoll(pollId, () => untrack(refresh))
-			.then((stop) => (unsubscribe = stop))
+			.then((stop) => {
+				// Seite schon verlassen oder andere Abstimmung: Abo sofort wieder beenden
+				if (active) unsubscribe = stop;
+				else stop();
+			})
 			.catch(() => {});
 		return () => {
+			active = false;
 			unsubscribe?.();
 			unsubscribe = null;
 		};

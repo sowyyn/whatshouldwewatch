@@ -54,7 +54,9 @@ routerAdd(
 	(e) => {
 		const polls = require(`${__hooks}/wsww_polls.js`);
 		const poll = $app.findRecordById('polls', e.request.pathValue('id'));
+		const u = require(`${__hooks}/wsww_utils.js`);
 		if (poll.getString('created_by') !== e.auth.id) throw new ForbiddenError('poll_not_yours');
+		if (!u.isMember($app, poll.getString('group'), e.auth.id)) throw new ForbiddenError('not_a_member');
 		polls.close($app, poll);
 		return e.json(200, polls.state($app, poll.id, e.auth.id));
 	},

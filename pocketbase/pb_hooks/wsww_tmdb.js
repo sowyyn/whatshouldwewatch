@@ -287,7 +287,7 @@ module.exports = {
 
 	/** Bibliothekseinträge ohne Genres nachtragen (ältere Einträge); höchstens limit Stück */
 	fillLibraryGenres(app, limit) {
-		const missing = app.findRecordsByFilter('library', "genres = '' || genres = null", '', limit || 40, 0);
+		const missing = app.findRecordsByFilter('library', "genres = '' || genres = null", '@random', limit || 40, 0); // zufällig: dauerhaft fehlschlagende Einträge blockieren den Rest nicht
 		let filled = 0;
 		missing.forEach((r) => {
 			const info = this.infoFor(app, r.getString('media_type'), r.getInt('tmdb_id'));
@@ -543,7 +543,8 @@ module.exports = {
 			perSource[main] = (perSource[main] || 0) + 1;
 			results.push(r);
 		}
-		const merged = results.concat(rest).slice(0, 40).map((r) => {
+		// Mit Dienste-Filter erst filtern, dann kürzen (sonst fehlen passende Titel weiter hinten)
+		const merged = results.concat(rest).slice(0, onlyMine ? 150 : 40).map((r) => {
 			const out = Object.assign({}, r, { score: Math.round(r.score * 10) / 10, because: r.because.slice(0, 3) });
 			delete out.sources;
 			return out;
@@ -556,7 +557,8 @@ module.exports = {
 				services = [];
 			}
 			if (!services.length) return { needMore: liked.length < 3, basedOn: liked.length, results: [], noServices: true };
-			const filtered = merged.filter((r) => this.availableOn(app, r.type, r.id, services));
+			if (!Array.isArray(services)) services = [];
+			const filtered = merged.filter((r) => this.availableOn(app, r.type, r.id, services)).slice(0, 40);
 			return { needMore: liked.length < 3, basedOn: liked.length, results: filtered };
 		}
 		return { needMore: liked.length < 3, basedOn: liked.length, results: merged };

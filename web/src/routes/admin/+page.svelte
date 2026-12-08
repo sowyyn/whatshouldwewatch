@@ -102,7 +102,7 @@
 							<div class="person">
 								<Avatar name={u.name} id={u.id} size={36} />
 								<div class="who">
-									<a class="name" href="/mitglied/{u.id}">{u.name}{#if u.admin}<span class="badge">Admin</span>{/if}</a>
+									<a class="name" href="/mitglied/{u.id}">{u.name}{#if u.admin}<span class="badge">{t('admin.badge')}</span>{/if}</a>
 									<span class="meta">
 										{t('admin.meta', { seen: u.seen, watchlist: u.watchlist, groups: u.groups, date: date(u.created) })}
 									</span>

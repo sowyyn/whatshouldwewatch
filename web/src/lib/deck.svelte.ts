@@ -21,6 +21,8 @@ interface HistoryItem {
 	action: SwipeAction;
 	/** Bestand vor der Geste, damit Rückgängig sauber wiederherstellt */
 	previous: { status: LibraryStatus; rating: number } | null;
+	/** laufendes Speichern; Rückgängig wartet darauf */
+	saving?: Promise<unknown>;
 }
 
 const SKIP_KEY = 'wsww.deckSkipped';
@@ -206,10 +208,8 @@ export const deck = {
 		const card = queue[0];
 		if (!card) return;
 		const existing = library.get(card.type, card.id);
-		history = [
-			...history.slice(-200),
-			{ card, action, previous: existing ? { status: existing.status, rating: existing.rating } : null }
-		];
+		const item: HistoryItem = { card, action, previous: existing ? { status: existing.status, rating: existing.rating } : null };
+		history = [...history.slice(-200), item];
 		queue = queue.slice(1);
 		swipes++;
 
@@ -218,7 +218,8 @@ export const deck = {
 			saveSkipped();
 		} else {
 			added++;
-			await library.set({ id: card.id, type: card.type, title: card.title, poster: card.poster, year: card.year }, action);
+			item.saving = library.set({ id: card.id, type: card.type, title: card.title, poster: card.poster, year: card.year }, action);
+			await item.saving;
 		}
 		if (queue.length < 10) refill();
 		return card;
@@ -264,6 +265,8 @@ export const deck = {
 		history = history.slice(0, -1);
 		swipes = Math.max(0, swipes - 1);
 		const { card, action, previous } = last;
+		// erst fertig speichern lassen, sonst findet das Rückgängigmachen den Eintrag noch nicht
+		await last.saving?.catch(() => {});
 		if (action === 'skip') {
 			skipped.delete(keyOf(card));
 			saveSkipped();

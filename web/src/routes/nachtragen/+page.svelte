@@ -174,7 +174,7 @@
 			commit(map[e.key]);
 		} else if (e.key === 'Backspace' && deck.canUndo) {
 			e.preventDefault();
-			deck.undo();
+			deck.undo().catch((err) => (error = errorCode(err)));
 		}
 	}
 
@@ -316,7 +316,7 @@
 		</div>
 
 		<div class="footer-actions">
-			<button class="link" onclick={() => deck.undo()} disabled={!deck.canUndo}>
+			<button class="link" onclick={() => deck.undo().catch((err) => (error = errorCode(err)))} disabled={!deck.canUndo}>
 				<Icon name="undo" size={18} />{t('swipe.undo')}
 			</button>
 			{#if last}
