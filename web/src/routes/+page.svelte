@@ -6,6 +6,7 @@
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import PosterCard from '#lib/components/PosterCard.svelte';
+	import { becauseText, getRecommendations, type RecommendationList } from '#lib/tmdb.ts';
 
 	let serverDown = $state(false);
 
@@ -17,7 +18,13 @@
 			serverDown = true;
 		}
 	}
-	onMount(checkServer);
+	let recs = $state<RecommendationList | null>(null);
+	onMount(() => {
+		checkServer();
+		getRecommendations()
+			.then((r) => (recs = r))
+			.catch(() => (recs = null));
+	});
 
 	const byRecent = (a: LibraryEntry, b: LibraryEntry) => b.updated.localeCompare(a.updated);
 	const watchlist = $derived(library.byStatus('watchlist').sort(byRecent).slice(0, 20));
@@ -53,6 +60,28 @@
 	<section class="panel status-panel" role="alert">
 		<p class="error-text">{t('home.serverDown')}</p>
 		<button class="btn btn-ghost" onclick={checkServer}><Icon name="refresh" />{t('home.serverRetry')}</button>
+	</section>
+{/if}
+
+{#if recs && recs.results.length}
+	<section class="row" aria-labelledby="h-recs">
+		<div class="row-head">
+			<h2 id="h-recs" class="display">{t('rec.title')}</h2>
+			<a href="/empfehlungen">{t('library.all')}<Icon name="chevron" size={18} /></a>
+		</div>
+		<ul class="shelf">
+			{#each recs.results.slice(0, 20) as r (r.type + r.id)}
+				<li><PosterCard item={r} sub={becauseText(r.because, t)} /></li>
+			{/each}
+		</ul>
+	</section>
+{:else if recs?.needMore && !isEmpty}
+	<section class="row hint-row">
+		<div class="panel">
+			<h2>{t('rec.title')}</h2>
+			<p>{t('rec.needMore')}</p>
+			<a class="btn btn-primary" href="/nachtragen"><Icon name="cards" size={20} />{t('swipe.more')}</a>
+		</div>
 	</section>
 {/if}
 
@@ -163,6 +192,10 @@
 	}
 	.row-head a:hover {
 		color: var(--amber);
+	}
+	.hint-row .panel {
+		margin: 0 var(--gutter);
+		max-width: 560px;
 	}
 	.shelf {
 		list-style: none;

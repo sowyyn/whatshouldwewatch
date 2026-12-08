@@ -185,6 +185,13 @@ const en: Partial<Record<MessageKey, string>> = {
 	'swipe.fillLibrary': 'Fill your library',
 	'swipe.more': 'Quick add',
 
+	'rec.title': 'Recommended for you',
+	'rec.because1': 'because you liked {a}',
+	'rec.because2': 'because you liked {a} and {b}',
+	'rec.needMore': 'Rate a few titles you enjoyed (7 out of 10 or more) and we will show you what to watch next.',
+	'rec.lead': 'Based on {n} titles you rated highly. The more you rate, the better it fits.',
+	'rec.empty': 'No new suggestions right now. Rate a few more titles and new ones will appear.',
+
 	'tmdb.credit': 'Movie and series data and images from TMDB (The Movie Database). This app uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
 
 	'error.tmdb_not_configured': 'The movie database is not set up yet (TMDB key missing on the server).',

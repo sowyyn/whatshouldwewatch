@@ -183,6 +183,13 @@ const de = {
 	'swipe.fillLibrary': 'Bibliothek füllen',
 	'swipe.more': 'Schnell nachtragen',
 
+	'rec.title': 'Für dich empfohlen',
+	'rec.because1': 'weil du {a} mochtest',
+	'rec.because2': 'weil du {a} und {b} mochtest',
+	'rec.needMore': 'Bewerte ein paar Titel, die dir gefallen haben (ab 7 von 10), dann zeigen wir dir hier, was du als Nächstes schauen könntest.',
+	'rec.lead': 'Aus {n} Titeln, die du gut bewertet hast. Je mehr du bewertest, desto besser passt es.',
+	'rec.empty': 'Gerade haben wir keine neuen Vorschläge. Bewerte noch ein paar Titel, dann kommen neue dazu.',
+
 	'tmdb.credit': 'Film- und Seriendaten und Bilder von TMDB (The Movie Database). Diese App nutzt TMDB und die TMDB-APIs, ist aber nicht von TMDB unterstützt, zertifiziert oder anderweitig genehmigt.',
 
 	'error.tmdb_not_configured': 'Die Filmdatenbank ist noch nicht eingerichtet (TMDB-Schlüssel fehlt auf dem Server).',

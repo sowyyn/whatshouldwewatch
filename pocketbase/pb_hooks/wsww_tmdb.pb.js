@@ -82,7 +82,18 @@ routerAdd(
 		const id = Number(e.request.pathValue('id'));
 		if (type !== 'movie' && type !== 'tv') throw new BadRequestError('type_invalid');
 		if (!Number.isInteger(id) || id <= 0) throw new BadRequestError('id_invalid');
-		return e.json(200, tmdb.similar(type, id, e.request.url.query().get('lang')));
+		return e.json(200, tmdb.similar(type, id, e.request.url.query().get('lang'), $app));
+	},
+	$apis.requireAuth('users')
+);
+
+// GET /api/wsww/recommendations?lang=de  →  { needMore, basedOn, results: [... , because: [Titel], score] }  (Issue #7)
+routerAdd(
+	'GET',
+	'/api/wsww/recommendations',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		return e.json(200, tmdb.recommendations($app, e.auth.id, e.request.url.query().get('lang')));
 	},
 	$apis.requireAuth('users')
 );

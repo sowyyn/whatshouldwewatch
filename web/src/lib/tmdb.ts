@@ -136,3 +136,26 @@ export function getDeck(source: DeckSource, page: number): Promise<SearchPage & 
 export function getSimilar(type: MediaType, id: number): Promise<{ results: TitleSummary[] }> {
 	return pb.send(`/api/wsww/tmdb/similar/${type}/${id}`, { query: { lang: i18n.locale }, requestKey: null });
 }
+
+export interface Recommendation extends TitleSummary {
+	score: number;
+	/** eigene Lieblingstitel, die zu dieser Empfehlung führen */
+	because: string[];
+}
+
+export interface RecommendationList {
+	needMore: boolean;
+	basedOn: number;
+	results: Recommendation[];
+}
+
+/** Persönliche Empfehlungen aus den eigenen gut bewerteten Titeln */
+export function getRecommendations(): Promise<RecommendationList> {
+	return pb.send('/api/wsww/recommendations', { query: { lang: i18n.locale }, requestKey: null });
+}
+
+/** „weil du X und Y mochtest“ */
+export function becauseText(because: string[], t: (k: 'rec.because1' | 'rec.because2', v: Record<string, string>) => string) {
+	if (because.length >= 2) return t('rec.because2', { a: because[0], b: because[1] });
+	return because[0] ? t('rec.because1', { a: because[0] }) : '';
+}

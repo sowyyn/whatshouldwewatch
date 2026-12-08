@@ -289,14 +289,113 @@ module.exports = {
 		};
 	},
 
-	/** Ähnliche Titel (TMDB-Empfehlungen) für den lernenden Stapel und später #7 */
-	similar(type, id, language) {
-		const data = get(`/${type}/${id}/recommendations`, { language: LANGS[lang(language)], page: 1 });
-		return {
-			results: (data.results || [])
-				.filter((r) => r.poster_path && (r.media_type === 'movie' || r.media_type === 'tv' || !r.media_type))
-				.map((r) => summary(r, r.media_type || type))
-		};
+	/** Ähnliche Titel (TMDB-Empfehlungen), 7 Tage zwischengespeichert pro Titel und Sprache */
+	similar(type, id, language, app) {
+		const l = lang(language);
+		const field = `similar_${l}`;
+		const fetched = `fetched_similar_${l}`;
+		let record = null;
+		if (app) {
+			try {
+				record = app.findFirstRecordByFilter('titles', 'media_type = {:type} && tmdb_id = {:id}', { type, id });
+			} catch (_) {
+				record = null;
+			}
+			if (record && isFresh(record.getString(fetched))) {
+				const raw = record.getString(field);
+				if (raw && raw !== 'null') return { results: JSON.parse(raw) };
+			}
+		}
+		const data = get(`/${type}/${id}/recommendations`, { language: LANGS[l], page: 1 });
+		const results = (data.results || [])
+			.filter((r) => r.poster_path && (r.media_type === 'movie' || r.media_type === 'tv' || !r.media_type))
+			.map((r) => summary(r, r.media_type || type));
+		if (app) {
+			if (!record) {
+				record = new Record(app.findCollectionByNameOrId('titles'));
+				record.set('tmdb_id', id);
+				record.set('media_type', type);
+			}
+			record.set(field, results);
+			record.set(fetched, new Date().toISOString());
+			app.save(record);
+		}
+		return { results };
+	},
+
+	/**
+	 * Persönliche Empfehlungen (Issue #7): TMDB-Empfehlungen der eigenen gut bewerteten Titel (ab 7),
+	 * zusammengeführt. Je öfter und je besser bewertet die Quellen, desto weiter oben.
+	 * Alles, was schon in der eigenen Bibliothek steht (egal welcher Status), fällt raus.
+	 */
+	recommendations(app, userId, language) {
+		const liked = app.findRecordsByFilter(
+			'library',
+			"user = {:user} && status = 'seen' && rating >= 7",
+			'-rating,-updated',
+			15,
+			0,
+			{ user: userId }
+		);
+		if (liked.length < 1) return { needMore: true, basedOn: 0, results: [] };
+
+		const own = {};
+		app
+			.findRecordsByFilter('library', 'user = {:user}', '', 5000, 0, { user: userId })
+			.forEach((r) => (own[r.getString('media_type') + r.getInt('tmdb_id')] = true));
+
+		const pool = {};
+		liked.forEach((src) => {
+			const type = src.getString('media_type');
+			const id = src.getInt('tmdb_id');
+			const weight = src.getInt('rating') - 5; // 7 → 2 … 10 → 5
+			const srcKey = type + id;
+			let list = [];
+			try {
+				list = this.similar(type, id, language, app).results;
+			} catch (_) {
+				return;
+			}
+			list.forEach((item, rank) => {
+				const key = item.type + item.id;
+				if (own[key]) return;
+				// Kaum bekannte oder schwach bewertete Titel raus
+				if (item.votes < 150 || (item.rating || 0) < 6) return;
+				// weiter vorn in TMDBs Liste zählt mehr, gute TMDB-Bewertung auch
+				const points = weight * (1 - rank / 30) * ((item.rating || 6) / 7.5);
+				if (!pool[key]) pool[key] = Object.assign({}, item, { score: 0, because: [], sources: {} });
+				if (pool[key].sources[srcKey]) return;
+				pool[key].sources[srcKey] = true;
+				pool[key].score += points;
+				pool[key].because.push(src.getString('title'));
+			});
+		});
+
+		// Mehrere Quellen = deutlich besser („Wer X und Y mochte …“)
+		const scored = Object.keys(pool)
+			.map((k) => pool[k])
+			.map((r) => Object.assign(r, { score: r.score * (1 + 0.6 * (r.because.length - 1)) }))
+			.sort((a, b) => b.score - a.score || b.votes - a.votes);
+
+		// Vorn abwechseln: nicht nur Empfehlungen zu einem einzigen Lieblingstitel
+		const results = [];
+		const perSource = {};
+		const rest = [];
+		for (const r of scored) {
+			const main = r.because[0];
+			if (r.because.length === 1 && (perSource[main] || 0) >= 2 && results.length < 12) {
+				rest.push(r);
+				continue;
+			}
+			perSource[main] = (perSource[main] || 0) + 1;
+			results.push(r);
+		}
+		const merged = results.concat(rest).slice(0, 40).map((r) => {
+			const out = Object.assign({}, r, { score: Math.round(r.score * 10) / 10, because: r.because.slice(0, 3) });
+			delete out.sources;
+			return out;
+		});
+		return { needMore: liked.length < 3, basedOn: liked.length, results: merged };
 	},
 
 	/** Titel aus dem Zwischenspeicher oder frisch von TMDB */
