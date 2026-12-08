@@ -7,6 +7,11 @@ Empfehlungen und Gruppen, in denen ihr gemeinsam entscheidet, was ihr als Nächs
 - Produkt und Zielgruppe: [PRODUCT.md](PRODUCT.md)
 - Design („Saal wird dunkel“): [DESIGN.md](DESIGN.md), Prototyp in [prototype/home.html](prototype/home.html)
 
+**Was die App kann:** Bibliothek (gesehen mit Bewertung und Staffeln, Watchlist, kein Interesse) mit
+Genre-Filter, Schnell-Nachtragen per Wischen, Top 10, persönliche Empfehlungen, Gruppen mit Vorschlägen,
+Abstimmungen und „Haben wir geschaut“, Streaming-Angaben für Deutschland, IMDb-/Rotten-Tomatoes-Werte,
+Deutsch/Englisch, Anmeldung nur per Einladung, Admin-Bereich. Details: [docs/spec.md](docs/spec.md).
+
 ## Aufbau
 
 | Ordner | Inhalt |
@@ -22,20 +27,27 @@ Empfehlungen und Gruppen, in denen ihr gemeinsam entscheidet, was ihr als Nächs
 Voraussetzungen: Node.js 22+ und Docker.
 
 ```sh
-# 1. Backend starten (PocketBase auf http://127.0.0.1:8090)
+# 1. Schlüssel eintragen (TMDB_API_TOKEN, OMDB_API_KEY, WSWW_APP_URL)
+cp pocketbase/.env.example pocketbase/.env
+
+# 2. Backend starten (PocketBase auf http://127.0.0.1:8090)
 docker compose up -d
 
-# 2. Beim ersten Start einen Admin-Zugang anlegen: Link aus dem Log öffnen
+# 3. Beim ersten Start einen Admin-Zugang anlegen: Link aus dem Log öffnen
 docker compose logs pocketbase
 
-# 3. Oberfläche starten (http://localhost:5173)
+# 4. Oberfläche starten (http://localhost:5173)
 cd web
 cp .env.example .env
 npm install
 npm run dev
 ```
 
-Die Startseite zeigt an, ob die Verbindung zu PocketBase steht.
+Ein erstes Konto entsteht über eine Einladung:
+`docker compose exec pocketbase /pb/pocketbase invite "Test"` gibt den Link aus.
+
+Wichtig: Das Projekt nicht in einem synchronisierten Ordner (OneDrive, Nextcloud) ablegen. Jeder Build
+löscht und erzeugt hunderte Dateien neu, das löst dort Massenlösch-Warnungen aus.
 
 ## Weitere Befehle (in `web/`)
 
@@ -52,11 +64,12 @@ selbst aus, unter derselben Adresse wie die API. Ein eigenes Hosting (z. B. Clou
 
 ```sh
 scripts/deploy.sh          # App bauen + Hooks/Migrationen hochladen + Container neu bauen
-scripts/deploy.sh --web    # nur die App (schnell)
+scripts/deploy.sh --web    # nur die App (schnell, wenn sich in pocketbase/ nichts geändert hat)
 ```
 
 Das Skript baut die App mit `PUBLIC_POCKETBASE_URL=same-origin`, kopiert sie per SSH (Schlüssel `~/.ssh/id_deploy`)
-nach `/srv/docker/whatshouldwewatch/pb_public` und prüft danach Server, App und Unterseiten.
+nach `/srv/docker/whatshouldwewatch/pb_public` und prüft danach Server, App, Unterseiten und API.
+Neue Migrationen laufen beim Neustart des Containers automatisch.
 
 ## Server (PocketBase auf dem Heimserver)
 
@@ -78,7 +91,13 @@ Admin-Befehle auf dem Server:
 ```sh
 docker exec whatshouldwewatch /pb/pocketbase invite "für Lisa"     # neue Einladung (7 Tage, einmalig)
 docker exec whatshouldwewatch /pb/pocketbase login-link "Lisa"     # neuer Anmeldelink, der alte wird ungültig
+docker exec whatshouldwewatch /pb/pocketbase make-admin "Name"    # Konto bekommt den Admin-Bereich in der App
+docker exec whatshouldwewatch /pb/pocketbase fill-genres           # Genres und TMDB-Wertungen der Bibliothek nachtragen
 ```
+
+Anmeldelinks erneuern, Personen entfernen und Einladungen zurückziehen geht auch im **Admin-Bereich der App**
+(Profil → Admin-Bereich). Admin-Recht zurücknehmen: im PocketBase-Adminbereich `/_/` das Feld `admin` abwählen.
+Fehlende Genres trägt außerdem ein Cronjob alle 10 Minuten nach.
 
 Funnel prüfen bzw. neu einschalten (auf dem Server): `tailscale funnel status` bzw. `tailscale funnel --bg 8091`.
 
