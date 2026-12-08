@@ -58,11 +58,10 @@
 	</a>
 	<div class="body">
 		<a class="title" href={titleHref(card)}>{card.title}{#if card.year}<span class="year"> · {card.year}</span>{/if}</a>
-		<div class="choices" role="radiogroup" aria-label={card.title}>
+		<div class="choices" role="group" aria-label={card.title}>
 			{#each options as o (o.action)}
 				<button
-					role="radio"
-					aria-checked={action === o.action}
+					aria-pressed={action === o.action}
 					aria-label={t(o.label)}
 					title={t(o.label)}
 					class="choice choice-{o.action}"
@@ -121,8 +120,8 @@
 		gap: 6px;
 	}
 	.choice {
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
@@ -130,7 +129,7 @@
 		border: 1px solid var(--velvet-line);
 		color: var(--mute);
 	}
-	.choice[aria-checked='true'] {
+	.choice[aria-pressed='true'] {
 		background: var(--amber);
 		border-color: var(--amber);
 		color: var(--amber-ink);

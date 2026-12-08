@@ -295,7 +295,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		height: 38px;
+		height: 44px;
 		padding: 0 14px;
 		border-radius: var(--radius-pill);
 		border: 1.5px solid var(--velvet-line);

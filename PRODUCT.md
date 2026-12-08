@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-SvelteKit + TypeScript, statisch gebaut (adapter-static), als PWA installierbar, gehostet auf Cloudflare Pages.
+SvelteKit + TypeScript, statisch gebaut (adapter-static), als PWA installierbar, ausgeliefert von PocketBase selbst.
 Backend: PocketBase (Docker) auf einem privaten Linux-Laptop, öffentlich über Tailscale Funnel.
 Film- und Seriendaten: TMDB-API. Details: `docs/spec.md`.
 

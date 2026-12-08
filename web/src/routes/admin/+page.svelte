@@ -254,8 +254,8 @@
 		gap: 8px;
 	}
 	.small {
-		min-height: 40px;
-		height: 40px;
+		min-height: 44px;
+		height: 44px;
 		padding: 0 14px;
 		font-size: 14px;
 	}

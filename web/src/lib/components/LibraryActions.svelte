@@ -157,8 +157,8 @@
 		gap: 6px;
 	}
 	.chip {
-		min-width: 40px;
-		height: 38px;
+		min-width: 44px;
+		height: 44px;
 		padding: 0 12px;
 		border-radius: var(--radius-pill);
 		border: 1.5px solid var(--velvet-line);

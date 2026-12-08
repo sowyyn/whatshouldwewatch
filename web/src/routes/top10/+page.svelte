@@ -70,11 +70,11 @@
 	<h1 class="display">{t('top.title')}</h1>
 	<p class="muted">{t('top.lead')}</p>
 
-	<div class="segmented" role="radiogroup" aria-label={t('top.title')}>
-		<button role="radio" aria-checked={type === 'movie'} onclick={() => ((type = 'movie'), (adding = false))}>
+	<div class="segmented" role="group" aria-label={t('top.title')}>
+		<button aria-pressed={type === 'movie'} onclick={() => ((type = 'movie'), (adding = false))}>
 			{t('top.movies')}<span class="n">{lists.movie.length}/{TOP_MAX}</span>
 		</button>
-		<button role="radio" aria-checked={type === 'tv'} onclick={() => ((type = 'tv'), (adding = false))}>
+		<button aria-pressed={type === 'tv'} onclick={() => ((type = 'tv'), (adding = false))}>
 			{t('top.series')}<span class="n">{lists.tv.length}/{TOP_MAX}</span>
 		</button>
 	</div>
@@ -175,16 +175,16 @@
 		border: 1px solid var(--velvet-line);
 	}
 	.segmented button {
-		height: 38px;
+		height: 44px;
 		padding: 0 16px;
-		border-radius: 19px;
+		border-radius: 22px;
 		font-weight: 600;
 		color: var(--mute);
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
 	}
-	.segmented button[aria-checked='true'] {
+	.segmented button[aria-pressed='true'] {
 		background: var(--amber);
 		color: var(--amber-ink);
 	}
@@ -200,7 +200,7 @@
 	}
 	.ranked li {
 		display: grid;
-		grid-template-columns: 34px 40px 1fr auto;
+		grid-template-columns: 30px 40px 1fr auto;
 		align-items: center;
 		gap: 10px;
 		padding: 8px 0;
@@ -241,8 +241,8 @@
 		gap: 2px;
 	}
 	.tools button {
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		display: grid;
 		place-items: center;
 		border-radius: 50%;

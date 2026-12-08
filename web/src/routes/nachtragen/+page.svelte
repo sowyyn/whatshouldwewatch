@@ -241,6 +241,7 @@
 			</ul>
 		</section>
 	{:else}
+		<p class="visually-hidden" aria-live="polite">{rateCard ? t('swipe.rateTitle', { title: rateCard.title }) : ''}</p>
 		{#if rateCard}
 			<div class="rate-bar" role="group" aria-labelledby="rate-h">
 				{#if rateCard.poster}<img class="rate-poster" src={imageUrl(rateCard.poster, 'w185')} alt="" />{/if}
@@ -408,7 +409,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
-		height: 38px;
+		height: 44px;
 		padding: 0 14px;
 		border-radius: var(--radius-pill);
 		border: 1.5px solid var(--velvet-line);
@@ -571,8 +572,8 @@
 		text-overflow: ellipsis;
 	}
 	.rate-close {
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
