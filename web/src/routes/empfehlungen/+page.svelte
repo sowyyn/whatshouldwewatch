@@ -10,10 +10,13 @@
 
 	let recs = $state<RecommendationList | null>(null);
 	let error = $state<string | null>(null);
+	const ONLY_KEY = 'wsww.recsOnlyMine';
+	let onlyMine = $state(localStorage.getItem(ONLY_KEY) === '1');
 
 	function load() {
 		error = null;
-		getRecommendations()
+		recs = null;
+		getRecommendations(onlyMine)
 			.then((r) => (recs = r))
 			.catch((err) => (error = errorCode(err)));
 	}
@@ -29,6 +32,12 @@
 
 	onMount(load);
 
+	function toggleMine() {
+		onlyMine = !onlyMine;
+		localStorage.setItem(ONLY_KEY, onlyMine ? '1' : '0');
+		load();
+	}
+
 	function errorText(code: string) {
 		const key = `error.${code}` as MessageKey;
 		return t(key) === key ? t('error.unknown') : t(key);
@@ -37,6 +46,9 @@
 
 <div class="page">
 	<h1 class="display">{t('rec.title')}</h1>
+	<button class="chip" aria-pressed={onlyMine} onclick={toggleMine}>
+		{#if onlyMine}<Icon name="check" size={16} />{/if}{t('rec.onlyMine')}
+	</button>
 
 	{#if error}
 		<p class="error-text" role="alert">{errorText(error)}</p>
@@ -49,8 +61,13 @@
 		</div>
 	{:else}
 		<p class="message">{t('rec.lead', { n: recs.basedOn })}</p>
-		{#if recs.results.length === 0}
-			<p class="message">{t('rec.empty')}</p>
+		{#if recs.noServices}
+			<div class="empty">
+				<p class="message">{t('rec.noServices')}</p>
+				<a class="btn btn-primary" href="/profil">{t('rec.chooseServices')}</a>
+			</div>
+		{:else if recs.results.length === 0}
+			<p class="message">{onlyMine ? t('rec.emptyMine') : t('rec.empty')}</p>
 		{:else}
 			<ul class="grid">
 				{#each recs.results as r (r.type + r.id)}
@@ -94,6 +111,25 @@
 	}
 	.more {
 		justify-self: start;
+	}
+	.chip {
+		justify-self: start;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 40px;
+		padding: 0 16px;
+		border-radius: var(--radius-pill);
+		border: 1.5px solid var(--velvet-line);
+		background: var(--velvet);
+		color: var(--mute);
+		font-weight: 600;
+		font-size: 14px;
+	}
+	.chip[aria-pressed='true'] {
+		border-color: var(--amber);
+		background: var(--amber);
+		color: var(--amber-ink);
 	}
 	@media (min-width: 900px) {
 		.grid {

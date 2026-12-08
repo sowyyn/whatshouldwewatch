@@ -102,7 +102,7 @@ export const auth = {
 		return { link: `${location.origin}/einladung#token=${res.token}`, expiresAt: res.expiresAt };
 	},
 
-	async updateProfile(data: Partial<Pick<User, 'name' | 'language'>>) {
+	async updateProfile(data: Partial<Pick<User, 'name' | 'language' | 'services'>>) {
 		if (!user) return;
 		const record = await pb.collection('users').update<User>(user.id, data);
 		pb.authStore.save(pb.authStore.token, record);

@@ -80,6 +80,8 @@ export interface TitleDetail extends TitleSummary {
 	directors: PersonRef[];
 	cast: CastMember[];
 	overviewLang?: 'en';
+	imdbId?: string | null;
+	providersDE?: WatchProviders | null;
 }
 
 export interface SearchPage {
@@ -147,15 +149,49 @@ export interface RecommendationList {
 	needMore: boolean;
 	basedOn: number;
 	results: Recommendation[];
+	/** Filter „nur meine Dienste“ an, aber keine Dienste gewählt */
+	noServices?: boolean;
 }
 
 /** Persönliche Empfehlungen aus den eigenen gut bewerteten Titeln */
-export function getRecommendations(): Promise<RecommendationList> {
-	return pb.send('/api/wsww/recommendations', { query: { lang: i18n.locale }, requestKey: null });
+export function getRecommendations(onlyMine = false): Promise<RecommendationList> {
+	return pb.send('/api/wsww/recommendations', {
+		query: { lang: i18n.locale, mine: onlyMine ? '1' : '' },
+		requestKey: null
+	});
 }
 
 /** „weil du X und Y mochtest“ */
 export function becauseText(because: string[], t: (k: 'rec.because1' | 'rec.because2', v: Record<string, string>) => string) {
 	if (because.length >= 2) return t('rec.because2', { a: because[0], b: because[1] });
 	return because[0] ? t('rec.because1', { a: because[0] }) : '';
+}
+
+export interface Provider {
+	id: number;
+	name: string;
+	logo: string | null;
+	priority: number;
+}
+
+export interface ProviderOffer {
+	provider_id: number;
+	provider_name: string;
+	logo_path: string | null;
+	display_priority: number;
+}
+
+/** Angaben, wo ein Titel in Deutschland läuft (Daten von JustWatch über TMDB) */
+export interface WatchProviders {
+	link?: string;
+	flatrate?: ProviderOffer[];
+	free?: ProviderOffer[];
+	ads?: ProviderOffer[];
+	rent?: ProviderOffer[];
+	buy?: ProviderOffer[];
+}
+
+/** Alle Streaminganbieter in Deutschland */
+export function getProviders(): Promise<Provider[]> {
+	return pb.send('/api/wsww/tmdb/providers', { query: { lang: i18n.locale }, requestKey: null });
 }

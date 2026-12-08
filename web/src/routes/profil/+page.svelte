@@ -5,6 +5,7 @@
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import LinkShare from '#lib/components/LinkShare.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import ServicePicker from '#lib/components/ServicePicker.svelte';
 
 	function errorText(code: string) {
 		const key = `error.${code}` as MessageKey;
@@ -108,6 +109,8 @@
 			{/each}
 		</div>
 	</section>
+
+	<ServicePicker />
 
 	<section class="panel" aria-labelledby="link-h">
 		<h2 id="link-h">{t('profile.linkTitle')}</h2>

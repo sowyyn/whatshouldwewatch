@@ -328,7 +328,7 @@ module.exports = {
 	 * zusammengeführt. Je öfter und je besser bewertet die Quellen, desto weiter oben.
 	 * Alles, was schon in der eigenen Bibliothek steht (egal welcher Status), fällt raus.
 	 */
-	recommendations(app, userId, language) {
+	recommendations(app, userId, language, onlyMine) {
 		const liked = app.findRecordsByFilter(
 			'library',
 			"user = {:user} && status = 'seen' && rating >= 7",
@@ -395,7 +395,56 @@ module.exports = {
 			delete out.sources;
 			return out;
 		});
+		if (onlyMine) {
+			const user = app.findRecordById('users', userId);
+			let services = [];
+			try {
+				services = JSON.parse(user.getString('services') || '[]') || [];
+			} catch (_) {
+				services = [];
+			}
+			if (!services.length) return { needMore: liked.length < 3, basedOn: liked.length, results: [], noServices: true };
+			const filtered = merged.filter((r) => this.availableOn(app, r.type, r.id, services));
+			return { needMore: liked.length < 3, basedOn: liked.length, results: filtered };
+		}
 		return { needMore: liked.length < 3, basedOn: liked.length, results: merged };
+	},
+
+	/** Alle Streaminganbieter in Deutschland (Filme + Serien), nach TMDB-Priorität (Issue #6) */
+	providers(language) {
+		const l = LANGS[lang(language)];
+		const byId = {};
+		['movie', 'tv'].forEach((type) => {
+			const data = get(`/watch/providers/${type}`, { language: l, watch_region: 'DE' });
+			(data.results || []).forEach((p) => {
+				const prio = (p.display_priorities || {}).DE;
+				const prev = byId[p.provider_id];
+				if (!prev || (prio !== undefined && prio < prev.priority)) {
+					byId[p.provider_id] = {
+						id: p.provider_id,
+						name: p.provider_name,
+						logo: p.logo_path || null,
+						priority: prio !== undefined ? prio : p.display_priority || 999
+					};
+				}
+			});
+		});
+		return Object.keys(byId)
+			.map((k) => byId[k])
+			.sort((a, b) => a.priority - b.priority || a.name.localeCompare(b.name));
+	},
+
+	/** Läuft der Titel im Abo oder kostenlos bei einem der Dienste? */
+	availableOn(app, type, id, serviceIds) {
+		let detail;
+		try {
+			detail = this.title(app, type, id, 'de');
+		} catch (_) {
+			return false;
+		}
+		const p = detail.providersDE || {};
+		const offers = [].concat(p.flatrate || [], p.free || [], p.ads || []);
+		return offers.some((o) => serviceIds.indexOf(o.provider_id) !== -1);
 	},
 
 	/** Titel aus dem Zwischenspeicher oder frisch von TMDB */

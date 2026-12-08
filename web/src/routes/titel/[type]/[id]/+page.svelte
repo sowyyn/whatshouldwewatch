@@ -6,6 +6,7 @@
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
 	import LibraryActions from '#lib/components/LibraryActions.svelte';
+	import WhereToWatch from '#lib/components/WhereToWatch.svelte';
 
 	let title = $state<TitleDetail | null>(null);
 	let error = $state<string | null>(null);
@@ -161,6 +162,10 @@
 			{:else}
 				<p class="overview muted">{t('title.noOverview')}</p>
 			{/if}
+		</div>
+
+		<div class="where">
+			<WhereToWatch providers={title.providersDE} />
 		</div>
 
 		{#if title.cast.length}
@@ -375,6 +380,10 @@
 		color: var(--faint);
 		font-weight: 600;
 		font-size: 13px;
+	}
+	.where {
+		padding: var(--section) var(--gutter) 0;
+		max-width: 820px;
 	}
 	.cast {
 		padding-top: var(--section);

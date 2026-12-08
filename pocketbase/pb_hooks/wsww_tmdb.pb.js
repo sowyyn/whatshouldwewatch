@@ -93,7 +93,19 @@ routerAdd(
 	'/api/wsww/recommendations',
 	(e) => {
 		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
-		return e.json(200, tmdb.recommendations($app, e.auth.id, e.request.url.query().get('lang')));
+		const q = e.request.url.query();
+		return e.json(200, tmdb.recommendations($app, e.auth.id, q.get('lang'), q.get('mine') === '1'));
+	},
+	$apis.requireAuth('users')
+);
+
+// GET /api/wsww/tmdb/providers?lang=de  →  [{ id, name, logo, priority }]  (Issue #6)
+routerAdd(
+	'GET',
+	'/api/wsww/tmdb/providers',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		return e.json(200, tmdb.providers(e.request.url.query().get('lang')));
 	},
 	$apis.requireAuth('users')
 );
