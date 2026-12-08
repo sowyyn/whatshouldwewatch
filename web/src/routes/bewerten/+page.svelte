@@ -3,8 +3,7 @@
 	import { library, type LibraryEntry } from '#lib/library.svelte.ts';
 	import { imageUrl, titleHref } from '#lib/tmdb.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import StarRating from '#lib/components/StarRating.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 
@@ -48,10 +47,6 @@
 
 	const openCount = $derived(list.filter((e) => !saved[e.id]).length);
 
-	function errorText(code: string) {
-		const k = `error.${code}` as MessageKey;
-		return t(k) === k ? t('error.unknown') : t(k);
-	}
 </script>
 
 <div class="page">

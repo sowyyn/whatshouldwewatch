@@ -5,8 +5,7 @@
 	import { library, type TitleRef } from '#lib/library.svelte.ts';
 	import { imageUrl, type MediaType } from '#lib/tmdb.ts';
 	import { readTop, TOP_MAX, type TopList } from '#lib/top10.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
 
@@ -65,10 +64,6 @@
 		save(next);
 	}
 
-	function errorText(code: string) {
-		const k = `error.${code}` as MessageKey;
-		return t(k) === k ? t('error.unknown') : t(k);
-	}
 </script>
 
 <div class="page">

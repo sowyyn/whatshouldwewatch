@@ -2,8 +2,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { auth, errorCode, hashParam } from '#lib/auth.svelte.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 
 	let error = $state<string | null>(null);
 
@@ -30,10 +29,6 @@
 		}
 	});
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 </script>
 
 <section class="page">

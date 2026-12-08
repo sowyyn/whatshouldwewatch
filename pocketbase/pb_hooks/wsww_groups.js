@@ -21,7 +21,9 @@ module.exports = {
 			try {
 				s = JSON.parse(user.getString('services') || '[]') || [];
 			} catch (_) {}
-			s.forEach((id) => (services[id] = true));
+			// services ist von der Person selbst schreibbar: nur Listen von Zahlen gelten
+			if (!Array.isArray(s)) s = [];
+			s.forEach((id) => typeof id === 'number' && (services[id] = true));
 		});
 		const memberIds = Object.keys(members);
 		const count = memberIds.length;

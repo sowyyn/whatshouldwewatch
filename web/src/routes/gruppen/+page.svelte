@@ -3,8 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { createGroup, listGroups, type Group } from '#lib/groups.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 
@@ -34,10 +33,6 @@
 		}
 	}
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 </script>
 
 <div class="page">

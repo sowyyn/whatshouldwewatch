@@ -5,8 +5,7 @@
 	import type { LibraryEntry } from '#lib/library.svelte.ts';
 	import { library } from '#lib/library.svelte.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import PosterCard from '#lib/components/PosterCard.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
@@ -49,10 +48,6 @@
 
 	const toItem = (e: LibraryEntry) => ({ id: e.tmdb_id, type: e.media_type, title: e.title, year: e.year || null, poster: e.poster || null });
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 </script>
 
 <div class="page">

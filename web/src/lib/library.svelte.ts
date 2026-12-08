@@ -14,8 +14,10 @@ export interface LibraryEntry extends RecordModel {
 	rating: number;
 	/** ISO-Datum oder leer */
 	seen_on: string;
-	/** bei Serien: bis zu welcher Staffel; 0 = keine Angabe */
+	/** alt: bis zu welcher Staffel (ersetzt durch seasons) */
 	season: number;
+	/** bei Serien: gesehene Staffeln; leer = ganze Serie */
+	seasons?: number[] | null;
 	title: string;
 	poster: string;
 	year: number;
@@ -41,22 +43,49 @@ const key = (type: MediaType, id: number) => `${type}:${id}`;
 let entries = $state<Record<string, LibraryEntry>>({});
 let loaded = $state(false);
 let loadedFor: string | null = null;
+/** laufendes Laden; weitere Aufrufe warten darauf statt leer zurückzukehren */
+let loading: Promise<void> | null = null;
 
-async function load() {
+function load(): Promise<void> {
 	const userId = auth.user?.id ?? null;
-	if (!userId || loadedFor === userId) return;
+	if (!userId || loadedFor === userId) return loading ?? Promise.resolve();
 	loadedFor = userId;
-	const list = await pb.collection('library').getFullList<LibraryEntry>({
-		filter: pb.filter('user = {:user}', { user: userId }),
-		sort: '-updated',
-		requestKey: null
-	});
-	entries = Object.fromEntries(list.map((e) => [key(e.media_type, e.tmdb_id), e]));
-	loaded = true;
+	loading = pb
+		.collection('library')
+		.getFullList<LibraryEntry>({
+			filter: pb.filter('user = {:user}', { user: userId }),
+			sort: '-updated',
+			requestKey: null
+		})
+		.then((list) => {
+			entries = Object.fromEntries(list.map((e) => [key(e.media_type, e.tmdb_id), e]));
+			loaded = true;
+		})
+		.catch((err) => {
+			// beim nächsten Aufruf erneut versuchen
+			loadedFor = null;
+			throw err;
+		})
+		.finally(() => (loading = null));
+	return loading;
 }
 
 function put(entry: LibraryEntry) {
 	entries = { ...entries, [key(entry.media_type, entry.tmdb_id)]: entry };
+}
+
+/** Staffeln kurz: „St. 1–3, 5“; leer = ganze Serie */
+export function seasonsText(seasons: number[] | null | undefined, t: (k: 'library.wholeSeries' | 'library.seasonsShort', p?: Record<string, string | number>) => string): string {
+	const list = [...(seasons ?? [])].sort((a, b) => a - b);
+	if (!list.length) return t('library.wholeSeries');
+	const parts: string[] = [];
+	for (let i = 0; i < list.length; i++) {
+		let j = i;
+		while (j + 1 < list.length && list[j + 1] === list[j] + 1) j++;
+		parts.push(j > i ? `${list[i]}–${list[j]}` : `${list[i]}`);
+		i = j;
+	}
+	return t('library.seasonsShort', { list: parts.join(', ') });
 }
 
 export const library = {
@@ -103,7 +132,7 @@ export const library = {
 	async set(
 		ref: TitleRef,
 		status: LibraryStatus,
-		extra: { rating?: number | null; seen_on?: string | null; season?: number | null } = {}
+		extra: { rating?: number | null; seen_on?: string | null; seasons?: number[] | null } = {}
 	): Promise<LibraryEntry> {
 		const userId = auth.user?.id;
 		if (!userId) throw new Error('not signed in');
@@ -116,7 +145,8 @@ export const library = {
 			status,
 			rating: seen ? (extra.rating ?? existing?.rating ?? null) || null : null,
 			seen_on: seen ? (extra.seen_on !== undefined ? extra.seen_on : existing?.seen_on) || null : null,
-			season: seen && ref.type === 'tv' ? (extra.season !== undefined ? extra.season : existing?.season) || null : null,
+			season: null,
+			seasons: seen && ref.type === 'tv' ? (extra.seasons !== undefined ? extra.seasons : existing?.seasons) || [] : [],
 			title: ref.title,
 			poster: ref.poster ?? '',
 			year: ref.year ?? null

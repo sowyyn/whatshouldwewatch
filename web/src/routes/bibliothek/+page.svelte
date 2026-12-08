@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { library, type LibraryEntry, type LibraryStatus } from '#lib/library.svelte.ts';
+	import { library, seasonsText, type LibraryEntry, type LibraryStatus } from '#lib/library.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import PosterCard from '#lib/components/PosterCard.svelte';
@@ -88,6 +88,7 @@
 					item={{ id: e.tmdb_id, type: e.media_type, title: e.title, year: e.year || null, poster: e.poster || null }}
 					showRating={tab === 'seen'}
 					score={tab === 'watchlist' ? e.vote : null}
+					note={tab === 'seen' && e.media_type === 'tv' && e.seasons?.length ? seasonsText(e.seasons, t) : undefined}
 				/>
 			</li>
 		{/each}

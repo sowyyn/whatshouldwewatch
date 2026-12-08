@@ -6,7 +6,7 @@
 	import { createPoll, MAX_OPTIONS, MIN_OPTIONS, type NewPollOption } from '#lib/polls.ts';
 	import { imageUrl, searchTitles, type PersonSummary, type TitleSummary } from '#lib/tmdb.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
-	import { t, i18n } from '#lib/i18n/index.svelte.ts';
+	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Icon from '#lib/components/Icon.svelte';
 
@@ -96,10 +96,6 @@
 		{ hours: 168, label: 'poll.in1w' }
 	];
 
-	function errorText(code: string) {
-		const k = `error.${code}` as MessageKey;
-		return t(k) === k ? t('error.unknown') : t(k);
-	}
 </script>
 
 <div class="page">

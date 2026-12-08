@@ -3,8 +3,7 @@
 	// Personen entfernen, offene Einladungen zurückziehen. Neue Einladungen gibt es im Profil.
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
 	import { getOverview, newLoginLink, removeUser, revokeInvite, type AdminOverview, type AdminUser } from '#lib/admin.ts';
-	import { t, i18n } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import LinkShare from '#lib/components/LinkShare.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -72,10 +71,6 @@
 		}
 	}
 
-	function errorText(code: string) {
-		const k = `error.${code}` as MessageKey;
-		return t(k) === k ? t('error.unknown') : t(k);
-	}
 </script>
 
 <div class="page">

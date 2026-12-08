@@ -3,8 +3,7 @@
 	import { onMount } from 'svelte';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
 	import { getProviders, imageUrl, type Provider } from '#lib/tmdb.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import Icon from './Icon.svelte';
 
 	const TOP = 18;
@@ -41,10 +40,6 @@
 		}
 	}
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 
 	onMount(() => {
 		getProviders()

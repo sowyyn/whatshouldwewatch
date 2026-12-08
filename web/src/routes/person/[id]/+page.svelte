@@ -2,7 +2,7 @@
 	import { page } from '$app/state';
 	import { getPerson, imageUrl, titleHref, type PersonDetail } from '#lib/tmdb.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
-	import { t, i18n } from '#lib/i18n/index.svelte.ts';
+	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import PosterCard from '#lib/components/PosterCard.svelte';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
@@ -58,10 +58,6 @@
 	const filtered = $derived(person ? person.credits.filter((c) => filter === 'all' || c.type === filter) : []);
 	const visible = $derived(showAll ? filtered : filtered.slice(0, 30));
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 </script>
 
 <svelte:head>

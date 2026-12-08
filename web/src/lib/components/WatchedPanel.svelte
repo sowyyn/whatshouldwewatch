@@ -3,8 +3,7 @@
 	import { markWatched, type PollState } from '#lib/polls.ts';
 	import { library } from '#lib/library.svelte.ts';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
-	import { t, i18n } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';
 	import StarRating from './StarRating.svelte';
@@ -63,10 +62,6 @@
 		poll.watched ? new Intl.DateTimeFormat(i18n.locale, { day: 'numeric', month: 'long' }).format(new Date(poll.watched.on.replace(' ', 'T'))) : ''
 	);
 
-	function errorText(code: string) {
-		const k = `error.${code}` as MessageKey;
-		return t(k) === k ? t('error.unknown') : t(k);
-	}
 </script>
 
 {#if winner}

@@ -454,7 +454,8 @@ module.exports = {
 		['top_movie', 'top_tv'].forEach((field) =>
 			readJson(field)
 				.slice(0, 10)
-				.forEach((t, rank) => addSource(t.type, Number(t.id), t.title, 7 - rank * 0.25))
+				.filter((t) => t && (t.type === 'movie' || t.type === 'tv') && Number(t.id) > 0)
+				.forEach((t, rank) => addSource(t.type, Number(t.id), String(t.title || ''), 7 - rank * 0.25))
 		);
 		all
 			.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') >= 7)

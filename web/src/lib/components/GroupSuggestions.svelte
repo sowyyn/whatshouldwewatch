@@ -3,8 +3,7 @@
 	import { getSuggestions, removeSuggestion, suggestTitle, type GroupSuggestions } from '#lib/groups.ts';
 	import { searchTitles, imageUrl, titleHref, type TitleSummary, type PersonSummary } from '#lib/tmdb.ts';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
-	import { t, i18n } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';
 
@@ -103,10 +102,6 @@
 
 	const list = $derived(data ? (showAll ? data.results : data.results.slice(0, 10)) : []);
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 </script>
 
 <section class="suggestions" aria-labelledby="sugg-h">

@@ -2,8 +2,7 @@
 	import { page } from '$app/state';
 	import { getRatings, getTitle, imageUrl, personHref, type MediaType, type Ratings, type TitleDetail } from '#lib/tmdb.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
-	import { t, i18n } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
 	import LibraryActions from '#lib/components/LibraryActions.svelte';
 	import WhereToWatch from '#lib/components/WhereToWatch.svelte';
@@ -61,10 +60,6 @@
 
 	const hasRatings = $derived(!!ratings && !!(ratings.imdb || ratings.rottenTomatoes !== null || ratings.metacritic !== null));
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 </script>
 
 <svelte:head>

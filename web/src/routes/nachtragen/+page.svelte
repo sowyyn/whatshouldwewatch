@@ -4,7 +4,7 @@
 	import { deck, type SwipeAction } from '#lib/deck.svelte.ts';
 	import { GENRES, imageUrl, type TitleSummary } from '#lib/tmdb.ts';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
@@ -178,10 +178,6 @@
 		}
 	}
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 
 	onMount(() => {
 		deck.start(auth.user?.genres ?? []).catch((err) => (error = errorCode(err)));

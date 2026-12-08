@@ -2,7 +2,7 @@
 	// Gesehen / Watchlist / Kein Interesse für einen Titel (Issue #4)
 	import { library, type LibraryStatus, type TitleRef } from '#lib/library.svelte.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Icon, { type IconName } from './Icon.svelte';
 	import StarRating from './StarRating.svelte';
@@ -70,18 +70,25 @@
 		run(() => library.set(ref, 'seen', { seen_on: value ? `${value} 12:00:00.000Z` : null }));
 	}
 
-	function saveSeason(event: Event) {
-		const value = Number((event.currentTarget as HTMLSelectElement).value);
-		run(() => library.set(ref, 'seen', { season: value || null }));
+	// Staffeln: leer = ganze Serie. Antippen wählt einzelne Staffeln; alle gewählt = wieder ganze Serie.
+	let chosen = $state<number[]>([]);
+	$effect(() => {
+		chosen = [...(entry?.seasons ?? [])];
+	});
+	let seasonTimer: ReturnType<typeof setTimeout> | undefined;
+	function setSeasons(next: number[]) {
+		chosen = seasons && next.length >= seasons ? [] : [...next].sort((a, b) => a - b);
+		const value = chosen;
+		clearTimeout(seasonTimer);
+		seasonTimer = setTimeout(() => run(() => library.set(ref, 'seen', { seasons: value })), 500);
+	}
+	function toggleSeason(n: number) {
+		setSeasons(chosen.includes(n) ? chosen.filter((x) => x !== n) : [...chosen, n]);
 	}
 
 	const seenDate = $derived(entry?.seen_on ? entry.seen_on.slice(0, 10) : '');
 	const today = new Date().toISOString().slice(0, 10);
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 </script>
 
 <section class="actions" aria-label={t('library.title')}>
@@ -114,18 +121,22 @@
 					{t('library.seenOn')}
 					<input class="input" type="date" value={seenDate} max={today} onchange={saveDate} />
 				</label>
-				{#if ref.type === 'tv' && seasons && seasons > 1}
-					<label class="input-label">
-						{t('library.upToSeason')}
-						<select class="input" value={entry.season || 0} onchange={saveSeason}>
-							<option value={0}>{t('library.allSeasons')}</option>
-							{#each Array.from({ length: seasons }, (_, i) => i + 1) as n (n)}
-								<option value={n}>{t('library.seasonN', { n })}</option>
-							{/each}
-						</select>
-					</label>
-				{/if}
 			</div>
+			{#if ref.type === 'tv' && seasons && seasons > 1}
+				<div class="seasons" role="group" aria-labelledby="seasons-label">
+					<span id="seasons-label" class="input-label">{t('library.whichSeasons')}</span>
+					<div class="season-chips">
+						<button class="chip" aria-pressed={chosen.length === 0} onclick={() => setSeasons([])}>
+							{t('library.wholeSeries')}
+						</button>
+						{#each Array.from({ length: seasons }, (_, i) => i + 1) as n (n)}
+							<button class="chip" aria-pressed={chosen.includes(n)} onclick={() => toggleSeason(n)} aria-label={t('library.seasonN', { n })}>
+								{n}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{/if}
 			<button class="remove" disabled={busy} onclick={() => run(() => library.remove(ref.type, ref.id))}>
 				{t('library.remove')}
 			</button>
@@ -136,6 +147,32 @@
 </section>
 
 <style>
+	.seasons {
+		display: grid;
+		gap: 8px;
+	}
+	.season-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.chip {
+		min-width: 40px;
+		height: 38px;
+		padding: 0 12px;
+		border-radius: var(--radius-pill);
+		border: 1.5px solid var(--velvet-line);
+		background: var(--ground);
+		color: var(--mute);
+		font-weight: 650;
+		font-size: 14px;
+		font-variant-numeric: tabular-nums;
+	}
+	.chip[aria-pressed='true'] {
+		border-color: var(--amber);
+		background: var(--amber);
+		color: var(--amber-ink);
+	}
 	.actions {
 		display: grid;
 		gap: 14px;
@@ -183,17 +220,6 @@
 	.extras .input-label {
 		flex: 1 1 160px;
 		max-width: 240px;
-	}
-	select.input {
-		appearance: none;
-		background-image: linear-gradient(45deg, transparent 50%, var(--mute) 50%),
-			linear-gradient(135deg, var(--mute) 50%, transparent 50%);
-		background-position:
-			calc(100% - 20px) 50%,
-			calc(100% - 15px) 50%;
-		background-size: 5px 5px;
-		background-repeat: no-repeat;
-		padding-right: 36px;
 	}
 	input[type='date'] {
 		color-scheme: dark;

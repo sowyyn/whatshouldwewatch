@@ -3,8 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { auth, errorCode, hashParam } from '#lib/auth.svelte.ts';
 	import { inviteInfo, joinGroup, type InviteInfo } from '#lib/groups.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import LinkShare from '#lib/components/LinkShare.svelte';
 
 	const token = hashParam('token');
@@ -41,10 +40,6 @@
 		return '';
 	});
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();

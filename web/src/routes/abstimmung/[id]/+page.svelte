@@ -5,7 +5,7 @@
 	import { closePoll, getPoll, remaining, vote, watchPoll, type PollState, type VoteValue } from '#lib/polls.ts';
 	import { imageUrl, titleHref } from '#lib/tmdb.ts';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { t, errorText } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
@@ -108,10 +108,6 @@
 		return v === 2 ? 'thumbUp' : v === 1 ? 'meh' : 'thumbDown';
 	}
 
-	function errorText(code: string) {
-		const k = `error.${code}` as MessageKey;
-		return t(k) === k ? t('error.unknown') : t(k);
-	}
 </script>
 
 <svelte:head>

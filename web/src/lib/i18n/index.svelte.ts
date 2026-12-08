@@ -37,3 +37,9 @@ export function t(key: MessageKey, vars?: Record<string, string | number>): stri
 	}
 	return text;
 }
+
+/** Fehlermeldung zu einem Fehlercode vom Server; unbekannte Codes ergeben „Unbekannter Fehler“ */
+export function errorText(code: string): string {
+	const key = `error.${code}` as MessageKey;
+	return key in de ? t(key) : t('error.unknown');
+}

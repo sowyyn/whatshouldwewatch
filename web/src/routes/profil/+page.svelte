@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
-	import { i18n, locales, t, type Locale } from '#lib/i18n/index.svelte.ts';
-	import type { MessageKey } from '#lib/i18n/de.ts';
+	import { i18n, locales, t, type Locale, errorText } from '#lib/i18n/index.svelte.ts';
 	import LinkShare from '#lib/components/LinkShare.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import ServicePicker from '#lib/components/ServicePicker.svelte';
@@ -12,10 +11,6 @@
 	const topMovies = $derived(readTop(auth.user, 'movie'));
 	const topSeries = $derived(readTop(auth.user, 'tv'));
 
-	function errorText(code: string) {
-		const key = `error.${code}` as MessageKey;
-		return t(key) === key ? t('error.unknown') : t(key);
-	}
 
 	// --- Name ---
 	let name = $state(auth.user?.name ?? '');

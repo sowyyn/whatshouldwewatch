@@ -77,6 +77,8 @@ module.exports = {
 	rotateLoginKey(app, user) {
 		const key = this.newSecret();
 		user.set('login_key_hash', this.hash(key));
+		// alte Sitzungen beenden: wer den alten Link hatte, ist danach abgemeldet
+		user.refreshTokenKey();
 		app.save(user);
 		return key;
 	},

@@ -10,7 +10,8 @@
 		showRating = false,
 		markSeen = true,
 		sub,
-		score = null
+		score = null,
+		note
 	}: {
 		item: { id: number; type: MediaType; title: string; year: number | null; poster: string | null };
 		/** eigene Bewertung unter dem Titel zeigen (Bibliothek) */
@@ -21,6 +22,8 @@
 		sub?: string;
 		/** TMDB-Bewertung (0–10) als kleines Zeichen auf dem Poster */
 		score?: number | null;
+		/** kleine Zusatzzeile, z. B. gesehene Staffeln */
+		note?: string;
 	} = $props();
 
 	const poster = $derived(imageUrl(item.poster, 'w342'));
@@ -59,6 +62,7 @@
 	{:else}
 		<span class="sub">{sub ?? [item.year, kind].filter(Boolean).join(' · ')}</span>
 	{/if}
+	{#if note}<span class="sub">{note}</span>{/if}
 </a>
 
 <style>
