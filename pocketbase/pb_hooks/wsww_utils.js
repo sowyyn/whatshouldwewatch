@@ -29,15 +29,48 @@ module.exports = {
 	},
 
 	/** Einladung anlegen; gibt das (ungehashte) Token zurück */
-	createInvite(app, createdById, note) {
+	createInvite(app, createdById, note, groupId) {
 		const token = this.newSecret();
 		const invite = new Record(app.findCollectionByNameOrId('invites'));
 		invite.set('token_hash', this.hash(token));
 		if (createdById) invite.set('created_by', createdById);
+		if (groupId) invite.set('group', groupId);
 		invite.set('note', String(note || '').trim().slice(0, 80));
 		invite.set('expires_at', this.expiresIn(INVITE_DAYS));
 		app.save(invite);
 		return { token, expiresAt: invite.getString('expires_at') };
+	},
+
+	/** Gültige Einladung zum Token finden, sonst passender Fehler */
+	findValidInvite(app, token) {
+		let invite;
+		try {
+			invite = app.findFirstRecordByData('invites', 'token_hash', this.hash(token));
+		} catch (_) {
+			throw new BadRequestError('invite_invalid');
+		}
+		if (invite.getString('used_by')) throw new BadRequestError('invite_used');
+		if (this.isPast(invite.getString('expires_at'))) throw new BadRequestError('invite_expired');
+		return invite;
+	},
+
+	/** Ist die Person Mitglied der Gruppe? */
+	isMember(app, groupId, userId) {
+		try {
+			app.findFirstRecordByFilter('memberships', 'group = {:g} && user = {:u}', { g: groupId, u: userId });
+			return true;
+		} catch (_) {
+			return false;
+		}
+	},
+
+	/** Mitgliedschaft anlegen (falls noch nicht vorhanden) */
+	addMember(app, groupId, userId) {
+		if (this.isMember(app, groupId, userId)) return;
+		const m = new Record(app.findCollectionByNameOrId('memberships'));
+		m.set('group', groupId);
+		m.set('user', userId);
+		app.save(m);
 	},
 
 	/** Neuen Anmeldeschlüssel für eine Person setzen; der alte wird ungültig */

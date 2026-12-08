@@ -17,14 +17,7 @@ routerAdd('POST', '/api/wsww/invites/redeem', (e) => {
 	let loginKey = '';
 
 	$app.runInTransaction((txApp) => {
-		let invite;
-		try {
-			invite = txApp.findFirstRecordByData('invites', 'token_hash', u.hash(token));
-		} catch (_) {
-			throw new BadRequestError('invite_invalid');
-		}
-		if (invite.getString('used_by')) throw new BadRequestError('invite_used');
-		if (u.isPast(invite.getString('expires_at'))) throw new BadRequestError('invite_expired');
+		const invite = u.findValidInvite(txApp, token);
 
 		const created = new Record(txApp.findCollectionByNameOrId('users'));
 		// Kein E-Mail-Login: interne Platzhalter-Adresse, für niemanden sichtbar
@@ -40,6 +33,9 @@ routerAdd('POST', '/api/wsww/invites/redeem', (e) => {
 		invite.set('used_by', created.id);
 		invite.set('used_at', new Date().toISOString());
 		txApp.save(invite);
+
+		// Gruppen-Einladung: direkt Mitglied werden
+		if (invite.getString('group')) u.addMember(txApp, invite.getString('group'), created.id);
 
 		user = created;
 	});
@@ -62,17 +58,94 @@ routerAdd('POST', '/api/wsww/login', (e) => {
 	return $apis.recordAuthResponse(e, user, 'loginkey');
 });
 
-// Neue Einladung erstellen (jede angemeldete Person).  Body: { note? }  →  { token, expiresAt }
+// Neue Einladung erstellen (jede angemeldete Person).  Body: { note?, group? }  →  { token, expiresAt }
+// Mit group: nur Mitglieder dieser Gruppe dürfen einladen.
 routerAdd(
 	'POST',
 	'/api/wsww/invites',
 	(e) => {
 		const u = require(`${__hooks}/wsww_utils.js`);
-		const note = (e.requestInfo().body || {}).note;
-		const createdBy = e.auth && e.auth.collection().name === 'users' ? e.auth.id : '';
-		return e.json(200, u.createInvite($app, createdBy, note));
+		const body = e.requestInfo().body || {};
+		const isUser = e.auth && e.auth.collection().name === 'users';
+		const groupId = String(body.group || '');
+		if (groupId && isUser && !u.isMember($app, groupId, e.auth.id)) throw new ForbiddenError('not_a_member');
+		return e.json(200, u.createInvite($app, isUser ? e.auth.id : '', body.note, groupId));
 	},
 	$apis.requireAuth('users', '_superusers')
+);
+
+// Infos zu einer Einladung für die Einladungsseite (ohne Anmeldung).  GET ?token=…
+// →  { valid, reason?, group?: { id, name }, inviter? }
+routerAdd('GET', '/api/wsww/invites/info', (e) => {
+	const u = require(`${__hooks}/wsww_utils.js`);
+	const token = String(e.request.url.query().get('token') || '');
+	if (!token) return e.json(200, { valid: false, reason: 'invite_missing' });
+	let invite;
+	try {
+		invite = u.findValidInvite($app, token);
+	} catch (err) {
+		return e.json(200, { valid: false, reason: String(err.message || 'invite_invalid').replace(/\.$/, '').toLowerCase() });
+	}
+	const out = { valid: true };
+	if (invite.getString('group')) {
+		try {
+			const g = $app.findRecordById('groups', invite.getString('group'));
+			out.group = { id: g.id, name: g.getString('name') };
+		} catch (_) {}
+	}
+	if (invite.getString('created_by')) {
+		try {
+			out.inviter = $app.findRecordById('users', invite.getString('created_by')).getString('name');
+		} catch (_) {}
+	}
+	return e.json(200, out);
+});
+
+// Mit bestehendem Konto einer Gruppe beitreten.  Body: { token }  →  { group: { id, name } }
+routerAdd(
+	'POST',
+	'/api/wsww/invites/join',
+	(e) => {
+		const u = require(`${__hooks}/wsww_utils.js`);
+		const token = String((e.requestInfo().body || {}).token || '');
+		if (!token) throw new BadRequestError('invite_missing');
+		let group = null;
+		$app.runInTransaction((txApp) => {
+			const invite = u.findValidInvite(txApp, token);
+			const groupId = invite.getString('group');
+			if (!groupId) throw new BadRequestError('invite_no_group');
+			u.addMember(txApp, groupId, e.auth.id);
+			invite.set('used_by', e.auth.id);
+			invite.set('used_at', new Date().toISOString());
+			txApp.save(invite);
+			const g = txApp.findRecordById('groups', groupId);
+			group = { id: g.id, name: g.getString('name') };
+		});
+		return e.json(200, { group });
+	},
+	$apis.requireAuth('users')
+);
+
+// Gruppe anlegen (Ersteller/in wird Mitglied).  Body: { name }  →  Gruppe
+routerAdd(
+	'POST',
+	'/api/wsww/groups',
+	(e) => {
+		const u = require(`${__hooks}/wsww_utils.js`);
+		const name = String((e.requestInfo().body || {}).name || '').trim();
+		if (name.length < 1 || name.length > 60) throw new BadRequestError('group_name_invalid');
+		let created = null;
+		$app.runInTransaction((txApp) => {
+			const g = new Record(txApp.findCollectionByNameOrId('groups'));
+			g.set('name', name);
+			g.set('owner', e.auth.id);
+			txApp.save(g);
+			u.addMember(txApp, g.id, e.auth.id);
+			created = g;
+		});
+		return e.json(200, created);
+	},
+	$apis.requireAuth('users')
 );
 
 // Eigenen Anmeldeschlüssel neu erzeugen (alter Link wird ungültig).  →  { key }

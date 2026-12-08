@@ -22,6 +22,8 @@
 		skipForward: '<path d="m5 5 7 7-7 7"/><path d="m12 5 7 7-7 7"/>',
 		undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
 		cards: '<rect x="6" y="3" width="13" height="17" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h10"/>',
+		chevronLeft: '<path d="m15 6-6 6 6 6"/>',
+		close: '<path d="M6 6l12 12M18 6 6 18"/>',
 		ticket: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/>'
 	} as const;
 
