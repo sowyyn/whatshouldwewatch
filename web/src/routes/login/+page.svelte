@@ -7,6 +7,13 @@
 
 	let error = $state<string | null>(null);
 
+	// Neuer Link im selben Tab (nur der Teil nach # ändert sich): Seite neu laden, sonst bliebe der alte Stand stehen
+	$effect(() => {
+		const reload = () => location.reload();
+		window.addEventListener('hashchange', reload);
+		return () => window.removeEventListener('hashchange', reload);
+	});
+
 	onMount(async () => {
 		const key = hashParam('key');
 		// Schlüssel sofort aus der Adresszeile entfernen

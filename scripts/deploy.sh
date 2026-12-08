@@ -5,7 +5,7 @@
 #   scripts/deploy.sh --web      nur die App (schnell, kein Container-Neustart)
 #
 # Voraussetzungen: Node, SSH-Schlüssel ~/.ssh/id_deploy mit Zugang zum Server.
-# Die App wird mit PUBLIC_POCKETBASE_URL=/ gebaut: PocketBase liefert sie selbst aus,
+# Die App wird mit PUBLIC_POCKETBASE_URL=same-origin gebaut: PocketBase liefert sie selbst aus,
 # App und Server laufen also unter derselben Adresse (Heimnetz und Tailscale Funnel).
 set -euo pipefail
 
@@ -19,11 +19,16 @@ WEB_ONLY=false
 
 echo "▸ App bauen"
 cd "$ROOT/web"
-PUBLIC_POCKETBASE_URL=/ npm run build --silent
-
+PUBLIC_POCKETBASE_URL=same-origin npm run build --silent
+# Sicherheitsnetz: keine lokalen Adressen oder umgeschriebenen Windows-Pfade in der App
+if grep -rqE "127\.0\.0\.1:8090|Program Files|[A-Z]:/" build/_app; then
+	echo "  FEHLER: Die gebaute App enthält eine falsche Server-Adresse. Abbruch." >&2
+	exit 1
+fi
 echo "▸ App hochladen"
-# in einen neuen Ordner entpacken und dann austauschen, damit nie eine halbe App ausgeliefert wird
-tar -C build -cf - . | "${SSH[@]}" "set -e; rm -rf $DIR/pb_public.new; mkdir -p $DIR/pb_public.new; tar -C $DIR/pb_public.new -xf -; rm -rf $DIR/pb_public.old; [ -d $DIR/pb_public ] && mv $DIR/pb_public $DIR/pb_public.old; mv $DIR/pb_public.new $DIR/pb_public; rm -rf $DIR/pb_public.old"
+# Erst vollständig in einen Nachbarordner entpacken, dann den Inhalt im Ordner austauschen.
+# Den Ordner selbst nicht ersetzen: Docker hält per Bind-Mount den alten Ordner fest.
+tar -C build -cf - . | "${SSH[@]}" "set -e; rm -rf $DIR/pb_public.new; mkdir -p $DIR/pb_public.new $DIR/pb_public; tar -C $DIR/pb_public.new -xf -; find $DIR/pb_public -mindepth 1 -delete; cp -a $DIR/pb_public.new/. $DIR/pb_public/; rm -rf $DIR/pb_public.new"
 
 if ! $WEB_ONLY; then
 	echo "▸ PocketBase-Dateien hochladen"
@@ -35,5 +40,9 @@ if ! $WEB_ONLY; then
 fi
 
 echo "▸ Prüfen"
-"${SSH[@]}" "curl -sf http://127.0.0.1:8091/api/health >/dev/null && echo '  Server: ok'; curl -sf -o /dev/null http://127.0.0.1:8091/ && echo '  App: ok'; curl -sf -o /dev/null http://127.0.0.1:8091/suche && echo '  Unterseiten: ok'"
+"${SSH[@]}" "set -e
+curl -sf http://127.0.0.1:8091/api/health >/dev/null || { echo '  FEHLER: Server antwortet nicht'; exit 1; }; echo '  Server: ok'
+curl -sf -o /dev/null http://127.0.0.1:8091/ || { echo '  FEHLER: App nicht erreichbar'; exit 1; }; echo '  App: ok'
+curl -sf -o /dev/null http://127.0.0.1:8091/suche || { echo '  FEHLER: Unterseiten nicht erreichbar'; exit 1; }; echo '  Unterseiten: ok'
+curl -s 'http://127.0.0.1:8091/api/wsww/invites/info?token=deploycheck' | grep -q '\"valid\"' || { echo '  FEHLER: API antwortet nicht wie erwartet'; exit 1; }; echo '  API: ok'"
 echo "✓ Fertig"

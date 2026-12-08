@@ -17,6 +17,13 @@
 	let error = $state<string | null>(token ? null : 'invite_missing');
 	let done = $state(false);
 
+	// Neuer Link im selben Tab (nur der Teil nach # ändert sich): Seite neu laden, sonst bliebe der alte Stand stehen
+	$effect(() => {
+		const reload = () => location.reload();
+		window.addEventListener('hashchange', reload);
+		return () => window.removeEventListener('hashchange', reload);
+	});
+
 	onMount(async () => {
 		if (!token) return;
 		try {

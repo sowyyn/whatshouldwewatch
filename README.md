@@ -55,7 +55,7 @@ scripts/deploy.sh          # App bauen + Hooks/Migrationen hochladen + Container
 scripts/deploy.sh --web    # nur die App (schnell)
 ```
 
-Das Skript baut die App mit `PUBLIC_POCKETBASE_URL=/`, kopiert sie per SSH (Schlüssel `~/.ssh/id_deploy`)
+Das Skript baut die App mit `PUBLIC_POCKETBASE_URL=same-origin`, kopiert sie per SSH (Schlüssel `~/.ssh/id_deploy`)
 nach `/srv/docker/whatshouldwewatch/pb_public` und prüft danach Server, App und Unterseiten.
 
 ## Server (PocketBase auf dem Heimserver)
