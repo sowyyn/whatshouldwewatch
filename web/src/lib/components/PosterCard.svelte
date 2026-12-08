@@ -99,9 +99,10 @@
 		color: var(--screen);
 		overflow-wrap: anywhere;
 	}
+	/* unten links: oben steht auf vielen Postern der Titel */
 	.score {
 		position: absolute;
-		top: 6px;
+		bottom: 6px;
 		left: 6px;
 		display: inline-flex;
 		align-items: center;
