@@ -1,0 +1,20 @@
+# impeccable: Arbeitsmaterial (Entscheidungsrunden, Skizzen, Cache)
+.impeccable/decision-payload.json
+.impeccable/sketches/
+.impeccable/hook.cache.json
+.impeccable/config.local.json
+
+# Node / SvelteKit
+node_modules/
+.svelte-kit/
+build/
+.env
+.env.*
+!.env.example
+
+# PocketBase (lokale Entwicklungsdaten)
+pocketbase/pb_data/
+
+# System
+.DS_Store
+Thumbs.db

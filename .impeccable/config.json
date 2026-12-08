@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "prototype/home.html"
+        ],
+        "createdAt": "2026-12-08T14:52:02.467Z",
+        "reason": "direction contract (.impeccable/surfaces/prototype-home-html.md): the amber light-throw under the Leinwand is the chosen signature move; offset, blurred shadow, not a zero-offset halo"
+      }
+    ]
+  }
+}

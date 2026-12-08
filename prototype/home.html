@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140A0E">
+<title>Start · What Should We Watch?</title>
+<style>
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:100 900;font-display:swap;src:url("../assets/fonts/big-shoulders-display-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Big Shoulders Display";font-style:normal;font-weight:100 900;font-display:swap;src:url("../assets/fonts/big-shoulders-display-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2113,U+A720-A7FF}
+
+:root{
+  --ground:#140A0E;      /* Saal */
+  --ground-2:#1B0D13;
+  --velvet:#2E1119;      /* Samt */
+  --velvet-line:#4A1E2A;
+  --screen:#F4EFE8;      /* Leinwand */
+  --mute:#BFADA6;        /* gedämpfter Text, 8:1 auf Grund */
+  --faint:#8F7B74;
+  --amber:#F0A64A;       /* Gang-Licht */
+  --amber-deep:#C9822E;
+  --amber-ink:#2A1606;
+  --radius-poster:6px;
+  --gutter:20px;
+  --display:"Big Shoulders Display",system-ui,sans-serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ground);scrollbar-color:var(--velvet-line) var(--ground);-webkit-text-size-adjust:100%}
+body{font:16px/1.45 var(--ui);color:var(--screen);background:var(--ground);min-height:100dvh;padding-bottom:calc(76px + env(safe-area-inset-bottom));overflow-x:hidden}
+::selection{background:var(--amber);color:var(--amber-ink)}
+input{caret-color:var(--amber)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.icon{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Kopfzeile ---------- */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px var(--gutter);padding-top:calc(12px + env(safe-area-inset-top));background:linear-gradient(var(--ground) 60%,rgba(20,10,14,0))}
+.brand{font:800 21px/1 var(--display);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+.brand span{color:var(--amber)}
+.top-nav{display:none}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--mute);transition:color .2s,background .2s}
+.icon-btn:hover{color:var(--screen);background:var(--velvet)}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 13px/1 var(--ui);color:var(--amber-ink);background:var(--amber)}
+
+/* ---------- Leinwand (Signatur) ---------- */
+.theatre{position:relative;padding:4px var(--gutter) 0}
+.theatre::after{ /* Lichtwurf auf den Saal darunter */
+  content:"";position:absolute;left:0;right:0;top:100%;height:360px;pointer-events:none;z-index:0;
+  background:radial-gradient(70% 70% at 50% 0%,rgba(240,166,74,.22),rgba(240,166,74,.07) 45%,transparent 75%)}
+.screen{position:relative;z-index:1;border-radius:10px;overflow:hidden;min-height:400px;display:flex;align-items:flex-end;
+  background:#3a2412;box-shadow:0 46px 60px -44px rgba(240,166,74,.55),0 12px 30px -12px rgba(0,0,0,.6)}
+.screen svg.backdrop{position:absolute;inset:0;width:100%;height:100%}
+.sun-wide{display:none}
+@media (min-width:900px){.sun-wide{display:inline}.sun-narrow{display:none}}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,14,0) 30%,rgba(20,10,14,.55) 62%,rgba(20,10,14,.94) 100%)}
+.screen-body{position:relative;z-index:1;padding:20px;width:100%}
+.screen h1{font:800 clamp(46px,13vw,92px)/.88 var(--display);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance}
+.meta{margin-top:10px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.meta .dot{color:var(--faint)}
+.reason{margin-top:8px;font-size:15px;color:var(--screen)}
+.reason b{color:var(--amber);font-weight:650}
+.actions{display:flex;gap:10px;margin-top:16px}
+.btn{height:48px;padding:0 20px;white-space:nowrap;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:650;font-size:15px;transition:background .2s var(--ease-out),transform .2s var(--ease-out)}
+.btn:active{transform:scale(.97)}
+.btn-primary{flex:1;background:var(--amber);color:var(--amber-ink)}
+.btn-primary:hover{background:#F6B866}
+.btn-primary[aria-pressed="true"]{background:var(--velvet);color:var(--amber);box-shadow:inset 0 0 0 1.5px var(--amber)}
+.btn-ghost{background:rgba(244,239,232,.12);color:var(--screen)}
+.btn-ghost:hover{background:rgba(244,239,232,.2)}
+@media (max-width:899px){.btn-ghost{width:48px;padding:0;flex:none}.btn-ghost .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.demo{position:absolute;top:12px;right:12px;z-index:2;font-size:11px;color:var(--mute);background:rgba(20,10,14,.7);padding:3px 8px;border-radius:10px}
+
+/* ---------- Hinweise ---------- */
+.notices{position:relative;z-index:1;display:grid;gap:10px;padding:30px var(--gutter) 0}
+.notice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:14px;row-gap:12px;padding:14px 16px;border-radius:10px;background:var(--velvet);border:1px solid var(--velvet-line)}
+.notice .icon{color:var(--amber)}
+.notice-text{flex:1;min-width:0}
+.notice-text strong{display:block;font-weight:650}
+.notice-text span{color:var(--mute);font-size:14px;text-wrap:balance}
+.notice .btn{height:40px;padding:0 18px;font-size:14px}
+.notice-foot{grid-column:2 / -1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.notice .btn-primary{flex:none}
+.voters{display:flex}
+.voters i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--ui);font-style:normal;color:var(--ground);border:2px solid var(--velvet);margin-left:-3px}
+.voters i:first-child{margin-left:0}
+.voters i.wait{background:transparent;color:var(--faint);border:1.5px dashed var(--faint)}
+
+/* ---------- Reihen ---------- */
+.row{position:relative;z-index:1;padding-top:30px}
+.row-head{display:flex;align-items:baseline;gap:10px;padding:0 var(--gutter);margin-bottom:12px}
+.row-head h2{font:800 26px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.row-head .count{color:var(--faint);font-size:14px;font-variant-numeric:tabular-nums}
+.row-head a{margin-left:auto;color:var(--mute);font-size:14px;display:inline-flex;align-items:center;gap:2px;min-height:44px}
+.row-head a:hover{color:var(--amber)}
+.shelf{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gutter) 4px;scroll-padding:0 var(--gutter);scrollbar-width:none}
+.shelf::-webkit-scrollbar{display:none}
+.title{flex:none;width:118px;scroll-snap-align:start}
+.poster{position:relative;aspect-ratio:2/3;border-radius:var(--radius-poster);overflow:hidden;transition:filter .9s var(--ease-out),transform .3s var(--ease-out);box-shadow:0 10px 20px -12px rgba(0,0,0,.8)}
+.title:hover .poster{transform:translateY(-3px)}
+.title-name{margin-top:8px;font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.title-sub{font-size:13px;color:var(--mute);margin-top:2px;display:flex;align-items:center;gap:4px}
+.stars{display:inline-flex;gap:1px;color:var(--amber)}.stars svg{width:13px;height:13px}.stars .e{color:var(--faint)}
+.rating{font-variant-numeric:tabular-nums;margin-left:4px}
+.pending{color:var(--amber);font-weight:600}
+/* Saal dimmt: Reihen außerhalb des Blickfelds sind gedimmt, nur Bilder, nie Text */
+.js .row:not(.lit) .poster{filter:brightness(.55) saturate(.7)}
+
+/* ---------- Demo-Poster (synthetisch, später TMDB) ---------- */
+.p{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:10px}
+.p::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(180deg,rgba(12,6,8,0),rgba(12,6,8,.82) 70%)}
+.p b{position:relative;z-index:1;font:800 19px/.92 var(--display);text-transform:uppercase;color:#fff}
+.p1{background:linear-gradient(200deg,#6d93ad,#2c4458 75%)}
+.p2{background:linear-gradient(90deg,#8a847b 0 50%,#3a3634 50%)}
+.p3{background:linear-gradient(180deg,#46707c 0 55%,#2f5a3a 55% 70%,#1e3a27 70%)}
+.p4{background:linear-gradient(180deg,#a8332a 0 30%,#45403a 30%,#2e2925)}
+.p5{background:linear-gradient(180deg,#b04c36,#6a2a1c)}
+.p6{background:linear-gradient(180deg,#2f6f93,#8a5a36 75%,#6b3f22)}
+.p7{background:linear-gradient(180deg,#6f7f86,#38454a)}.p7 b{font-size:22px}
+.p8{background:linear-gradient(160deg,#9a6d3e,#4e3520)}
+.p9{background:linear-gradient(180deg,#c06a2a,#5e2c12 75%)}
+.p10{background:linear-gradient(180deg,#5d6b70 0 60%,#2b5f78 60%)}
+.p11{background:linear-gradient(150deg,#8f3a62,#3b2a6b 60%,#2a1d4a)}
+.p12{background:linear-gradient(180deg,#3f6b92,#22384d)}
+.p13{background:linear-gradient(180deg,#7d8a5a,#3e4630)}
+.p14{background:linear-gradient(160deg,#c0566a,#5a2a4a)}
+.p15{background:linear-gradient(180deg,#4f8f8a,#24504c)}
+.p16{background:linear-gradient(180deg,#b8742c,#6e3c18)}
+.p17{background:linear-gradient(200deg,#8a6cc0,#3e2f6a)}
+.p18{background:linear-gradient(180deg,#b85f86,#7a3a60)}
+
+/* ---------- Tab-Leiste ---------- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(17,8,12,.94);backdrop-filter:blur(14px);border-top:1px solid var(--velvet)}
+.tabs a{flex:1;max-width:96px;display:grid;justify-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:600;color:var(--faint)}
+.tabs a[aria-current="page"]{color:var(--amber)}
+.tabs a:hover{color:var(--screen)}
+.badge{position:relative}
+.badge::after{content:"";position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 2px var(--ground)}
+
+footer{position:relative;z-index:1;padding:34px var(--gutter) 10px;color:var(--faint);font-size:12px}
+
+/* ---------- Laptop / Fernseher ---------- */
+@media (min-width:900px){
+  :root{--gutter:44px}
+  body{padding-bottom:0}
+  .tabs{display:none}
+  .top{padding-top:18px;padding-bottom:18px}
+  .brand{font-size:24px}
+  .top-nav{display:flex;gap:4px;margin-left:28px}
+  .top-nav a{padding:10px 14px;border-radius:20px;font-weight:600;font-size:15px;color:var(--mute)}
+  .top-nav a:hover{color:var(--screen)}
+  .top-nav a[aria-current="page"]{color:var(--screen);background:var(--velvet)}
+  .screen{min-height:min(50vh,460px)}
+  .screen-body{padding:36px 40px;max-width:760px}
+  .actions .btn-primary{flex:none;min-width:220px}
+  .notices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .title{width:196px}
+  .p b{font-size:24px}
+  .row-head h2{font-size:30px}
+}
+@media (min-width:1600px){
+  :root{--gutter:72px}
+  body{font-size:18px}
+  .title{width:220px}
+  .screen h1{font-size:110px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></symbol>
+  <symbol id="i-lib" viewBox="0 0 24 24"><rect x="3.5" y="4" width="4" height="16" rx="1"/><rect x="9.5" y="4" width="4" height="16" rx="1"/><path d="m16 5.2 3.6-1 3 15.4-3.7.9z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
+  <symbol id="i-vote" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M9 10V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V10M9 14h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
+  <symbol id="s-full" viewBox="0 0 24 24"><path fill="currentColor" d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.6-4.4 6.3-.9z"/></symbol>
+  <symbol id="s-empty" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.6-4.4 6.3-.9z"/></symbol>
+  <symbol id="s-half" viewBox="0 0 24 24"><clipPath id="hl"><rect width="12" height="24"/></clipPath><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.6-4.4 6.3-.9z"/><path clip-path="url(#hl)" fill="currentColor" d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2-4.6-4.4 6.3-.9z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#">What Should <span>We</span> Watch?</a>
+  <nav class="top-nav" aria-label="Hauptnavigation">
+    <a href="#" aria-current="page">Start</a><a href="#">Suche</a><a href="#">Gruppen</a><a href="#">Bibliothek</a>
+  </nav>
+  <div class="top-actions">
+    <a class="icon-btn" href="#" aria-label="Suchen"><svg class="icon"><use href="#i-search"/></svg></a>
+    <a class="avatar" href="#" aria-label="Profil von Simha">SH</a>
+  </div>
+</header>
+
+<main>
+  <section class="theatre" aria-label="Empfehlung für heute Abend">
+    <article class="screen">
+      <svg class="backdrop" viewBox="0 0 1000 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3416"/><stop offset=".55" stop-color="#c7772f"/><stop offset="1" stop-color="#e9a457"/></linearGradient>
+          <linearGradient id="dune1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8692c"/><stop offset="1" stop-color="#5a2f14"/></linearGradient>
+          <linearGradient id="dune2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a1f"/><stop offset="1" stop-color="#2e170b"/></linearGradient>
+        </defs>
+        <rect width="1000" height="420" fill="url(#sky)"/>
+        <g class="sun-wide"><circle cx="790" cy="170" r="44" fill="#f7d39a" opacity=".92"/><circle cx="842" cy="132" r="15" fill="#f3c582" opacity=".78"/></g>
+        <g class="sun-narrow"><circle cx="890" cy="78" r="34" fill="#f7d39a" opacity=".92"/><circle cx="936" cy="50" r="11" fill="#f3c582" opacity=".78"/></g>
+        <path d="M0 250 C120 215 240 222 360 246 S600 280 720 238 S900 212 1000 236 V420 H0Z" fill="url(#dune1)"/>
+        <path d="M0 312 C150 276 290 284 430 312 S700 344 820 306 S940 290 1000 300 V420 H0Z" fill="url(#dune2)"/>
+      </svg>
+      <span class="demo">Demo-Bild</span>
+      <div class="screen-body">
+        <h1 id="pick-title">Dune: Part Two</h1>
+        <p class="meta"><span>Film</span><span class="dot">·</span><span>2024</span><span class="dot">·</span><span>2 Std 46 Min</span><span class="dot">·</span><span>bei Netflix, Prime Video</span></p>
+        <p class="reason">Weil du <b>Arrival</b> 9 von 10 gegeben hast. Lisa gab ihm auch eine 9.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="wl" aria-pressed="false" aria-describedby="pick-title">
+            <svg class="icon"><use href="#i-plus"/></svg><span>Auf die Watchlist</span>
+          </button>
+          <a class="btn btn-ghost" href="#"><svg class="icon"><use href="#i-info"/></svg><span class="label">Details</span></a>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="row" aria-labelledby="h-wl">
+    <div class="row-head"><h2 id="h-wl">Deine Watchlist</h2><span class="count">12</span><a href="#">Alle<svg class="icon" style="width:18px;height:18px"><use href="#i-chev"/></svg></a></div>
+    <div class="shelf">
+      <a class="title" href="#"><div class="poster"><div class="p p1"><b>Past Lives</b></div></div><div class="title-name">Past Lives</div><div class="title-sub">bei Prime Video</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p2"><b>Anatomie eines Falls</b></div></div><div class="title-name">Anatomie eines Falls</div><div class="title-sub">zum Leihen</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p3"><b>Perfect Days</b></div></div><div class="title-name">Perfect Days</div><div class="title-sub">bei MUBI</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p4"><b>Shōgun</b></div></div><div class="title-name">Shōgun</div><div class="title-sub">bei Disney+</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p5"><b>The Holdovers</b></div></div><div class="title-name">The Holdovers</div><div class="title-sub">bei Prime Video</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p13"><b>The Zone of Interest</b></div></div><div class="title-name">The Zone of Interest</div><div class="title-sub">bei Prime Video</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p14"><b>Fallen Leaves</b></div></div><div class="title-name">Fallen Leaves</div><div class="title-sub">bei MUBI</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p15"><b>Ripley</b></div></div><div class="title-name">Ripley</div><div class="title-sub">bei Netflix</div></a>
+    </div>
+  </section>
+
+  <section aria-label="Aus deinen Gruppen">
+    <div class="notices">
+      <a class="notice" href="#">
+        <svg class="icon"><use href="#i-vote"/></svg>
+        <span class="notice-text"><strong>WG Neustadt stimmt ab</strong><span>Was schauen wir Freitag? Noch 2 Tage</span></span>
+        <svg class="icon" style="color:var(--mute)"><use href="#i-chev"/></svg>
+        <span class="notice-foot">
+          <span class="voters" aria-label="3 von 5 haben abgestimmt"><i style="background:#F0A64A">LM</i><i style="background:#D98BA0">TK</i><i style="background:#9BC3B0">JS</i><i class="wait">?</i><i class="wait">?</i></span>
+          <span class="btn btn-primary">Abstimmen</span>
+        </span>
+      </a>
+      <a class="notice" href="#">
+        <svg class="icon"><use href="#i-star"/></svg>
+        <span class="notice-text"><strong>2 Bewertungen offen</strong><span>Wie fandest du „Aftersun“ und „The&nbsp;Bear“?</span></span>
+        <svg class="icon" style="color:var(--mute)"><use href="#i-chev"/></svg>
+      </a>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="h-rec">
+    <div class="row-head"><h2 id="h-rec">Für dich empfohlen</h2><a href="#">Alle<svg class="icon" style="width:18px;height:18px"><use href="#i-chev"/></svg></a></div>
+    <div class="shelf">
+      <a class="title" href="#"><div class="poster"><div class="p p7"><b>Godzilla Minus One</b></div></div><div class="title-name">Godzilla Minus One</div><div class="title-sub">weil du Oppenheimer mochtest</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p8"><b>Killers of the Flower Moon</b></div></div><div class="title-name">Killers of the Flower Moon</div><div class="title-sub">bei Apple TV+</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p12"><b>Slow Horses</b></div></div><div class="title-name">Slow Horses</div><div class="title-sub">bei Apple TV+</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p6"><b>Aftersun</b></div></div><div class="title-name">Aftersun</div><div class="title-sub">bei MUBI</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p16"><b>Mad Max: Fury Road</b></div></div><div class="title-name">Mad Max: Fury Road</div><div class="title-sub">weil du Dune mochtest</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p17"><b>Drive My Car</b></div></div><div class="title-name">Drive My Car</div><div class="title-sub">bei MUBI</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p1"><b>Columbus</b></div></div><div class="title-name">Columbus</div><div class="title-sub">zum Leihen</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p18"><b>Fleabag</b></div></div><div class="title-name">Fleabag</div><div class="title-sub">bei Prime Video</div></a>
+    </div>
+  </section>
+
+  <section class="row" aria-labelledby="h-seen">
+    <div class="row-head"><h2 id="h-seen">Zuletzt gesehen</h2><span class="count">48</span><a href="#">Alle<svg class="icon" style="width:18px;height:18px"><use href="#i-chev"/></svg></a></div>
+    <div class="shelf">
+      <a class="title" href="#"><div class="poster"><div class="p p9"><b>Oppenheimer</b></div></div><div class="title-name">Oppenheimer</div><div class="title-sub"><span class="stars" role="img" aria-label="8 von 10"><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg class="e"><use href="#s-empty"/></svg></span><span class="rating">8</span></div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p10"><b>Severance</b></div></div><div class="title-name">Severance</div><div class="title-sub"><span class="stars" role="img" aria-label="9 von 10"><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-half"/></svg></span><span class="rating">9</span></div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p11"><b>Poor Things</b></div></div><div class="title-name">Poor Things</div><div class="title-sub"><span class="stars" role="img" aria-label="7 von 10"><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-half"/></svg><svg class="e"><use href="#s-empty"/></svg></span><span class="rating">7</span></div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p6"><b>Aftersun</b></div></div><div class="title-name">Aftersun</div><div class="title-sub pending">Bewertung offen</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p18"><b>The Bear</b></div></div><div class="title-name">The Bear</div><div class="title-sub pending">Bewertung offen</div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p14"><b>Barbie</b></div></div><div class="title-name">Barbie</div><div class="title-sub"><span class="stars" role="img" aria-label="6 von 10"><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg class="e"><use href="#s-empty"/></svg><svg class="e"><use href="#s-empty"/></svg></span><span class="rating">6</span></div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p15"><b>Arrival</b></div></div><div class="title-name">Arrival</div><div class="title-sub"><span class="stars" role="img" aria-label="9 von 10"><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-half"/></svg></span><span class="rating">9</span></div></a>
+      <a class="title" href="#"><div class="poster"><div class="p p16"><b>Past Lives</b></div></div><div class="title-name">Past Lives</div><div class="title-sub"><span class="stars" role="img" aria-label="10 von 10"><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg><svg><use href="#s-full"/></svg></span><span class="rating">10</span></div></a>
+    </div>
+  </section>
+
+  <footer>Prototyp mit Demo-Postern. Echte Bilder und Daten kommen später von TMDB.</footer>
+</main>
+
+<nav class="tabs" aria-label="Hauptnavigation">
+  <a href="#" aria-current="page"><svg class="icon"><use href="#i-home"/></svg>Start</a>
+  <a href="#"><svg class="icon"><use href="#i-search"/></svg>Suche</a>
+  <a href="#"><span class="badge"><svg class="icon"><use href="#i-users"/></svg></span>Gruppen</a>
+  <a href="#"><svg class="icon"><use href="#i-lib"/></svg>Bibliothek</a>
+</nav>
+
+<script>
+document.documentElement.classList.add('js');
+// Saal dimmt: nur die Reihen im Blickfeld sind voll beleuchtet
+const rows=document.querySelectorAll('.row');
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('lit',e.isIntersecting)),{rootMargin:'-8% 0px -22% 0px'});
+rows.forEach(r=>io.observe(r));
+// Watchlist-Knopf
+const wl=document.getElementById('wl');
+wl.addEventListener('click',()=>{
+  const on=wl.getAttribute('aria-pressed')!=='true';
+  wl.setAttribute('aria-pressed',on);
+  wl.querySelector('use').setAttribute('href',on?'#i-check':'#i-plus');
+  wl.querySelector('span').textContent=on?'Auf deiner Watchlist':'Auf die Watchlist';
+});
+</script>
+</body>
+</html>
