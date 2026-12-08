@@ -11,6 +11,8 @@ export interface User extends RecordModel {
 	services?: number[];
 	/** Lieblingsgenres (Schlüssel aus GENRES in tmdb.ts) */
 	genres?: string[];
+	/** darf den Admin-Bereich sehen (nur über den Server setzbar) */
+	admin?: boolean;
 }
 
 let user = $state<User | null>(pb.authStore.isValid ? (pb.authStore.record as User) : null);

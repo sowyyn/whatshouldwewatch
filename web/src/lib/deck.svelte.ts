@@ -179,6 +179,10 @@ export const deck = {
 	get canUndo() {
 		return history.length > 0;
 	},
+	/** in dieser Sitzung gewischte Karten, neueste zuerst (zum Durchgehen am Ende) */
+	get reviewed(): { card: Card; action: SwipeAction }[] {
+		return history.map((h) => ({ card: h.card, action: h.action })).reverse();
+	},
 	/** in dieser Sitzung eingetragene Titel */
 	get added() {
 		return added;
@@ -203,7 +207,7 @@ export const deck = {
 		if (!card) return;
 		const existing = library.get(card.type, card.id);
 		history = [
-			...history.slice(-30),
+			...history.slice(-200),
 			{ card, action, previous: existing ? { status: existing.status, rating: existing.rating } : null }
 		];
 		queue = queue.slice(1);
@@ -233,6 +237,25 @@ export const deck = {
 		} catch {
 			/* ohne Ähnliche weiter */
 		}
+	},
+
+	/** Beim Durchgehen: Entscheidung zu einer schon gewischten Karte ändern */
+	async change(card: Card, action: SwipeAction) {
+		const i = history.findIndex((h) => keyOf(h.card) === keyOf(card));
+		if (i === -1 || history[i].action === action) return;
+		const before = history[i].action;
+		const ref = { id: card.id, type: card.type, title: card.title, poster: card.poster, year: card.year };
+		if (action === 'skip') {
+			await library.remove(card.type, card.id);
+			skipped.add(keyOf(card));
+		} else {
+			await library.set(ref, action);
+			skipped.delete(keyOf(card));
+		}
+		saveSkipped();
+		if (before === 'skip' && action !== 'skip') added++;
+		if (before !== 'skip' && action === 'skip') added = Math.max(0, added - 1);
+		history = history.map((h, j) => (j === i ? { ...h, action } : h));
 	},
 
 	async undo() {

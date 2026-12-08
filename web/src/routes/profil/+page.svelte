@@ -161,6 +161,9 @@
 
 	<div class="foot">
 		<button class="btn btn-ghost logout" onclick={logout}><Icon name="logout" />{t('profile.logout')}</button>
+		{#if auth.user?.admin}
+			<a class="about-link" href="/admin"><Icon name="users" size={18} />{t('admin.link')}</a>
+		{/if}
 		<a class="about-link" href="/ueber"><Icon name="info" size={18} />{t('about.link')}</a>
 	</div>
 </div>

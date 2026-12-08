@@ -8,6 +8,7 @@
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
+	import ReviewRow from '#lib/components/ReviewRow.svelte';
 
 	const firstRun = new URLSearchParams(location.search).has('start');
 	let intro = $state(firstRun);
@@ -32,8 +33,11 @@
 		deck.start(genres).catch((err) => (error = errorCode(err)));
 	}
 	let error = $state<string | null>(null);
+	// Gewischte Karten durchgehen
+	let reviewing = $state(false);
+	const last = $derived(deck.reviewed[0]);
 
-	// Bewertung direkt nach „Gesehen“
+	// Bewertung nach „Gesehen“: Leiste oben, wischen geht währenddessen weiter
 	let rateCard = $state<TitleSummary | null>(null);
 	let rating = $state(0);
 
@@ -74,7 +78,7 @@
 	};
 
 	async function commit(action: SwipeAction) {
-		if (!deck.current || leaving || rateCard) return;
+		if (!deck.current || leaving) return;
 		error = null;
 		if (!reduceMotion) {
 			leaving = action;
@@ -120,7 +124,7 @@
 	});
 
 	function down(e: PointerEvent) {
-		if (leaving || rateCard) return;
+		if (leaving) return;
 		dragging = true;
 		startX = e.clientX;
 		startY = e.clientY;
@@ -154,9 +158,9 @@
 	}
 
 	function onKey(e: KeyboardEvent) {
-		if (intro || picking || (e.target as HTMLElement)?.closest('input, select, textarea, [role="slider"]')) return;
-		if (rateCard) {
-			if (e.key === 'Escape') finishRating(0);
+		if (intro || picking || reviewing || (e.target as HTMLElement)?.closest('input, select, textarea, [role="slider"]')) return;
+		if (rateCard && e.key === 'Escape') {
+			finishRating(0);
 			return;
 		}
 		const map: Record<string, SwipeAction> = {
@@ -226,12 +230,39 @@
 				<button class="btn btn-ghost" onclick={() => (picking = false)}>{t('groups.cancel')}</button>
 			</div>
 		</section>
+	{:else if reviewing}
+		<section class="review">
+			<div class="review-head">
+				<h1 class="display">{t('swipe.reviewTitle')}</h1>
+				<button class="btn btn-primary" onclick={() => (reviewing = false)}>{t('swipe.reviewDone')}</button>
+			</div>
+			<p class="muted">{t('swipe.reviewLead')}</p>
+			{#if error}<p class="error-text" role="alert">{errorText(error)}</p>{/if}
+			<ul class="review-list">
+				{#each deck.reviewed as item (item.card.type + item.card.id)}
+					<ReviewRow card={item.card} action={item.action} onError={(err) => (error = errorCode(err))} />
+				{/each}
+			</ul>
+		</section>
 	{:else}
-		<header class="head">
-			<h1 class="display">{t('swipe.title')}</h1>
-			<span class="added" aria-live="polite">{t('swipe.added', { n: deck.added })}</span>
-			<button class="genres-btn" onclick={() => (picking = true)}>{t('swipe.genresButton')}</button>
-		</header>
+		{#if rateCard}
+			<div class="rate-bar" role="group" aria-labelledby="rate-h">
+				{#if rateCard.poster}<img class="rate-poster" src={imageUrl(rateCard.poster, 'w185')} alt="" />{/if}
+				<div class="rate-body">
+					<h2 id="rate-h">{t('swipe.rateTitle', { title: rateCard.title })}</h2>
+					<StarRating bind:value={rating} size={28} label={t('library.yourRating')} />
+				</div>
+				<button class="rate-close" onclick={() => finishRating(0)} aria-label={t('swipe.rateLater')} title={t('swipe.rateLater')}>
+					<Icon name="close" size={18} />
+				</button>
+			</div>
+		{:else}
+			<header class="head">
+				<h1 class="display">{t('swipe.title')}</h1>
+				<span class="added" aria-live="polite">{t('swipe.added', { n: deck.added })}</span>
+				<button class="genres-btn" onclick={() => (picking = true)}>{t('swipe.genresButton')}</button>
+			</header>
+		{/if}
 
 		<div class="stage">
 			{#each deck.upcoming.toReversed() as card, i (card.type + card.id)}
@@ -270,13 +301,6 @@
 				<p class="message">{t('swipe.exhausted')}</p>
 			{/if}
 
-			{#if rateCard}
-				<div class="rate panel" role="dialog" aria-modal="false" aria-labelledby="rate-h">
-					<h2 id="rate-h">{t('swipe.rateTitle', { title: rateCard.title })}</h2>
-					<StarRating bind:value={rating} size={40} label={t('library.yourRating')} />
-					<button class="btn btn-ghost" onclick={() => finishRating(0)}>{t('swipe.rateLater')}</button>
-				</div>
-			{/if}
 		</div>
 
 		{#if error}<p class="error-text" role="alert">{errorText(error)}</p>{/if}
@@ -286,7 +310,7 @@
 				<button
 					class="round round-{a.action}"
 					onclick={() => commit(a.action)}
-					disabled={!deck.current || !!rateCard || leaving !== null}
+					disabled={!deck.current || leaving !== null}
 					aria-keyshortcuts={a.hint === '→' ? 'ArrowRight' : a.hint === '←' ? 'ArrowLeft' : a.hint === '↑' ? 'ArrowUp' : 'ArrowDown'}
 				>
 					<Icon name={a.icon} size={26} />
@@ -299,6 +323,12 @@
 			<button class="link" onclick={() => deck.undo()} disabled={!deck.canUndo}>
 				<Icon name="undo" size={18} />{t('swipe.undo')}
 			</button>
+			{#if last}
+				<button class="last" onclick={() => (reviewing = true)} aria-label={t('swipe.reviewButton', { n: deck.reviewed.length })}>
+					{#if last.card.poster}<img src={imageUrl(last.card.poster, 'w185')} alt="" />{/if}
+					<span>{t('swipe.reviewButton', { n: deck.reviewed.length })}</span>
+				</button>
+			{/if}
 			<a class="link" href="/bibliothek">{t('swipe.toLibrary')}</a>
 		</div>
 	{/if}
@@ -511,17 +541,86 @@
 		border-radius: 14px;
 		border: 1px dashed var(--velvet-line);
 	}
-	.rate {
-		position: absolute;
-		inset: auto 0 0;
-		z-index: 5;
-		justify-items: center;
-		text-align: center;
-		box-shadow: 0 -20px 40px -10px rgba(0, 0, 0, 0.7);
+	/* Bewertungsleiste: ersetzt die Kopfzeile, damit die Karte frei bleibt */
+	.head,
+	.rate-bar {
+		min-height: 64px;
 	}
-	.rate h2 {
-		font: 650 16px/1.3 var(--font-ui);
+	.rate-bar {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 12px;
+		padding: 6px 8px 6px 6px;
+		border-radius: var(--radius-surface);
+		background: var(--velvet);
+		border: 1px solid var(--amber);
+	}
+	.rate-poster {
+		width: 36px;
+		height: 54px;
+		object-fit: cover;
+		border-radius: 4px;
+	}
+	.rate-body {
+		display: grid;
+		gap: 2px;
+		min-width: 0;
+	}
+	.rate-body h2 {
+		font: 650 14px/1.25 var(--font-ui);
 		text-transform: none;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.rate-close {
+		width: 40px;
+		height: 40px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		color: var(--mute);
+	}
+	.last {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		color: var(--mute);
+		font-size: 14px;
+	}
+	.last img {
+		width: 24px;
+		height: 36px;
+		object-fit: cover;
+		border-radius: 3px;
+	}
+	.last:hover {
+		color: var(--screen);
+	}
+	.review {
+		display: grid;
+		gap: 12px;
+		padding-top: 8px;
+	}
+	.review-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 12px;
+	}
+	.review-head h1 {
+		font-size: clamp(36px, 9vw, 56px);
+		line-height: 0.9;
+	}
+	.muted {
+		color: var(--mute);
+		font-size: 14px;
+	}
+	.review-list {
+		list-style: none;
+		display: grid;
 	}
 	.controls {
 		display: flex;

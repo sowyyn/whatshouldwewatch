@@ -1,0 +1,77 @@
+/// <reference path="../pb_data/types.d.ts" />
+// Admin-Bereich in der App: Übersicht, Anmeldelinks erneuern, Personen entfernen, Einladungen zurückziehen.
+
+// GET /api/wsww/admin  →  { stats, users, invites }
+routerAdd(
+	'GET',
+	'/api/wsww/admin',
+	(e) => {
+		const admin = require(`${__hooks}/wsww_admin.js`);
+		admin.requireAdmin(e);
+		return e.json(200, admin.overview($app));
+	},
+	$apis.requireAuth('users')
+);
+
+// POST /api/wsww/admin/users/{id}/login-key  →  { key }  (der alte Link wird ungültig)
+routerAdd(
+	'POST',
+	'/api/wsww/admin/users/{id}/login-key',
+	(e) => {
+		const admin = require(`${__hooks}/wsww_admin.js`);
+		const u = require(`${__hooks}/wsww_utils.js`);
+		admin.requireAdmin(e);
+		const id = e.request.pathValue('id');
+		if (id === e.auth.id) throw new BadRequestError('admin_self');
+		const user = $app.findRecordById('users', id);
+		return e.json(200, { key: u.rotateLoginKey($app, user) });
+	},
+	$apis.requireAuth('users')
+);
+
+// DELETE /api/wsww/admin/users/{id}
+routerAdd(
+	'DELETE',
+	'/api/wsww/admin/users/{id}',
+	(e) => {
+		const admin = require(`${__hooks}/wsww_admin.js`);
+		admin.requireAdmin(e);
+		const id = e.request.pathValue('id');
+		if (id === e.auth.id) throw new BadRequestError('admin_self');
+		admin.removeUser($app, id);
+		return e.noContent(204);
+	},
+	$apis.requireAuth('users')
+);
+
+// DELETE /api/wsww/admin/invites/{id}  – Einladung zurückziehen
+routerAdd(
+	'DELETE',
+	'/api/wsww/admin/invites/{id}',
+	(e) => {
+		const admin = require(`${__hooks}/wsww_admin.js`);
+		admin.requireAdmin(e);
+		$app.delete($app.findRecordById('invites', e.request.pathValue('id')));
+		return e.noContent(204);
+	},
+	$apis.requireAuth('users')
+);
+
+// Befehl: make-admin "Name"  – macht ein Konto zum Admin (zurücknehmen: im PocketBase-Dashboard)
+$app.rootCmd.addCommand(
+	new Command({
+		use: 'make-admin <name>',
+		short: 'Gibt einem Konto Admin-Rechte in der App',
+		run: (cmd, args) => {
+			const name = (args || []).join(' ').trim();
+			const matches = $app.findRecordsByFilter('users', 'name = {:name}', '', 10, 0, { name });
+			if (matches.length !== 1) {
+				console.log(matches.length === 0 ? `Niemand mit dem Namen „${name}“ gefunden.` : `Mehrere Personen heißen „${name}“.`);
+				return;
+			}
+			matches[0].set('admin', true);
+			$app.save(matches[0]);
+			console.log(`${name} ist jetzt Admin.`);
+		}
+	})
+);
