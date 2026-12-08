@@ -7,6 +7,8 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import PosterCard from '#lib/components/PosterCard.svelte';
 	import { becauseText, getRecommendations, type RecommendationList } from '#lib/tmdb.ts';
+	import { listGroups } from '#lib/groups.ts';
+	import { listPolls, type PollSummary } from '#lib/polls.ts';
 
 	let serverDown = $state(false);
 
@@ -24,7 +26,19 @@
 		getRecommendations()
 			.then((r) => (recs = r))
 			.catch(() => (recs = null));
+		// laufende Abstimmungen aus allen eigenen Gruppen
+		listGroups()
+			.then((groups) =>
+				Promise.all(
+					groups.map((g) =>
+						listPolls(g.id).then((ps) => ps.filter((p) => p.status === 'open').map((p) => ({ ...p, groupName: g.name })))
+					)
+				)
+			)
+			.then((lists) => (openPolls = lists.flat()))
+			.catch(() => (openPolls = []));
 	});
+	let openPolls = $state<(PollSummary & { groupName: string })[]>([]);
 
 	const byRecent = (a: LibraryEntry, b: LibraryEntry) => b.updated.localeCompare(a.updated);
 	const watchlist = $derived(library.byStatus('watchlist').sort(byRecent).slice(0, 20));
@@ -60,6 +74,21 @@
 	<section class="panel status-panel" role="alert">
 		<p class="error-text">{t('home.serverDown')}</p>
 		<button class="btn btn-ghost" onclick={checkServer}><Icon name="refresh" />{t('home.serverRetry')}</button>
+	</section>
+{/if}
+
+{#if openPolls.length}
+	<section class="notices">
+		{#each openPolls as p (p.id)}
+			<a class="notice" href="/abstimmung/{p.id}">
+				<Icon name="vote" size={22} />
+				<span class="notice-text">
+					<strong>{t('poll.homeNotice', { group: p.groupName })}</strong>
+					<span>{p.title || t('poll.untitled')} · {t('poll.progress', { n: p.voterCount, total: p.memberCount })}</span>
+				</span>
+				<span class="btn btn-primary small">{p.voted ? t('poll.view') : t('poll.voteNow')}</span>
+			</a>
+		{/each}
 	</section>
 {/if}
 
@@ -192,6 +221,41 @@
 	}
 	.row-head a:hover {
 		color: var(--amber);
+	}
+	.notices {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		gap: 10px;
+		padding: var(--section) var(--gutter) 0;
+		max-width: 720px;
+	}
+	.notice {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: 12px;
+		padding: 14px 16px;
+		border-radius: var(--radius-surface);
+		background: var(--velvet);
+		border: 1.5px solid var(--amber);
+		color: var(--amber);
+	}
+	.notice-text {
+		display: grid;
+		gap: 2px;
+		min-width: 0;
+		color: var(--mute);
+		font-size: 13px;
+	}
+	.notice-text strong {
+		color: var(--screen);
+		font-size: 15px;
+	}
+	.small {
+		height: 38px;
+		padding: 0 14px;
+		font-size: 14px;
 	}
 	.hint-row .panel {
 		margin: 0 var(--gutter);

@@ -17,6 +17,7 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import LinkShare from '#lib/components/LinkShare.svelte';
 	import GroupSuggestions from '#lib/components/GroupSuggestions.svelte';
+	import GroupPolls from '#lib/components/GroupPolls.svelte';
 
 	let group = $state<Group | null>(null);
 	let notFound = $state(false);
@@ -134,6 +135,7 @@
 		{/if}
 
 		{#if group.members.length > 1}
+			<GroupPolls groupId={group.id} />
 			<GroupSuggestions groupId={group.id} />
 		{:else}
 			<p class="message alone">{t('gsugg.alone')}</p>
