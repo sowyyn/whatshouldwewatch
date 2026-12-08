@@ -14,7 +14,7 @@
 	let { children }: LayoutProps = $props();
 
 	// Diese Seiten funktionieren ohne Anmeldung
-	const publicRoutes = ['/einladung', '/login'];
+	const publicRoutes = ['/einladung', '/login', '/ueber'];
 	let ready = $state(false);
 
 	const isPublic = $derived(publicRoutes.includes(page.url.pathname));

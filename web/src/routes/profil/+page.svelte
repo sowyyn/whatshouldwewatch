@@ -159,7 +159,10 @@
 		{/if}
 	</section>
 
-	<button class="btn btn-ghost logout" onclick={logout}><Icon name="logout" />{t('profile.logout')}</button>
+	<div class="foot">
+		<button class="btn btn-ghost logout" onclick={logout}><Icon name="logout" />{t('profile.logout')}</button>
+		<a class="about-link" href="/ueber"><Icon name="info" size={18} />{t('about.link')}</a>
+	</div>
 </div>
 
 <style>
@@ -211,8 +214,23 @@
 		background: var(--amber);
 		color: var(--amber-ink);
 	}
-	.logout {
-		justify-self: start;
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
 		margin-top: 8px;
+	}
+	.about-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--mute);
+		font-size: 14px;
+		min-height: 44px;
+	}
+	.about-link:hover {
+		color: var(--screen);
 	}
 </style>
