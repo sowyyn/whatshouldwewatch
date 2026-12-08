@@ -74,7 +74,7 @@
 			<span class="current">{t(options.find((o) => o.action === action)!.label)}</span>
 		</div>
 		{#if action === 'seen'}
-			<StarRating bind:value={rating} size={26} label={t('rate.ratingFor', { title: card.title })} />
+			<StarRating bind:value={rating} size={36} label={t('rate.ratingFor', { title: card.title })} />
 		{/if}
 	</div>
 </li>

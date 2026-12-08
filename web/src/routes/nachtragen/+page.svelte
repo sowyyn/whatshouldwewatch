@@ -88,7 +88,13 @@
 			await new Promise((r) => setTimeout(r, 220));
 		}
 		try {
-			const card = await deck.swipe(action);
+			// Der Stapel rückt sofort (synchron) nach; Position gleich zurücksetzen,
+			// sonst taucht die nächste Karte kurz an der alten Stelle auf und gleitet zurück
+			const pending = deck.swipe(action);
+			leaving = null;
+			dx = 0;
+			dy = 0;
+			const card = await pending;
 			if (action === 'seen' && card) {
 				rateCard = card;
 				rating = 0;
@@ -247,7 +253,7 @@
 				{#if rateCard.poster}<img class="rate-poster" src={imageUrl(rateCard.poster, 'w185')} alt="" />{/if}
 				<div class="rate-body">
 					<h2 id="rate-h">{t('swipe.rateTitle', { title: rateCard.title })}</h2>
-					<StarRating bind:value={rating} size={28} label={t('library.yourRating')} />
+					<StarRating bind:value={rating} size={36} label={t('library.yourRating')} />
 				</div>
 				<button class="rate-close" onclick={() => finishRating(0)} aria-label={t('swipe.rateLater')} title={t('swipe.rateLater')}>
 					<Icon name="close" size={18} />
@@ -270,6 +276,7 @@
 
 			{#if deck.current}
 				{@const card = deck.current}
+				{#key card.type + card.id}
 				<article
 					class="card top"
 					class:dragging
@@ -292,6 +299,7 @@
 						<span class="stamp stamp-{intent}">{t(labels[intent])}</span>
 					{/if}
 				</article>
+				{/key}
 			{:else if deck.loading}
 				<p class="message" role="status">{t('search.loading')}</p>
 			{:else if deck.exhausted}
@@ -440,8 +448,9 @@
 		position: relative;
 		aspect-ratio: 2 / 3;
 		/* Karte, Knöpfe und Tab-Leiste müssen gemeinsam auf den Bildschirm passen */
-		width: min(100%, calc((100dvh - 350px) / 1.5));
-		min-width: 200px;
+		/* App-Kopf, Überschrift, Knöpfe, Rückgängig-Zeile und Tab-Leiste müssen ohne Scrollen daneben passen */
+		width: min(100%, calc((100dvh - 450px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.5));
+		min-width: 180px;
 		justify-self: center;
 	}
 	.card {
@@ -541,7 +550,7 @@
 	/* Bewertungsleiste: ersetzt die Kopfzeile, damit die Karte frei bleibt */
 	.head,
 	.rate-bar {
-		min-height: 64px;
+		min-height: 76px;
 	}
 	.rate-bar {
 		display: grid;
