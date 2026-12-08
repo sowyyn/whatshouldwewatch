@@ -199,3 +199,21 @@ $app.rootCmd.addCommand(
 		}
 	})
 );
+
+// GET /api/wsww/groups/{id}/suggestions?lang=de&unseen=1&services=1  (Issue #9)
+routerAdd(
+	'GET',
+	'/api/wsww/groups/{id}/suggestions',
+	(e) => {
+		const groups = require(`${__hooks}/wsww_groups.js`);
+		const q = e.request.url.query();
+		return e.json(
+			200,
+			groups.suggestions($app, e.request.pathValue('id'), e.auth.id, q.get('lang'), {
+				unseen: q.get('unseen') === '1',
+				services: q.get('services') === '1'
+			})
+		);
+	},
+	$apis.requireAuth('users')
+);

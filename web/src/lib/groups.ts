@@ -102,3 +102,60 @@ export function memberLibrary(userId: string): Promise<LibraryEntry[]> {
 export function getMember(userId: string): Promise<RecordModel & { name: string }> {
 	return pb.collection('users').getOne(userId, { requestKey: null });
 }
+
+// ---- Vorschläge in der Gruppe (Issue #9) ----
+
+export interface PersonRating {
+	id: string;
+	name: string;
+	rating?: number | null;
+	suggestionId?: string;
+}
+
+export interface GroupSuggestion {
+	id: number;
+	type: 'movie' | 'tv';
+	title: string;
+	poster: string | null;
+	year: number | null;
+	score: number;
+	watchlist: PersonRating[];
+	seen: PersonRating[];
+	notInterested: PersonRating[];
+	suggestedBy: PersonRating[];
+	/** Lieblingstitel der Gruppe, zu denen der Titel passt */
+	because: string[];
+}
+
+export interface GroupSuggestions {
+	memberCount: number;
+	noServices: boolean;
+	results: GroupSuggestion[];
+}
+
+export function getSuggestions(groupId: string, opts: { unseen?: boolean; services?: boolean }, locale: string) {
+	return pb.send<GroupSuggestions>(`/api/wsww/groups/${groupId}/suggestions`, {
+		query: { lang: locale, unseen: opts.unseen ? '1' : '', services: opts.services ? '1' : '' },
+		requestKey: null
+	});
+}
+
+export function suggestTitle(
+	groupId: string,
+	userId: string,
+	ref: { id: number; type: 'movie' | 'tv'; title: string; poster: string | null; year: number | null }
+) {
+	return pb.collection('group_suggestions').create({
+		group: groupId,
+		tmdb_id: ref.id,
+		media_type: ref.type,
+		suggested_by: userId,
+		title: ref.title,
+		poster: ref.poster ?? '',
+		year: ref.year ?? null
+	});
+}
+
+export function removeSuggestion(id: string) {
+	return pb.collection('group_suggestions').delete(id);
+}

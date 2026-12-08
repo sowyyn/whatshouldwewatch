@@ -16,6 +16,7 @@
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import LinkShare from '#lib/components/LinkShare.svelte';
+	import GroupSuggestions from '#lib/components/GroupSuggestions.svelte';
 
 	let group = $state<Group | null>(null);
 	let notFound = $state(false);
@@ -130,6 +131,12 @@
 			</form>
 		{:else}
 			<h1 class="display">{group.name}</h1>
+		{/if}
+
+		{#if group.members.length > 1}
+			<GroupSuggestions groupId={group.id} />
+		{:else}
+			<p class="message alone">{t('gsugg.alone')}</p>
 		{/if}
 
 		<section class="panel" aria-labelledby="members-h">
@@ -296,6 +303,9 @@
 	}
 	.message {
 		color: var(--mute);
+	}
+	.alone {
+		padding: 4px 0;
 	}
 	.danger {
 		display: flex;
