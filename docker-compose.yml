@@ -1,0 +1,14 @@
+# Lokale Entwicklung: `docker compose up -d` startet PocketBase auf http://127.0.0.1:8090
+# Adminbereich: http://127.0.0.1:8090/_/
+services:
+  pocketbase:
+    build: ./pocketbase
+    ports:
+      - "127.0.0.1:8090:8080"
+    volumes:
+      # Daten bleiben beim Neustart erhalten (nicht im Repo, siehe .gitignore)
+      - ./pocketbase/pb_data:/pb/pb_data
+      # Migrationen und Hooks live aus dem Repo, damit Änderungen ohne Neubau greifen
+      - ./pocketbase/pb_migrations:/pb/pb_migrations
+      - ./pocketbase/pb_hooks:/pb/pb_hooks
+    restart: unless-stopped

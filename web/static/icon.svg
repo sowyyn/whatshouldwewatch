@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+	<rect width="512" height="512" rx="112" fill="#140A0E"/>
+	<!-- Leinwand mit Lichtwurf -->
+	<path d="M96 368 L416 368 L470 470 L42 470 Z" fill="#F0A64A" opacity=".18"/>
+	<rect x="96" y="128" width="320" height="232" rx="22" fill="#F0A64A"/>
+	<path d="M206 196 L326 244 L206 292 Z" fill="#2A1606"/>
+</svg>

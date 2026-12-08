@@ -1,0 +1,15 @@
+{
+	"name": "What Should We Watch?",
+	"short_name": "Watch?",
+	"description": "Eure Film- und Serien-Bibliothek – und gemeinsam entscheiden, was ihr als Nächstes schaut.",
+	"lang": "de",
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#140A0E",
+	"theme_color": "#140A0E",
+	"icons": [
+		{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+		{ "src": "/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+	]
+}
