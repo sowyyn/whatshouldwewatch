@@ -105,6 +105,8 @@ const en: Partial<Record<MessageKey, string>> = {
 	'title.createdBy': 'Created by',
 	'title.episodesLabel': 'Episodes',
 	'title.perEpisode': 'about {m} min each',
+	'title.ratings': 'Ratings',
+	'title.ratingsCredit': 'IMDb, Rotten Tomatoes and Metacritic scores via OMDb (omdbapi.com, CC BY-NC 4.0).',
 	'title.cast': 'Cast',
 
 	'person.badge': 'Person',

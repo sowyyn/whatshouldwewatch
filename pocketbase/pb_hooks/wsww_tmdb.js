@@ -5,7 +5,7 @@ const API = 'https://api.themoviedb.org/3';
 const MAX_AGE_DAYS = 7; // danach neu laden; TMDB erlaubt höchstens 6 Monate
 const LANGS = { de: 'de-DE', en: 'en-US' };
 // Erhöhen, wenn sich die Form der gespeicherten Daten ändert: ältere Einträge werden dann neu geladen
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 // Talkshow, Nachrichten, Reality: bei Personen ausblenden
 const NOISE_GENRES = [10767, 10763, 10764];
 
@@ -82,6 +82,7 @@ function detail(raw, type) {
 	const crew = credits.crew || [];
 	return Object.assign(base, {
 		v: DATA_VERSION,
+		imdbId: raw.imdb_id || (raw.external_ids || {}).imdb_id || null,
 		tagline: raw.tagline || '',
 		genres: (raw.genres || []).map((g) => g.name),
 		runtime: type === 'movie' ? raw.runtime || null : null,
@@ -193,8 +194,61 @@ function cached(app, type, id, language, load) {
 	return result;
 }
 
+/** IMDb-, Rotten-Tomatoes- und Metacritic-Werte über OMDb (Schlüssel: OMDB_API_KEY) */
+function omdbRatings(imdbId) {
+	const key = $os.getenv('OMDB_API_KEY');
+	if (!key) return null; // nicht eingerichtet: App zeigt einfach keine Werte
+	const res = $http.send({
+		url: `https://www.omdbapi.com/?i=${encodeURIComponent(imdbId)}&apikey=${encodeURIComponent(key)}`,
+		method: 'GET',
+		headers: { 'User-Agent': 'WhatShouldWeWatch/1.0 (private non-commercial app)' },
+		timeout: 15
+	});
+	const d = res.json;
+	// OMDb meldet einen ungültigen oder noch nicht aktivierten Schlüssel mit 401 und einer JSON-Fehlermeldung
+	if (res.statusCode === 401 || (d && /api key/i.test(String(d.Error || '')))) {
+		throw new ApiError(503, 'ratings_not_configured');
+	}
+	if (res.statusCode !== 200 || !d) throw new ApiError(502, 'ratings_unavailable');
+	if (d.Response === 'False') {
+		// Ungültiger Schlüssel ist ein Einrichtungsfehler, „nicht gefunden“ dagegen ein normales Ergebnis
+		if (/api key/i.test(String(d.Error || ''))) throw new ApiError(503, 'ratings_not_configured');
+		return { imdb: null, rottenTomatoes: null, metacritic: null };
+	}
+	const num = (v) => {
+		const n = parseFloat(String(v || '').replace(/[^0-9.]/g, ''));
+		return isNaN(n) ? null : n;
+	};
+	const rt = (d.Ratings || []).filter((r) => r.Source === 'Rotten Tomatoes')[0];
+	const imdbRating = num(d.imdbRating);
+	return {
+		imdb: imdbRating === null ? null : { rating: imdbRating, votes: num(d.imdbVotes), id: imdbId },
+		rottenTomatoes: rt ? num(rt.Value) : null,
+		metacritic: num(d.Metascore)
+	};
+}
+
 module.exports = {
 	lang,
+
+	/** Bewertungen aus dem Zwischenspeicher oder frisch von OMDb */
+	ratings(app, type, id) {
+		const detail = this.title(app, type, id, 'en');
+		const empty = { imdb: null, rottenTomatoes: null, metacritic: null };
+		if (!detail.imdbId) return empty;
+
+		const record = app.findFirstRecordByFilter('titles', 'media_type = {:type} && tmdb_id = {:id}', { type, id });
+		if (isFresh(record.getString('fetched_ratings'))) {
+			const raw = record.getString('ratings');
+			if (raw && raw !== 'null') return JSON.parse(raw);
+		}
+		const result = omdbRatings(detail.imdbId);
+		if (!result) return empty; // ohne Schlüssel nichts speichern
+		record.set('ratings', result);
+		record.set('fetched_ratings', new Date().toISOString());
+		app.save(record);
+		return result;
+	},
 
 	search(q, language, page) {
 		const data = get('/search/multi', {
@@ -215,7 +269,7 @@ module.exports = {
 	/** Titel aus dem Zwischenspeicher oder frisch von TMDB */
 	title(app, type, id, language) {
 		return cached(app, type, id, language, (l) => {
-			const raw = get(`/${type}/${id}`, { language: LANGS[l], append_to_response: 'credits,watch/providers' });
+			const raw = get(`/${type}/${id}`, { language: LANGS[l], append_to_response: 'credits,watch/providers,external_ids' });
 			const result = detail(raw, type);
 			// Keine deutsche Beschreibung? Dann die englische nehmen.
 			if (l === 'de' && !result.overview) {

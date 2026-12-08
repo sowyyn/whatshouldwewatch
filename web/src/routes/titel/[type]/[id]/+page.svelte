@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { getTitle, imageUrl, personHref, type MediaType, type TitleDetail } from '#lib/tmdb.ts';
+	import { getRatings, getTitle, imageUrl, personHref, type MediaType, type Ratings, type TitleDetail } from '#lib/tmdb.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
 	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
@@ -8,6 +8,7 @@
 
 	let title = $state<TitleDetail | null>(null);
 	let error = $state<string | null>(null);
+	let ratings = $state<Ratings | null>(null);
 
 	const type = $derived(page.params.type as MediaType);
 	const id = $derived(Number(page.params.id));
@@ -23,9 +24,14 @@
 			error = 'title_not_found';
 			return;
 		}
+		ratings = null;
 		getTitle(currentType, currentId)
 			.then((res) => (title = res))
 			.catch((err) => (error = errorCode(err)));
+		// Bewertungen kommen getrennt und dürfen fehlen
+		getRatings(currentType, currentId)
+			.then((res) => (ratings = res))
+			.catch(() => (ratings = null));
 	});
 
 	const number = $derived(new Intl.NumberFormat(i18n.locale, { maximumFractionDigits: 1 }));
@@ -50,6 +56,8 @@
 			title.type === 'tv' && title.seasons ? t(title.seasons === 1 ? 'title.season' : 'title.seasons', { n: title.seasons }) : null
 		].filter(Boolean);
 	});
+
+	const hasRatings = $derived(!!ratings && !!(ratings.imdb || ratings.rottenTomatoes !== null || ratings.metacritic !== null));
 
 	function errorText(code: string) {
 		const key = `error.${code}` as MessageKey;
@@ -89,6 +97,24 @@
 							<span class="score">{number.format(title.rating)}/10</span>
 							<span class="votes">{t('title.tmdbRating', { n: number.format(title.votes) })}</span>
 						</p>
+					{/if}
+					{#if hasRatings && ratings}
+						<ul class="ratings" aria-label={t('title.ratings')}>
+							{#if ratings.imdb}
+								<li>
+									<a href="https://www.imdb.com/title/{ratings.imdb.id}/" target="_blank" rel="noopener">
+										<span class="source">IMDb</span>
+										<span class="value">{number.format(ratings.imdb.rating)}</span>
+									</a>
+								</li>
+							{/if}
+							{#if ratings.rottenTomatoes !== null}
+								<li><span class="source">Rotten Tomatoes</span><span class="value">{ratings.rottenTomatoes} %</span></li>
+							{/if}
+							{#if ratings.metacritic !== null}
+								<li><span class="source">Metacritic</span><span class="value">{ratings.metacritic}</span></li>
+							{/if}
+						</ul>
 					{/if}
 				</div>
 			</div>
@@ -153,6 +179,7 @@
 		{/if}
 	</article>
 	<TmdbCredit />
+	{#if hasRatings}<p class="omdb-credit">{t('title.ratingsCredit')}</p>{/if}
 {/if}
 
 <style>
@@ -253,6 +280,37 @@
 	.votes {
 		color: var(--mute);
 		font-size: 13px;
+	}
+	.ratings {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 8px;
+	}
+	.ratings li,
+	.ratings a {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 6px;
+	}
+	.ratings li {
+		padding: 5px 11px;
+		border-radius: var(--radius-pill);
+		background: rgba(20, 10, 14, 0.62);
+		border: 1px solid rgba(244, 239, 232, 0.16);
+		font-size: 13px;
+	}
+	.ratings .source {
+		color: var(--mute);
+	}
+	.ratings .value {
+		color: var(--screen);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.ratings a:hover .value {
+		color: var(--amber);
 	}
 	.body {
 		position: relative;
@@ -405,6 +463,11 @@
 		.face {
 			height: 120px;
 		}
+	}
+	.omdb-credit {
+		padding: 6px var(--gutter) 0;
+		color: var(--faint);
+		font-size: 12px;
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.skeleton {

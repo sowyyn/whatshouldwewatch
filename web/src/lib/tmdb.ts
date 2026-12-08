@@ -113,3 +113,14 @@ export function getTitle(type: MediaType, id: number): Promise<TitleDetail> {
 		requestKey: null
 	});
 }
+
+export interface Ratings {
+	imdb: { rating: number; votes: number | null; id: string } | null;
+	rottenTomatoes: number | null;
+	metacritic: number | null;
+}
+
+/** IMDb-, Rotten-Tomatoes- und Metacritic-Werte (über OMDb, separat geladen) */
+export function getRatings(type: MediaType, id: number): Promise<Ratings> {
+	return pb.send<Ratings>(`/api/wsww/ratings/${type}/${id}`, { requestKey: null });
+}

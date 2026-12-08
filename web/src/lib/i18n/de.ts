@@ -103,6 +103,8 @@ const de = {
 	'title.createdBy': 'Erfunden von',
 	'title.episodesLabel': 'Folgen',
 	'title.perEpisode': 'je ca. {m} Min',
+	'title.ratings': 'Bewertungen',
+	'title.ratingsCredit': 'IMDb-, Rotten-Tomatoes- und Metacritic-Werte über OMDb (omdbapi.com, CC BY-NC 4.0).',
 	'title.cast': 'Besetzung',
 
 	'person.badge': 'Person',

@@ -44,3 +44,18 @@ routerAdd(
 	},
 	$apis.requireAuth('users')
 );
+
+// GET /api/wsww/ratings/{movie|tv}/{id}  →  { imdb, rottenTomatoes, metacritic }  (über OMDb)
+routerAdd(
+	'GET',
+	'/api/wsww/ratings/{type}/{id}',
+	(e) => {
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		const type = e.request.pathValue('type');
+		const id = Number(e.request.pathValue('id'));
+		if (type !== 'movie' && type !== 'tv') throw new BadRequestError('type_invalid');
+		if (!Number.isInteger(id) || id <= 0) throw new BadRequestError('id_invalid');
+		return e.json(200, tmdb.ratings($app, type, id));
+	},
+	$apis.requireAuth('users')
+);
