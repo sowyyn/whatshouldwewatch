@@ -1,11 +1,29 @@
 <script lang="ts">
-	import { imageUrl, titleHref, type TitleSummary } from '#lib/tmdb.ts';
+	import { imageUrl, titleHref, type MediaType } from '#lib/tmdb.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
+	import { library } from '#lib/library.svelte.ts';
+	import StarRating from './StarRating.svelte';
+	import Icon from './Icon.svelte';
 
-	let { item }: { item: TitleSummary } = $props();
+	let {
+		item,
+		showRating = false,
+		markSeen = true,
+		sub
+	}: {
+		item: { id: number; type: MediaType; title: string; year: number | null; poster: string | null };
+		/** eigene Bewertung unter dem Titel zeigen (Bibliothek) */
+		showRating?: boolean;
+		/** kleines „Gesehen“-Zeichen auf dem Poster */
+		markSeen?: boolean;
+		/** eigene Zeile statt „Jahr · Film“ */
+		sub?: string;
+	} = $props();
 
 	const poster = $derived(imageUrl(item.poster, 'w342'));
 	const kind = $derived(item.type === 'tv' ? t('title.series') : t('title.movie'));
+	const entry = $derived(library.get(item.type, item.id));
+	const seen = $derived(entry?.status === 'seen');
 </script>
 
 <a class="card" href={titleHref(item)}>
@@ -15,9 +33,22 @@
 		{:else}
 			<span class="fallback">{item.title}</span>
 		{/if}
+		{#if markSeen && seen && !showRating}
+			<span class="seen-mark" title={t('library.seenBadge')}>
+				<Icon name="check" size={14} /><span class="visually-hidden">{t('library.seenBadge')}</span>
+			</span>
+		{/if}
 	</div>
 	<span class="name">{item.title}</span>
-	<span class="sub">{[item.year, kind].filter(Boolean).join(' · ')}</span>
+	{#if showRating && entry?.status === 'seen'}
+		{#if entry.rating}
+			<span class="stars"><StarRating value={entry.rating} readonly size={14} /></span>
+		{:else}
+			<span class="sub pending">{t('library.ratingPending')}</span>
+		{/if}
+	{:else}
+		<span class="sub">{sub ?? [item.year, kind].filter(Boolean).join(' · ')}</span>
+	{/if}
 </a>
 
 <style>
@@ -25,6 +56,7 @@
 		display: grid;
 		gap: 2px;
 		min-width: 0;
+		align-content: start;
 	}
 	.poster {
 		position: relative;
@@ -53,6 +85,19 @@
 		color: var(--screen);
 		overflow-wrap: anywhere;
 	}
+	.seen-mark {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		background: var(--amber);
+		color: var(--amber-ink);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+	}
 	.name {
 		font-size: 14px;
 		font-weight: 600;
@@ -66,5 +111,13 @@
 	.sub {
 		font-size: 13px;
 		color: var(--mute);
+	}
+	.pending {
+		color: var(--amber);
+		font-weight: 600;
+	}
+	.stars {
+		line-height: 0;
+		margin-top: 2px;
 	}
 </style>

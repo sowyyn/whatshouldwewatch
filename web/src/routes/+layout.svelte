@@ -6,6 +6,7 @@
 	import TabBar from '#lib/components/TabBar.svelte';
 	import Welcome from '#lib/components/Welcome.svelte';
 	import { auth } from '#lib/auth.svelte.ts';
+	import { library } from '#lib/library.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -21,6 +22,12 @@
 	onMount(async () => {
 		await auth.restore();
 		ready = true;
+	});
+
+	// Bibliothek laden, sobald jemand angemeldet ist; beim Abmelden vergessen
+	$effect(() => {
+		if (auth.user) library.load().catch(() => {});
+		else library.reset();
 	});
 </script>
 

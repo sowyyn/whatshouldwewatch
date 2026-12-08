@@ -1,45 +1,82 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { pb, pocketbaseUrl } from '#lib/pocketbase.ts';
+	import { pb } from '#lib/pocketbase.ts';
 	import { auth } from '#lib/auth.svelte.ts';
+	import { library, type LibraryEntry } from '#lib/library.svelte.ts';
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import Icon from '#lib/components/Icon.svelte';
+	import PosterCard from '#lib/components/PosterCard.svelte';
 
-	let status = $state<'checking' | 'ok' | 'down'>('checking');
+	let serverDown = $state(false);
 
 	async function checkServer() {
-		status = 'checking';
 		try {
 			await pb.health.check({ requestKey: null });
-			status = 'ok';
+			serverDown = false;
 		} catch {
-			status = 'down';
+			serverDown = true;
 		}
 	}
-
 	onMount(checkServer);
+
+	const byRecent = (a: LibraryEntry, b: LibraryEntry) => b.updated.localeCompare(a.updated);
+	const watchlist = $derived(library.byStatus('watchlist').sort(byRecent).slice(0, 20));
+	const seen = $derived(library.byStatus('seen').sort(byRecent).slice(0, 20));
+	const isEmpty = $derived(library.loaded && watchlist.length === 0 && seen.length === 0);
+
+	const toItem = (e: LibraryEntry) => ({
+		id: e.tmdb_id,
+		type: e.media_type,
+		title: e.title,
+		year: e.year || null,
+		poster: e.poster || null
+	});
 </script>
 
 <section class="theatre">
 	<div class="screen">
 		<h1 class="display">{t('home.greeting', { name: auth.user?.name ?? '' })}</h1>
-		<p class="lead">{t('home.lead')}</p>
+		{#if isEmpty}
+			<p class="lead"><strong>{t('library.homeEmptyTitle')}.</strong> {t('library.homeEmptyText')}</p>
+			<a class="btn btn-primary" href="/suche"><Icon name="search" size={20} />{t('library.toSearch')}</a>
+		{:else}
+			<p class="lead">{t('home.lead')}</p>
+		{/if}
 	</div>
 </section>
 
-<section class="panel status-panel" aria-labelledby="server-h">
-	<h2 id="server-h">{t('home.serverTitle')}</h2>
-	<p class="status" data-status={status} role="status">
-		<span class="dot" aria-hidden="true"></span>
-		{#if status === 'checking'}{t('home.serverChecking')}{:else if status === 'ok'}{t('home.serverOk')}{:else}{t(
-				'home.serverDown'
-			)}{/if}
-	</p>
-	<p class="url">{pocketbaseUrl}</p>
-	{#if status === 'down'}
+{#if serverDown}
+	<section class="panel status-panel" role="alert">
+		<p class="error-text">{t('home.serverDown')}</p>
 		<button class="btn btn-ghost" onclick={checkServer}><Icon name="refresh" />{t('home.serverRetry')}</button>
-	{/if}
-</section>
+	</section>
+{/if}
+
+{#if watchlist.length}
+	<section class="row" aria-labelledby="h-watchlist">
+		<div class="row-head">
+			<h2 id="h-watchlist" class="display">{t('library.homeWatchlist')}</h2>
+			<span class="count">{library.byStatus('watchlist').length}</span>
+			<a href="/bibliothek?tab=watchlist">{t('library.all')}<Icon name="chevron" size={18} /></a>
+		</div>
+		<ul class="shelf">
+			{#each watchlist as e (e.id)}<li><PosterCard item={toItem(e)} /></li>{/each}
+		</ul>
+	</section>
+{/if}
+
+{#if seen.length}
+	<section class="row" aria-labelledby="h-seen">
+		<div class="row-head">
+			<h2 id="h-seen" class="display">{t('library.homeSeen')}</h2>
+			<span class="count">{library.byStatus('seen').length}</span>
+			<a href="/bibliothek">{t('library.all')}<Icon name="chevron" size={18} /></a>
+		</div>
+		<ul class="shelf">
+			{#each seen as e (e.id)}<li><PosterCard item={toItem(e)} showRating /></li>{/each}
+		</ul>
+	</section>
+{/if}
 
 <style>
 	.theatre {
@@ -60,11 +97,12 @@
 		position: relative;
 		z-index: 1;
 		border-radius: var(--radius-surface);
-		min-height: 320px;
+		min-height: 300px;
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
-		gap: 12px;
+		align-items: flex-start;
+		gap: 14px;
 		padding: 20px;
 		background: linear-gradient(180deg, #6b3d18 0%, #3a2112 55%, #1e100c 100%);
 		box-shadow:
@@ -84,36 +122,75 @@
 	.status-panel {
 		margin: var(--section) var(--gutter) 0;
 	}
-	.status {
+	.row {
+		position: relative;
+		z-index: 1;
+		padding-top: var(--section);
+	}
+	.row-head {
 		display: flex;
-		align-items: center;
+		align-items: baseline;
 		gap: 10px;
-		font-weight: 600;
-		color: var(--screen);
+		padding: 0 var(--gutter);
+		margin-bottom: 12px;
 	}
-	.dot {
-		width: 10px;
-		height: 10px;
-		border-radius: 50%;
-		background: var(--faint);
+	.row-head h2 {
+		font-size: 26px;
+		line-height: 1;
 	}
-	.status[data-status='ok'] .dot {
-		background: #7fc79a;
-	}
-	.status[data-status='down'] .dot {
-		background: #e8705f;
-	}
-	.url {
+	.count {
+		color: var(--faint);
 		font-size: 14px;
-		word-break: break-all;
+		font-variant-numeric: tabular-nums;
+	}
+	.row-head a {
+		margin-left: auto;
+		color: var(--mute);
+		font-size: 14px;
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		min-height: 44px;
+	}
+	.row-head a:hover {
+		color: var(--amber);
+	}
+	.shelf {
+		list-style: none;
+		display: flex;
+		gap: var(--shelf-gap);
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		padding: 0 var(--gutter) 4px;
+		scroll-padding: 0 var(--gutter);
+		scrollbar-width: none;
+	}
+	.shelf::-webkit-scrollbar {
+		display: none;
+	}
+	.shelf li {
+		flex: none;
+		width: 118px;
+		scroll-snap-align: start;
 	}
 	@media (min-width: 900px) {
 		.screen {
-			min-height: 380px;
+			min-height: 340px;
 			padding: 36px 40px;
 		}
 		.status-panel {
 			max-width: 560px;
+		}
+		.row-head h2 {
+			font-size: 30px;
+		}
+		.shelf li {
+			width: 168px;
+		}
+	}
+	@media (min-width: 1600px) {
+		.shelf li {
+			width: 200px;
 		}
 	}
 </style>

@@ -6,6 +6,8 @@
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import PosterCard from '#lib/components/PosterCard.svelte';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { library } from '#lib/library.svelte.ts';
 
 	let person = $state<PersonDetail | null>(null);
 	let error = $state<string | null>(null);
@@ -135,7 +137,15 @@
 						<li>
 							<span class="year">{credit.year ?? '–'}</span>
 							<a href={titleHref(credit)}>
-								<span class="credit-title">{credit.title}</span>
+								<span class="credit-title">
+									{credit.title}
+									{#if library.get(credit.type, credit.id)?.status === 'seen'}
+										{@const mine = library.get(credit.type, credit.id)}
+										<span class="seen-tag">
+											<Icon name="check" size={14} />{mine?.rating ? t('rating.aria', { n: mine.rating }) : t('library.seenBadge')}
+										</span>
+									{/if}
+								</span>
 								<span class="credit-sub">
 									{[
 										credit.type === 'tv' ? t('title.series') : t('title.movie'),
@@ -303,6 +313,21 @@
 	}
 	.credit-title {
 		font-weight: 600;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 8px;
+	}
+	.seen-tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		padding: 1px 8px 1px 6px;
+		border-radius: 10px;
+		background: var(--amber);
+		color: var(--amber-ink);
+		font-size: 12px;
+		font-weight: 700;
 	}
 	.credits a:hover .credit-title {
 		color: var(--amber);

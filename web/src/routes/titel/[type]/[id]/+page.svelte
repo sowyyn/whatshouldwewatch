@@ -5,6 +5,7 @@
 	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import TmdbCredit from '#lib/components/TmdbCredit.svelte';
+	import LibraryActions from '#lib/components/LibraryActions.svelte';
 
 	let title = $state<TitleDetail | null>(null);
 	let error = $state<string | null>(null);
@@ -119,6 +120,13 @@
 				</div>
 			</div>
 		</section>
+
+		<div class="library">
+			<LibraryActions
+				ref={{ id: title.id, type: title.type, title: title.title, poster: title.poster, year: title.year }}
+				seasons={title.seasons}
+			/>
+		</div>
 
 		<div class="body">
 			{#if title.poster}
@@ -311,6 +319,12 @@
 	}
 	.ratings a:hover .value {
 		color: var(--amber);
+	}
+	.library {
+		position: relative;
+		z-index: 1;
+		padding: 22px var(--gutter) 0;
+		max-width: 820px;
 	}
 	.body {
 		position: relative;
