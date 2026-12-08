@@ -65,7 +65,7 @@ nach `/srv/docker/whatshouldwewatch/pb_public` und prüft danach Server, App und
 | Rechner | Linux-Laptop im Heimnetz (`<server-ip>`), Docker |
 | Ordner | `/srv/docker/whatshouldwewatch` (Compose, Dockerfile, `backup.sh`) |
 | Daten | `/srv/appdata/whatshouldwewatch` |
-| App öffentlich | **https://<server>.<tailnet>.ts.net** (Tailscale Funnel → `127.0.0.1:8091`) |
+| App öffentlich | **https://<app>.<tailnet>.ts.net** (Tailscale Funnel → `127.0.0.1:8091`) |
 | Heimnetz | `http://<server-ip>:8091` |
 | Adminbereich | `/_/` an beiden Adressen |
 
