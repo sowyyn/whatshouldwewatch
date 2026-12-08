@@ -132,6 +132,7 @@ export type DeckSource = 'known-movie' | 'known-tv' | 'popular-movie' | 'popular
 /** Genres fürs Wischen (Schlüssel wie im Server, wsww_tmdb.js GENRES); tv: false = gibt es bei Serien nicht */
 export const GENRES: { key: string; tv: boolean }[] = [
 	{ key: 'action', tv: true },
+	{ key: 'adventure', tv: true },
 	{ key: 'comedy', tv: true },
 	{ key: 'drama', tv: true },
 	{ key: 'crime', tv: true },
@@ -141,6 +142,7 @@ export const GENRES: { key: string; tv: boolean }[] = [
 	{ key: 'fantasy', tv: true },
 	{ key: 'romance', tv: false },
 	{ key: 'animation', tv: true },
+	{ key: 'anime', tv: true },
 	{ key: 'documentary', tv: true },
 	{ key: 'family', tv: true },
 	{ key: 'mystery', tv: true },

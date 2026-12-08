@@ -5,12 +5,13 @@ const API = 'https://api.themoviedb.org/3';
 const MAX_AGE_DAYS = 7; // danach neu laden; TMDB erlaubt höchstens 6 Monate
 const LANGS = { de: 'de-DE', en: 'en-US' };
 // Erhöhen, wenn sich die Form der gespeicherten Daten ändert: ältere Einträge werden dann neu geladen
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 // Talkshow, Nachrichten, Reality: bei Personen ausblenden
 const NOISE_GENRES = [10767, 10763, 10764];
 // Genres für das Wischen: App-Schlüssel → TMDB-Genre bei Filmen bzw. Serien (null = gibt es dort nicht)
 const GENRES = {
 	action: { movie: 28, tv: 10759 },
+	adventure: { movie: 12, tv: 10759 },
 	comedy: { movie: 35, tv: 35 },
 	drama: { movie: 18, tv: 18 },
 	crime: { movie: 80, tv: 80 },
@@ -23,8 +24,19 @@ const GENRES = {
 	documentary: { movie: 99, tv: 99 },
 	family: { movie: 10751, tv: 10751 },
 	mystery: { movie: 9648, tv: 9648 },
-	history: { movie: 36, tv: 10768 }
+	history: { movie: 36, tv: 10768 },
+	// Anime: Animation aus Japan (TMDB hat kein eigenes Anime-Genre)
+	anime: { movie: 16, tv: 16, language: 'ja' }
 };
+
+/** App-Genres eines Titels aus den TMDB-Genre-IDs und der Originalsprache */
+function genreKeys(ids, type, originalLanguage) {
+	return Object.keys(GENRES).filter((k) => {
+		const g = GENRES[k];
+		if (!g[type] || ids.indexOf(g[type]) === -1) return false;
+		return !g.language || g.language === originalLanguage;
+	});
+}
 
 function lang(value) {
 	return value === 'en' ? 'en' : 'de';
@@ -102,6 +114,7 @@ function detail(raw, type) {
 		imdbId: raw.imdb_id || (raw.external_ids || {}).imdb_id || null,
 		tagline: raw.tagline || '',
 		genres: (raw.genres || []).map((g) => g.name),
+		genreKeys: genreKeys((raw.genres || []).map((g) => g.id), type, raw.original_language),
 		runtime: type === 'movie' ? raw.runtime || null : null,
 		episodeRuntime: type === 'tv' && raw.episode_run_time && raw.episode_run_time.length ? raw.episode_run_time[0] : null,
 		seasons: type === 'tv' ? raw.number_of_seasons || null : null,
@@ -249,6 +262,30 @@ module.exports = {
 	lang,
 	GENRES,
 
+	/** App-Genres eines Titels (aus dem Zwischenspeicher); bei Fehlern null */
+	genresFor(app, type, id) {
+		try {
+			return this.title(app, type, id, 'de').genreKeys || [];
+		} catch (err) {
+			console.log('wsww genresFor', type, id, err);
+			return null;
+		}
+	},
+
+	/** Bibliothekseinträge ohne Genres nachtragen (ältere Einträge); höchstens limit Stück */
+	fillLibraryGenres(app, limit) {
+		const missing = app.findRecordsByFilter('library', "genres = '' || genres = null", '', limit || 40, 0);
+		let filled = 0;
+		missing.forEach((r) => {
+			const keys = this.genresFor(app, r.getString('media_type'), r.getInt('tmdb_id'));
+			if (!keys) return;
+			r.set('genres', keys);
+			app.saveNoValidate(r);
+			filled++;
+		});
+		return { checked: missing.length, filled };
+	},
+
 	/** Bewertungen aus dem Zwischenspeicher oder frisch von OMDb */
 	ratings(app, type, id) {
 		const detail = this.title(app, type, id, 'en');
@@ -309,6 +346,10 @@ module.exports = {
 				'vote_count.gte': type === 'movie' ? '500' : '150'
 			};
 			if (type === 'tv') params.without_genres = '10767,10763,10764';
+			if (GENRES[m[1]].language) {
+				params.with_original_language = GENRES[m[1]].language;
+				params['vote_count.gte'] = type === 'movie' ? '200' : '100';
+			}
 			src = [`/discover/${type}`, params, type];
 		}
 		if (!src) throw new BadRequestError('source_invalid');

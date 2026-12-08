@@ -4,13 +4,16 @@
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import PosterCard from '#lib/components/PosterCard.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import { GENRES } from '#lib/tmdb.ts';
 
-	type Sort = 'recent' | 'rating' | 'title' | 'seenOn';
+	type Sort = 'recent' | 'rating' | 'title' | 'seenOn' | 'genre';
 
 	const params = new URLSearchParams(location.search);
 	let tab = $state<LibraryStatus>((params.get('tab') as LibraryStatus) || 'seen');
 	let sort = $state<Sort>('recent');
 	let type = $state<'all' | 'movie' | 'tv'>('all');
+	/** gewähltes Genre (Schlüssel aus GENRES) oder null = alle */
+	let genre = $state<string | null>(params.get('genre'));
 
 	const tabs: { status: LibraryStatus; label: MessageKey; empty: MessageKey }[] = [
 		{ status: 'seen', label: 'library.tabSeen', empty: 'library.emptySeen' },
@@ -18,27 +21,77 @@
 		{ status: 'not_interested', label: 'library.tabNotInterested', empty: 'library.emptyNotInterested' }
 	];
 
-	const sorters: Record<Sort, (a: LibraryEntry, b: LibraryEntry) => number> = {
+	const sorters: Record<Exclude<Sort, 'genre'>, (a: LibraryEntry, b: LibraryEntry) => number> = {
 		recent: (a, b) => b.updated.localeCompare(a.updated),
 		rating: (a, b) => (b.rating || 0) - (a.rating || 0) || b.updated.localeCompare(a.updated),
 		title: (a, b) => a.title.localeCompare(b.title),
 		seenOn: (a, b) => (b.seen_on || '').localeCompare(a.seen_on || '') || b.updated.localeCompare(a.updated)
 	};
 
-	const items = $derived(
-		library
-			.byStatus(tab)
-			.filter((e) => type === 'all' || e.media_type === type)
-			.sort(sorters[tab === 'seen' ? sort : sort === 'rating' || sort === 'seenOn' ? 'recent' : sort])
+	const genreLabel = (key: string) => t(`genre.${key}` as MessageKey);
+
+	// Liste im aktuellen Tab und Typ, noch ohne Genre-Filter (für die Zähler an den Genre-Knöpfen)
+	const inTab = $derived(library.byStatus(tab).filter((e) => type === 'all' || e.media_type === type));
+	const genreCounts = $derived.by(() => {
+		const counts: Record<string, number> = {};
+		for (const e of inTab) for (const g of e.genres ?? []) counts[g] = (counts[g] ?? 0) + 1;
+		return GENRES.map((g) => ({ key: g.key, n: counts[g.key] ?? 0 }))
+			.filter((g) => g.n > 0 || g.key === genre)
+			.sort((a, b) => b.n - a.n);
+	});
+	const effectiveSort = $derived<Sort>(
+		sort === 'genre' ? 'genre' : tab === 'seen' ? sort : sort === 'rating' || sort === 'seenOn' ? 'recent' : sort
 	);
+	const items = $derived(
+		inTab
+			.filter((e) => !genre || (e.genres ?? []).includes(genre))
+			.sort(sorters[effectiveSort === 'genre' ? (tab === 'seen' ? 'rating' : 'title') : (effectiveSort as Exclude<Sort, 'genre'>)])
+	);
+	// „Nach Genre“: ein Abschnitt je Genre (ein Titel kann in mehreren stehen), größte zuerst
+	const sections = $derived.by(() => {
+		if (effectiveSort !== 'genre') return [];
+		const keys = genre ? [genre] : genreCounts.map((g) => g.key);
+		const out = keys
+			.map((key) => ({ key, label: genreLabel(key), items: items.filter((e) => (e.genres ?? []).includes(key)) }))
+			.filter((s) => s.items.length);
+		const rest = genre ? [] : items.filter((e) => !(e.genres ?? []).length);
+		if (rest.length) out.push({ key: 'none', label: t('library.genreNone'), items: rest });
+		return out;
+	});
+
+	function selectGenre(key: string | null) {
+		genre = genre === key ? null : key;
+		updateUrl();
+	}
+
+	function updateUrl() {
+		const q = new URLSearchParams();
+		if (tab !== 'seen') q.set('tab', tab);
+		if (genre) q.set('genre', genre);
+		const qs = q.toString();
+		history.replaceState(history.state, '', qs ? `/bibliothek?${qs}` : '/bibliothek');
+	}
 	const counts = $derived(Object.fromEntries(tabs.map((x) => [x.status, library.byStatus(x.status).length])));
 	const current = $derived(tabs.find((x) => x.status === tab)!);
 
 	function selectTab(status: LibraryStatus) {
 		tab = status;
-		history.replaceState(history.state, '', status === 'seen' ? '/bibliothek' : `/bibliothek?tab=${status}`);
+		updateUrl();
 	}
 </script>
+
+{#snippet grid(list: LibraryEntry[])}
+	<ul class="grid">
+		{#each list as e (e.id)}
+			<li>
+				<PosterCard
+					item={{ id: e.tmdb_id, type: e.media_type, title: e.title, year: e.year || null, poster: e.poster || null }}
+					showRating={tab === 'seen'}
+				/>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
 
 <div class="page">
 	<div class="title-row">
@@ -76,9 +129,21 @@
 					<option value="seenOn">{t('library.sortSeenOn')}</option>
 				{/if}
 				<option value="title">{t('library.sortTitle')}</option>
+				<option value="genre">{t('library.sortGenre')}</option>
 			</select>
 		</label>
 	</div>
+
+	{#if genreCounts.length > 0}
+		<div class="chips" role="group" aria-label={t('library.genreFilter')}>
+			<button class="chip" aria-pressed={!genre} onclick={() => selectGenre(null)}>{t('library.allGenres')}</button>
+			{#each genreCounts as g (g.key)}
+				<button class="chip" aria-pressed={genre === g.key} onclick={() => selectGenre(g.key)}>
+					{genreLabel(g.key)}<span class="chip-count">{g.n}</span>
+				</button>
+			{/each}
+		</div>
+	{/if}
 
 	<section id="library-panel" role="tabpanel">
 		{#if !library.loaded}
@@ -93,17 +158,15 @@
 					</div>
 				{/if}
 			</div>
+		{:else if effectiveSort === 'genre'}
+			{#each sections as section (section.key)}
+				<section class="genre-section" aria-labelledby="genre-{section.key}">
+					<h2 id="genre-{section.key}">{section.label}<span class="count">{section.items.length}</span></h2>
+					{@render grid(section.items)}
+				</section>
+			{/each}
 		{:else}
-			<ul class="grid">
-				{#each items as e (e.id)}
-					<li>
-						<PosterCard
-							item={{ id: e.tmdb_id, type: e.media_type, title: e.title, year: e.year || null, poster: e.poster || null }}
-							showRating={tab === 'seen'}
-						/>
-					</li>
-				{/each}
-			</ul>
+			{@render grid(items)}
 		{/if}
 	</section>
 </div>
@@ -208,6 +271,51 @@
 		background-repeat: no-repeat;
 		padding-right: 36px;
 		font-size: 14px;
+	}
+	.chips {
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		scrollbar-width: none;
+		margin: -4px calc(-1 * var(--gutter)) 0;
+		padding: 0 var(--gutter);
+	}
+	.chip {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 38px;
+		padding: 0 14px;
+		border-radius: var(--radius-pill);
+		border: 1.5px solid var(--velvet-line);
+		background: var(--velvet);
+		color: var(--mute);
+		font-weight: 600;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+	.chip[aria-pressed='true'] {
+		border-color: var(--amber);
+		background: var(--amber);
+		color: var(--amber-ink);
+	}
+	.chip-count {
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+		opacity: 0.75;
+	}
+	.genre-section {
+		display: grid;
+		gap: 12px;
+		margin-bottom: 26px;
+	}
+	.genre-section h2 {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font: 800 26px/1 var(--font-display);
+		text-transform: uppercase;
 	}
 	.grid {
 		list-style: none;

@@ -19,6 +19,8 @@ export interface LibraryEntry extends RecordModel {
 	title: string;
 	poster: string;
 	year: number;
+	/** App-Genres (Schlüssel aus GENRES), vom Server gesetzt */
+	genres?: string[] | null;
 	created: string;
 	updated: string;
 }
