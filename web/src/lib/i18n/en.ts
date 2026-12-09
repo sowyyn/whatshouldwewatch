@@ -492,7 +492,10 @@ const en: Record<MessageKey, string> = {
 	'lists.seenCount': "{n} of them seen",
 	'lists.back': "All lists",
 	'lists.movies': "Movies",
-	'lists.series': "Series"
+	'lists.series': "Series",
+	'swipe.votes': "{n} votes",
+	'swipe.noOverview': "No synopsis for this title yet.",
+	'swipe.flipBack': "Tap to flip back"
 };
 
 export default en;

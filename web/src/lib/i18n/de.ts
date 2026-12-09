@@ -490,7 +490,10 @@ const de = {
 	'lists.seenCount': "{n} davon gesehen",
 	'lists.back': "Alle Listen",
 	'lists.movies': "Filme",
-	'lists.series': "Serien"
+	'lists.series': "Serien",
+	'swipe.votes': "{n} Stimmen",
+	'swipe.noOverview': "Für diesen Titel gibt es noch keine Kurzbeschreibung.",
+	'swipe.flipBack': "Antippen zum Zurückdrehen"
 } as const;
 
 export default de;

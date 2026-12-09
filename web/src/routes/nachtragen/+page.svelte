@@ -2,9 +2,9 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { deck, type SwipeAction } from '#lib/deck.svelte.ts';
-	import { GENRES, imageUrl, type TitleSummary } from '#lib/tmdb.ts';
+	import { GENRES, imageUrl, getTitle, type TitleSummary } from '#lib/tmdb.ts';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
-	import { t, errorText } from '#lib/i18n/index.svelte.ts';
+	import { t, errorText, i18n } from '#lib/i18n/index.svelte.ts';
 	import type { MessageKey } from '#lib/i18n/de.ts';
 	import Icon, { type IconName } from '#lib/components/Icon.svelte';
 	import StarRating from '#lib/components/StarRating.svelte';
@@ -58,6 +58,34 @@
 	let leaving = $state<SwipeAction | null>(null);
 	let startX = 0;
 	let startY = 0;
+	let startTime = 0;
+
+	// Antippen dreht die Karte um: hinten steht die Kurzbeschreibung.
+	// Gilt nur für die Karte, die gerade oben liegt; jede neue Karte zeigt wieder die Vorderseite.
+	let flippedKey = $state<string | null>(null);
+	const currentKey = $derived(deck.current ? deck.current.type + deck.current.id : null);
+	const flipped = $derived(flippedKey !== null && flippedKey === currentKey);
+	// Ohne deutsche Beschreibung: beim Umdrehen die Details laden (dort gibt es die englische als Ersatz)
+	let extra = $state<Record<string, { text: string; lang?: string; loading?: boolean }>>({});
+	function overviewFor(c: TitleSummary) {
+		if (c.overview) return c.overview;
+		const more = extra[c.type + c.id];
+		if (more?.loading) return '…';
+		return more?.text || t('swipe.noOverview');
+	}
+	function flip() {
+		flippedKey = flipped ? null : currentKey;
+		const c = deck.current;
+		if (flippedKey && c && !c.overview && !extra[flippedKey]) {
+			const k = flippedKey;
+			extra[k] = { text: '', loading: true };
+			getTitle(c.type, c.id)
+				.then((d) => (extra[k] = { text: d.overview, lang: d.overviewLang }))
+				.catch(() => (extra[k] = { text: '' }));
+		}
+	}
+	const scoreText = (r: number | null | undefined) =>
+		r ? r.toLocaleString(i18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '';
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	const H = 100; // Schwelle waagerecht
@@ -142,6 +170,7 @@
 	function down(e: PointerEvent) {
 		if (leaving) return;
 		dragging = true;
+		startTime = Date.now();
 		startX = e.clientX;
 		startY = e.clientY;
 		(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -154,6 +183,13 @@
 	function up() {
 		if (!dragging) return;
 		dragging = false;
+		// kaum bewegt und kurz: Antippen statt Wischen
+		if (Math.abs(dx) + Math.abs(dy) < 8 && Date.now() - startTime < 500) {
+			dx = 0;
+			dy = 0;
+			flip();
+			return;
+		}
 		const action =
 			Math.abs(dx) > Math.abs(dy)
 				? dx > H
@@ -188,6 +224,9 @@
 		if (e.key in map) {
 			e.preventDefault();
 			commit(map[e.key]);
+		} else if ((e.key === ' ' || e.key === 'Enter') && deck.current && !(e.target as HTMLElement)?.closest('button, a')) {
+			e.preventDefault();
+			flip();
 		} else if (e.key === 'Backspace' && deck.canUndo) {
 			e.preventDefault();
 			deck.undo().catch((err) => (error = errorCode(err)));
@@ -294,6 +333,7 @@
 				{#key card.type + card.id}
 				<article
 					class="card top"
+					class:flipped
 					class:dragging
 					class:leaving={leaving !== null}
 					style:transform="translate({dx}px, {dy}px) rotate({dx / 18}deg)"
@@ -303,12 +343,44 @@
 					onpointercancel={up}
 					aria-label={`${card.title}${card.year ? ` (${card.year})` : ''}`}
 				>
-					{#if card.poster}
-						<img src={imageUrl(card.poster, 'w500')} alt="" draggable="false" />
-					{/if}
-					<div class="caption">
-						<h2 class="display">{card.title}</h2>
-						<p>{[card.year, card.type === 'tv' ? t('title.series') : t('title.movie')].filter(Boolean).join(' · ')}</p>
+					<div class="flip">
+						<div class="face front" aria-hidden={flipped}>
+							{#if card.poster}
+								<img src={imageUrl(card.poster, 'w500')} alt="" draggable="false" />
+							{/if}
+							<span class="info-hint" aria-hidden="true"><Icon name="info" size={18} /></span>
+							<div class="caption">
+								<h2 class="display">{card.title}</h2>
+								<p>
+									{[card.year, card.type === 'tv' ? t('title.series') : t('title.movie')].filter(Boolean).join(' · ')}
+									{#if card.rating}
+										<span class="card-score" title={t('card.scoreTitle', { n: scoreText(card.rating) })}>
+											<Icon name="star" size={13} />{scoreText(card.rating)}
+										</span>
+									{/if}
+								</p>
+							</div>
+						</div>
+						<div class="face back" aria-hidden={!flipped}>
+							{#if card.backdrop || card.poster}
+								<img class="back-image" src={imageUrl(card.backdrop || card.poster, 'w780')} alt="" draggable="false" />
+							{/if}
+							<div class="back-body">
+								<h2 class="display">{card.title}</h2>
+								<p class="back-meta">
+									{[card.year, card.type === 'tv' ? t('title.series') : t('title.movie')].filter(Boolean).join(' · ')}
+									{#if card.rating}
+										<span class="card-score"><Icon name="star" size={13} />{scoreText(card.rating)}</span>
+										{#if card.votes}<span class="votes">{t('swipe.votes', { n: card.votes.toLocaleString(i18n.locale) })}</span>{/if}
+									{/if}
+								</p>
+								{#if card.genres?.length}
+									<p class="back-genres">{card.genres.map((g) => t(`genre.${g}` as MessageKey)).join(' · ')}</p>
+								{/if}
+								<p class="overview" lang={card.overview ? undefined : extra[card.type + card.id]?.lang}>{overviewFor(card)}</p>
+								<p class="flip-hint">{t('swipe.flipBack')}</p>
+							</div>
+						</div>
 					</div>
 					{#if intent}
 						<span class="stamp stamp-{intent}">{t(labels[intent])}</span>
@@ -500,6 +572,108 @@
 		touch-action: none;
 		cursor: grab;
 		transition: transform 0.25s var(--ease-out);
+		/* Vorder- und Rückseite liegen in .face; die Karte selbst darf nicht abschneiden, sonst kein 3D */
+		overflow: visible;
+		background: none;
+		perspective: 1400px;
+	}
+	.flip {
+		position: absolute;
+		inset: 0;
+		transform-style: preserve-3d;
+		transition: transform 0.45s var(--ease-out);
+	}
+	.flipped .flip {
+		transform: rotateY(180deg);
+	}
+	.face {
+		position: absolute;
+		inset: 0;
+		border-radius: 14px;
+		overflow: hidden;
+		background: var(--velvet);
+		backface-visibility: hidden;
+		-webkit-backface-visibility: hidden;
+	}
+	.back {
+		transform: rotateY(180deg);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.flip {
+			transition: none;
+		}
+	}
+	.info-hint {
+		position: absolute;
+		top: 10px;
+		right: 10px;
+		width: 32px;
+		height: 32px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		background: rgba(20, 10, 14, 0.6);
+		color: var(--screen);
+	}
+	.card-score {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		margin-left: 8px;
+		color: var(--amber);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.back-image {
+		position: absolute;
+		inset: 0;
+		opacity: 0.18;
+		filter: blur(2px);
+	}
+	.back-body {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 22px 20px 18px;
+		background: linear-gradient(180deg, rgba(20, 10, 14, 0.55), rgba(20, 10, 14, 0.9));
+	}
+	.back-body h2 {
+		font-size: clamp(24px, 6vw, 34px);
+		line-height: 0.95;
+		text-wrap: balance;
+	}
+	.back-meta {
+		color: var(--mute);
+		font-size: 14px;
+	}
+	.back-meta .card-score {
+		margin-left: 6px;
+	}
+	.votes {
+		margin-left: 6px;
+		color: var(--faint);
+		font-size: 12px;
+	}
+	.back-genres {
+		color: var(--faint);
+		font-size: 13px;
+	}
+	/* lange Beschreibungen laufen unten weich aus statt hart abgeschnitten */
+	.overview {
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+		color: var(--screen);
+		font-size: 15px;
+		line-height: 1.45;
+		mask-image: linear-gradient(180deg, #000 80%, transparent);
+	}
+	.flip-hint {
+		color: var(--faint);
+		font-size: 12px;
+		text-align: center;
 	}
 	.top.dragging {
 		transition: none;
