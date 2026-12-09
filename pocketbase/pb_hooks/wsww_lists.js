@@ -185,22 +185,45 @@ function sortParams(type, sort) {
 	return {};
 }
 
-// Jahrzehnt-Filter: '2020', '2010', … '1980' oder 'old' (vor 1980)
-const DECADES = ['2020', '2010', '2000', '1990', '1980', 'old'];
-function decadeParams(def, decade, params) {
-	if (DECADES.indexOf(decade) === -1) return params;
+// Jahrzehnt-Filter: mehrere möglich, z. B. '1980,1990,2010' ('old' = vor 1980).
+// Aneinandergrenzende Jahrzehnte werden ein Zeitraum; TMDB kennt pro Abfrage nur einen.
+const DECADES = ['old', '1980', '1990', '2000', '2010', '2020']; // zeitlich geordnet
+function decadeRanges(value) {
+	const chosen = DECADES.filter((d) => String(value || '').split(',').indexOf(d) !== -1);
+	if (!chosen.length || chosen.length === DECADES.length) return [null]; // alle = kein Filter
+	const ranges = [];
+	chosen.forEach((d) => {
+		const i = DECADES.indexOf(d);
+		const last = ranges[ranges.length - 1];
+		if (last && last.end === i - 1) last.end = i;
+		else ranges.push({ start: i, end: i });
+	});
+	return ranges.map((r) => {
+		const first = DECADES[r.start];
+		const lastD = DECADES[r.end];
+		return {
+			from: first === 'old' ? null : `${first}-01-01`,
+			to: lastD === 'old' ? '1979-12-31' : `${Number(lastD) + 9}-12-31`,
+			// nur alte Jahrzehnte: weniger Stimmen damals, Schwelle halbieren
+			old: lastD === 'old' || lastD === '1980'
+		};
+	});
+}
+function rangeParams(def, range, params) {
+	if (!range) return params;
 	const gte = def.type === 'movie' ? 'primary_release_date.gte' : 'first_air_date.gte';
 	const lte = def.type === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte';
-	const from = decade === 'old' ? null : `${decade}-01-01`;
-	const to = decade === 'old' ? '1979-12-31' : `${Number(decade) + 9}-12-31`;
-	if (from) params[gte] = from;
+	if (range.from) params[gte] = range.from;
 	// eine schon gesetzte, frühere Grenze (z. B. „mindestens neun Monate draußen“) bleibt
-	if (!params[lte] || params[lte] > to) params[lte] = to;
-	// ältere Jahrzehnte haben weniger Stimmen: Schwelle halbieren, sonst bleiben kaum Titel übrig
-	if ((decade === 'old' || decade === '1980') && params['vote_count.gte']) {
-		params['vote_count.gte'] = String(Math.round(Number(params['vote_count.gte']) / 2));
-	}
+	if (!params[lte] || params[lte] > range.to) params[lte] = range.to;
+	if (range.old && params['vote_count.gte']) params['vote_count.gte'] = String(Math.round(Number(params['vote_count.gte']) / 2));
 	return params;
+}
+// Beim Zusammenführen mehrerer Zeiträume nach derselben Größe sortieren wie die Abfrage
+function sortValue(sortBy, x) {
+	if (/^vote_average/.test(sortBy)) return x.rating || 0;
+	if (/date/.test(sortBy)) return x.year || 0;
+	return x.votes || 0;
 }
 
 module.exports = {
@@ -240,13 +263,39 @@ module.exports = {
 			return { key, title: title || data.name, type: 'movie', sorts: false, years: false, ranked: false, page: 1, totalPages: 1, results: parts };
 		}
 
-		let data;
+		let results;
+		let total;
 		if (def.kind === 'trending') {
-			data = tmdb.get(`/trending/${def.type}/week`, { language: l, page: p });
+			const data = tmdb.get(`/trending/${def.type}/week`, { language: l, page: p });
+			results = data.results || [];
+			total = data.total_pages || 0;
 		} else {
-			const params = decadeParams(def, decade, Object.assign({}, def.params, def.sorts ? sortParams(def.type, sort) : {}, { language: l, page: p }));
-			data = tmdb.get(`/discover/${def.type}`, params);
+			const base = Object.assign({}, def.params, def.sorts ? sortParams(def.type, sort) : {}, { language: l, page: p });
+			const ranges = decadeRanges(decade);
+			// je Zeitraum dieselbe Seite holen und zusammenführen
+			const pages = ranges.map((r) => {
+				const params = rangeParams(def, r, Object.assign({}, base));
+				try {
+					return tmdb.get(`/discover/${def.type}`, params);
+				} catch (err) {
+					if (ranges.length === 1) throw err;
+					return { results: [], total_pages: 0 };
+				}
+			});
+			results = [];
+			pages.forEach((d) => (results = results.concat(d.results || [])));
+			total = Math.max.apply(null, pages.map((d) => d.total_pages || 0));
+			if (ranges.length > 1) {
+				const by = base.sort_by || '';
+				const summaries = results.map((x) => tmdb.summary(x, def.type));
+				summaries.sort((a, b) => sortValue(by, b) - sortValue(by, a));
+				return this.result(key, title, def, p, total, summaries);
+			}
 		}
+		return this.result(key, title, def, p, total, results.map((x) => tmdb.summary(x, def.type)));
+	},
+
+	result(key, title, def, page, total, summaries) {
 		return {
 			key,
 			title,
@@ -255,9 +304,9 @@ module.exports = {
 			years: def.kind === 'discover',
 			// Top-Listen zeigen den Platz
 			ranked: /^top-/.test(key),
-			page: data.page,
-			totalPages: Math.min(def.cap, data.total_pages || 0),
-			results: (data.results || []).map((x) => tmdb.summary(x, def.type)).filter((x) => !x.noise)
+			page,
+			totalPages: Math.min(def.cap, total),
+			results: summaries.filter((x) => !x.noise)
 		};
 	},
 

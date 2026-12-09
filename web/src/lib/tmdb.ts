@@ -260,11 +260,11 @@ export function getLists(): Promise<{ groups: ListGroup[] }> {
 	return pb.send('/api/wsww/lists', { query: { lang: i18n.locale }, requestKey: null });
 }
 
-export type ListDecade = '' | '2020' | '2010' | '2000' | '1990' | '1980' | 'old';
+export type ListDecade = '2020' | '2010' | '2000' | '1990' | '1980' | 'old';
 
-export function getListPage(key: string, page: number, sort: ListSort, decade: ListDecade = ''): Promise<ListPage> {
+export function getListPage(key: string, page: number, sort: ListSort, decades: ListDecade[] = []): Promise<ListPage> {
 	return pb.send(`/api/wsww/lists/${encodeURIComponent(key)}`, {
-		query: { page, sort: sort === 'known' ? '' : sort, decade, lang: i18n.locale },
+		query: { page, sort: sort === 'known' ? '' : sort, decade: decades.join(','), lang: i18n.locale },
 		requestKey: null
 	});
 }

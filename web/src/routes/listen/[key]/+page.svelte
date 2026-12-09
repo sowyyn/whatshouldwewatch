@@ -33,12 +33,11 @@
 	let title = $state<string | null>(null);
 	let sorts = $state(false);
 	let years = $state(false);
-	// Jahrzehnt steht in der Adresse (?jahre=2010), damit es beim Zurückkommen erhalten bleibt
-	const DECADES: ListDecade[] = ['', '2020', '2010', '2000', '1990', '1980', 'old'];
-	const fromUrl = new URLSearchParams(location.search).get('jahre') as ListDecade | null;
-	let decade = $state<ListDecade>(fromUrl && DECADES.includes(fromUrl) ? fromUrl : '');
-	const decadeLabel = (d: ListDecade) =>
-		d === '' ? t('lists.allYears') : d === 'old' ? t('lists.older') : t('lists.decade', { d: d >= '2000' ? d : d.slice(2) });
+	// Jahrzehnte (mehrere möglich) stehen in der Adresse (?jahre=1990,2010), damit sie beim Zurückkommen bleiben
+	const DECADES: ListDecade[] = ['2020', '2010', '2000', '1990', '1980', 'old'];
+	const fromUrl = (new URLSearchParams(location.search).get('jahre') ?? '').split(',');
+	let decades = $state<ListDecade[]>(DECADES.filter((d) => fromUrl.includes(d)));
+	const decadeLabel = (d: ListDecade) => (d === 'old' ? t('lists.older') : t('lists.decade', { d: d >= '2000' ? d : d.slice(2) }));
 	let ranked = $state(false);
 	let items = $state<TitleSummary[]>([]);
 	let current = $state(0);
@@ -73,7 +72,7 @@
 		if (loading || current >= totalPages) return;
 		loading = true;
 		const mine = run;
-		getListPage(key, current + 1, sort, decade)
+		getListPage(key, current + 1, sort, decades)
 			.then((r) => {
 				if (mine !== run) return;
 				title = r.title;
@@ -94,7 +93,7 @@
 			});
 	}
 
-	const cacheKey = () => `${key}|${sort}|${decade}|${i18n.locale}`;
+	const cacheKey = () => `${key}|${sort}|${decades.join(',')}|${i18n.locale}`;
 
 	// Stand nach jedem Nachladen festhalten
 	$effect(() => {
@@ -145,10 +144,12 @@
 		reset();
 	}
 
-	function setDecade(d: ListDecade) {
-		if (d === decade) return;
-		decade = d;
-		replaceState(d ? `${location.pathname}?jahre=${d}` : location.pathname, {});
+	// Antippen wählt ein Jahrzehnt dazu oder ab; alle gewählt = wieder „Alle Jahre“
+	function toggleDecade(d: ListDecade | null) {
+		let next = d === null ? [] : decades.includes(d) ? decades.filter((x) => x !== d) : [...decades, d];
+		if (next.length === DECADES.length) next = [];
+		decades = DECADES.filter((x) => next.includes(x));
+		replaceState(decades.length ? `${location.pathname}?jahre=${decades.join(',')}` : location.pathname, {});
 		reset();
 	}
 
@@ -185,8 +186,11 @@
 	<div class="toggles">
 		{#if years}
 			<div class="decades" role="group" aria-label={t('lists.years')}>
+				<button class="chip" aria-pressed={decades.length === 0} onclick={() => toggleDecade(null)}>{t('lists.allYears')}</button>
 				{#each DECADES as d (d)}
-					<button class="chip" aria-pressed={decade === d} onclick={() => setDecade(d)}>{decadeLabel(d)}</button>
+					<button class="chip" aria-pressed={decades.includes(d)} onclick={() => toggleDecade(d)}>
+						{#if decades.includes(d)}<Icon name="check" size={14} />{/if}{decadeLabel(d)}
+					</button>
 				{/each}
 			</div>
 		{/if}
