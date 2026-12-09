@@ -15,6 +15,22 @@ function isNoise(item) {
 }
 
 /**
+ * Maßstab einer Person: z(r) sagt, wie weit eine Bewertung über (+) oder unter (−) dem eigenen
+ * Durchschnitt liegt, gemessen an der eigenen Streuung. Bei wenigen Bewertungen wird ein üblicher
+ * Maßstab (Schnitt 7, Streuung 1,5) beigemischt, damit drei Bewertungen nicht alles bestimmen.
+ */
+function ratingScale(ratings) {
+	const list = (ratings || []).filter((r) => r > 0);
+	const n = list.length;
+	const prior = 15;
+	const mean0 = n ? list.reduce((a, b) => a + b, 0) / n : 7;
+	const sd0 = n > 1 ? Math.sqrt(list.reduce((a, b) => a + (b - mean0) * (b - mean0), 0) / (n - 1)) : 1.5;
+	const mean = (n * mean0 + prior * 7) / (n + prior);
+	const sd = Math.max(1, (n * sd0 + prior * 1.5) / (n + prior));
+	return { mean, sd, z: (r) => (r - mean) / sd };
+}
+
+/**
  * Taugt ein Titel als Empfehlung? Genug Stimmen, ordentliche Bewertung, und je älter, desto besser
  * muss er sein: vor 1990 nur ab 8, vor 2005 ab 7,2, sonst ab 6,5.
  */
@@ -294,6 +310,7 @@ module.exports = {
 	lang,
 	GENRES,
 	goodEnough,
+	ratingScale,
 
 	/** App-Genres und TMDB-Bewertung eines Titels (aus dem Zwischenspeicher); bei Fehlern null */
 	infoFor(app, type, id) {
@@ -474,40 +491,51 @@ module.exports = {
 			}
 		});
 
-		// Quellen: Top 10 (zählen am meisten, Platz 1 am stärksten) und gut bewertete Titel (ab 7)
+		// Bewertungen am eigenen Maßstab messen: wer fast nur 8–10 vergibt, für den ist eine 7 eher schwach
+		const scale = ratingScale(all.filter((r) => r.getString('status') === 'seen').map((r) => r.getInt('rating')));
+
+		// Quellen: alle Titel über dem eigenen Schnitt (Gewicht 1–2,2 je nach Abstand) und die Top 10
+		// (wie eine sehr gute Bewertung: Platz 1 = 2,0, Platz 10 = 1,55). Höchstens 80, die stärksten zuerst.
 		const sources = {};
 		const addSource = (type, id, title, weight) => {
 			const key = type + id;
 			if (!sources[key] || sources[key].weight < weight) sources[key] = { type, id, title, weight, key };
 		};
+		const topKeys = {};
 		['top_movie', 'top_tv'].forEach((field) =>
 			readJson(field)
 				.slice(0, 10)
 				.filter((t) => t && (t.type === 'movie' || t.type === 'tv') && Number(t.id) > 0)
-				// Platz 1 zählt etwas mehr als eine 10 von 10 (5,5 statt 5), Platz 10 knapp darunter (4,6)
-				.forEach((t, rank) => addSource(t.type, Number(t.id), String(t.title || ''), 5.5 - rank * 0.1))
+				.forEach((t, rank) => {
+					topKeys[t.type + Number(t.id)] = true;
+					addSource(t.type, Number(t.id), String(t.title || ''), 2 - rank * 0.05);
+				})
 		);
-		all
-			.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') >= 7)
-			.sort((a, b) => b.getInt('rating') - a.getInt('rating'))
-			.slice(0, 15)
-			.forEach((r) => addSource(r.getString('media_type'), r.getInt('tmdb_id'), r.getString('title'), r.getInt('rating') - 5));
-		const liked = Object.keys(sources).map((k) => sources[k]);
+		all.forEach((r) => {
+			if (r.getString('status') !== 'seen' || !r.getInt('rating')) return;
+			const z = scale.z(r.getInt('rating'));
+			if (z < 0) return;
+			addSource(r.getString('media_type'), r.getInt('tmdb_id'), r.getString('title'), Math.min(2.2, 1 + 0.6 * z));
+		});
+		const liked = Object.keys(sources)
+			.map((k) => sources[k])
+			.sort((a, b) => b.weight - a.weight)
+			.slice(0, 80);
 		if (liked.length < 1) return { needMore: true, basedOn: 0, results: [] };
 
-		// Genre-Geschmack: gut bewertet, Top 10 und Lieblingsgenres plus, „kein Interesse“ und schwach bewertet minus
+		// Genre-Geschmack, ebenfalls am eigenen Maßstab: über dem Schnitt plus, darunter minus
 		const taste = {};
 		const bump = (keys, v) => (keys || []).forEach((g) => (taste[g] = (taste[g] || 0) + v));
 		all.forEach((r) => {
 			const key = r.getString('media_type') + r.getInt('tmdb_id');
 			const status = r.getString('status');
 			const rating = r.getInt('rating');
-			if (status === 'seen') bump(genresOf[key], rating ? (rating - 5.5) / 2 : 0.3);
+			if (status === 'seen') bump(genresOf[key], rating ? scale.z(rating) : 0.3);
 			else if (status === 'watchlist') bump(genresOf[key], 0.5);
 			else if (status === 'not_interested') bump(genresOf[key], -1.5);
 		});
-		liked.forEach((s) => s.weight > 5 && bump(genresOf[s.key], 1.5));
-		bump(readJson('genres'), 2);
+		Object.keys(topKeys).forEach((k) => bump(genresOf[k], 0.5));
+		bump(readJson('genres'), 1);
 		const maxTaste = Math.max(1, ...Object.keys(taste).map((g) => Math.abs(taste[g])));
 		// Drama steckt in fast allem und sagt wenig aus
 		const genreWeight = (g) => (g === 'drama' ? 0.35 : 1);
@@ -529,35 +557,66 @@ module.exports = {
 			if (shared.length === 1 && shared[0] === 'drama' && srcGenres.length > 1) return 0.7;
 			return 1;
 		};
+		// Qualität: TMDB-Wertung mit Stimmen-Ausgleich (wenige Stimmen ziehen Richtung 6,8), Serien liegen
+		// auf TMDB im Schnitt höher. Hoch drei: eine 8,3 zählt rund achtmal so viel wie eine 6,7.
+		const quality = (item) => {
+			const r0 = (item.rating || 0) - (item.type === 'tv' ? 0.3 : 0);
+			const votes = item.votes || 0;
+			const r = (votes * r0 + 1500 * 6.8) / (votes + 1500);
+			return Math.pow(Math.max(0.1, (r - 5.5) / 2), 3);
+		};
+
+		const lists = {};
+		liked.forEach((src) => {
+			try {
+				lists[src.key] = this.similar(src.type, src.id, language, app).results || [];
+			} catch (_) {
+				lists[src.key] = [];
+			}
+		});
+
+		// Reihen bündeln: Quellen mit ähnlichen Empfehlungslisten (Herr der Ringe + Hobbit, Toy Story 2 + 3,
+		// MCU …) gelten als eine Gruppe und zählen pro Kandidat nur einmal
+		const parent = {};
+		const find = (k) => (parent[k] === k ? k : (parent[k] = find(parent[k])));
+		liked.forEach((s) => (parent[s.key] = s.key));
+		const top20 = {};
+		liked.forEach((s) => (top20[s.key] = lists[s.key].slice(0, 20).map((i) => i.type + i.id)));
+		for (let i = 0; i < liked.length; i++) {
+			for (let j = i + 1; j < liked.length; j++) {
+				const a = top20[liked[i].key];
+				const b = top20[liked[j].key];
+				if (!a.length || !b.length) continue;
+				const shared = a.filter((x) => b.indexOf(x) !== -1).length;
+				if (shared / (a.length + b.length - shared) >= 0.25) parent[find(liked[i].key)] = find(liked[j].key);
+			}
+		}
 
 		const pool = {};
 		liked.forEach((src) => {
-			let list = [];
-			try {
-				list = this.similar(src.type, src.id, language, app).results;
-			} catch (_) {
-				return;
-			}
-			list.forEach((item, rank) => {
+			const cluster = find(src.key);
+			lists[src.key].forEach((item, rank) => {
 				const key = item.type + item.id;
-				if (own[key]) return;
-				// Kaum bekannte oder schwach bewertete Titel raus
-				if (!goodEnough(item)) return;
-				// weiter vorn in TMDBs Liste zählt mehr, gute TMDB-Bewertung auch
-				const points = src.weight * (1 - rank / 30) * ((item.rating || 6) / 7.5) * overlap(genresOf[src.key], item.genres);
-				if (!pool[key]) pool[key] = Object.assign({}, item, { score: 0, because: [], sources: {} });
-				if (pool[key].sources[src.key]) return;
-				pool[key].sources[src.key] = true;
-				pool[key].score += points;
-				pool[key].because.push(src.title);
+				if (own[key] || !goodEnough(item)) return;
+				const points = src.weight * (1 - rank / 30) * quality(item) * overlap(genresOf[src.key], item.genres);
+				if (!pool[key]) pool[key] = Object.assign({}, item, { clusters: {} });
+				const c = pool[key].clusters[cluster];
+				if (!c || c.points < points) pool[key].clusters[cluster] = { points, title: src.title };
 			});
 		});
-		Object.keys(pool).forEach((k) => (pool[k].score *= fit(pool[k].genres)));
 
-		// Mehrere Quellen = deutlich besser („Wer X und Y mochte …“)
+		// Mehrere unabhängige Gruppen zählen mehr, aber abnehmend (1 + 1/√2 + 1/√3 …), statt pauschal ×1,6
 		const scored = Object.keys(pool)
-			.map((k) => pool[k])
-			.map((r) => Object.assign(r, { score: r.score * (1 + 0.6 * (r.because.length - 1)) }))
+			.map((k) => {
+				const r = pool[k];
+				const parts = Object.keys(r.clusters)
+					.map((c) => r.clusters[c])
+					.sort((a, b) => b.points - a.points);
+				const score = parts.reduce((sum, p, i) => sum + p.points / Math.sqrt(i + 1), 0) * fit(r.genres);
+				const out = Object.assign({}, r, { score, because: parts.map((p) => p.title) });
+				delete out.clusters;
+				return out;
+			})
 			.sort((a, b) => b.score - a.score || b.votes - a.votes);
 
 		// Vorn abwechseln: nicht nur Empfehlungen zu einem einzigen Lieblingstitel
@@ -576,7 +635,6 @@ module.exports = {
 		// Mit Dienste-Filter erst filtern, dann kürzen (sonst fehlen passende Titel weiter hinten)
 		const merged = results.concat(rest).slice(0, onlyMine ? 150 : 40).map((r) => {
 			const out = Object.assign({}, r, { score: Math.round(r.score * 10) / 10, because: r.because.slice(0, 3) });
-			delete out.sources;
 			return out;
 		});
 		if (onlyMine) {

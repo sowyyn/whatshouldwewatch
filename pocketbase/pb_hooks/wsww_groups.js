@@ -69,7 +69,7 @@ module.exports = {
 				list
 					.filter((t) => t && (t.type === 'movie' || t.type === 'tv') && Number(t.id) > 0)
 					.slice(0, 5)
-					.forEach((t) => liked.push({ type: t.type, id: Number(t.id), rating: 10, title: String(t.title || '') }));
+					.forEach((t) => liked.push({ type: t.type, id: Number(t.id), weight: 2, title: String(t.title || '') }));
 			});
 			const rows = app.findRecordsByFilter('library', 'user = {:u}', '-rating,-updated', 5000, 0, { u: mid });
 			rows.forEach((r) => {
@@ -82,12 +82,19 @@ module.exports = {
 				else if (status === 'not_interested') e.notInterested.push(person);
 				else if (status === 'seen') e.seen.push(Object.assign({ rating: r.getInt('rating') || null }, person));
 			});
-			// gute Bewertungen als Quelle für Empfehlungen (die besten je Person)
+			// gute Bewertungen als Quelle (die besten je Person), gemessen am eigenen Maßstab der Person:
+			// bei großzügigen Bewertern zählt eine 7 wenig, bei strengen viel
+			const scale = tmdb.ratingScale(rows.filter((r) => r.getString('status') === 'seen').map((r) => r.getInt('rating')));
 			rows
-				.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') >= 7)
+				.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') && scale.z(r.getInt('rating')) >= 0)
 				.slice(0, REC_SOURCES_PER_MEMBER)
 				.forEach((r) =>
-					liked.push({ type: r.getString('media_type'), id: r.getInt('tmdb_id'), rating: r.getInt('rating'), title: r.getString('title') })
+					liked.push({
+						type: r.getString('media_type'),
+						id: r.getInt('tmdb_id'),
+						weight: Math.min(2.2, 1 + 0.6 * scale.z(r.getInt('rating'))),
+						title: r.getString('title')
+					})
 				);
 		});
 
@@ -113,7 +120,7 @@ module.exports = {
 			list.slice(0, 15).forEach((item, rank) => {
 				if (!tmdb.goodEnough(item)) return;
 				const e = entry(item.type, item.id, item);
-				e.recPoints += (src.rating - 6) * (1 - rank / 20);
+				e.recPoints += src.weight * 1.5 * (1 - rank / 20);
 				if (e.because.indexOf(src.title) === -1 && e.because.length < 3) e.because.push(src.title);
 			});
 		});
