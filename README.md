@@ -93,6 +93,7 @@ docker exec whatshouldwewatch /pb/pocketbase invite "für Lisa"     # neue Einla
 docker exec whatshouldwewatch /pb/pocketbase login-link "Lisa"     # neuer Anmeldelink, der alte wird ungültig
 docker exec whatshouldwewatch /pb/pocketbase make-admin "Name"    # Konto bekommt den Admin-Bereich in der App
 docker exec whatshouldwewatch /pb/pocketbase fill-genres           # Genres und TMDB-Wertungen der Bibliothek nachtragen
+docker exec whatshouldwewatch /pb/pocketbase recs "Name"          # Empfehlungen einer Person anzeigen (Fehlersuche)
 ```
 
 Anmeldelinks erneuern, Personen entfernen und Einladungen zurückziehen geht auch im **Admin-Bereich der App**

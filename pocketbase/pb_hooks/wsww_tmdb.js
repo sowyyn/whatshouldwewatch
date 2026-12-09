@@ -387,7 +387,12 @@ module.exports = {
 			'popular-tv': ['/tv/popular', {}, 'tv'],
 			// bestbewertete Titel (TMDB-Top-Liste, 25 Seiten = Top 500)
 			// über Discover statt /top_rated: dort stehen auch neue Titel mit wenigen Stimmen ganz oben
-			'top-movie': ['/discover/movie', { sort_by: 'vote_average.desc', 'vote_count.gte': '3000', include_adult: 'false' }, 'movie'],
+			// ab 1990 und mit vielen Stimmen: sonst bestehen die ersten Seiten fast nur aus Klassikern der 50er bis 70er
+			'top-movie': [
+				'/discover/movie',
+				{ sort_by: 'vote_average.desc', 'vote_count.gte': '8000', 'primary_release_date.gte': '1990-01-01', include_adult: 'false' },
+				'movie'
+			],
 			'top-tv': [
 				'/discover/tv',
 				{ sort_by: 'vote_average.desc', 'vote_count.gte': '1000', include_adult: 'false', without_genres: '10767,10763,10764,10766' },
