@@ -5,6 +5,7 @@
 	interface Saved {
 		title: string | null;
 		sorts: boolean;
+		years: boolean;
 		ranked: boolean;
 		items: Item[];
 		current: number;
@@ -18,7 +19,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { getListPage, type ListSort, type TitleSummary } from '#lib/tmdb.ts';
+	import { getListPage, type ListSort, type ListDecade, type TitleSummary } from '#lib/tmdb.ts';
+	import { replaceState } from '$app/navigation';
 	import { library } from '#lib/library.svelte.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
 	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
@@ -30,6 +32,13 @@
 
 	let title = $state<string | null>(null);
 	let sorts = $state(false);
+	let years = $state(false);
+	// Jahrzehnt steht in der Adresse (?jahre=2010), damit es beim Zurückkommen erhalten bleibt
+	const DECADES: ListDecade[] = ['', '2020', '2010', '2000', '1990', '1980', 'old'];
+	const fromUrl = new URLSearchParams(location.search).get('jahre') as ListDecade | null;
+	let decade = $state<ListDecade>(fromUrl && DECADES.includes(fromUrl) ? fromUrl : '');
+	const decadeLabel = (d: ListDecade) =>
+		d === '' ? t('lists.allYears') : d === 'old' ? t('lists.older') : t('lists.decade', { d: d >= '2000' ? d : d.slice(2) });
 	let ranked = $state(false);
 	let items = $state<TitleSummary[]>([]);
 	let current = $state(0);
@@ -64,11 +73,12 @@
 		if (loading || current >= totalPages) return;
 		loading = true;
 		const mine = run;
-		getListPage(key, current + 1, sort)
+		getListPage(key, current + 1, sort, decade)
 			.then((r) => {
 				if (mine !== run) return;
 				title = r.title;
 				sorts = r.sorts;
+				years = r.years;
 				ranked = r.ranked;
 				totalPages = r.totalPages;
 				current = r.page;
@@ -84,7 +94,7 @@
 			});
 	}
 
-	const cacheKey = () => `${key}|${sort}|${i18n.locale}`;
+	const cacheKey = () => `${key}|${sort}|${decade}|${i18n.locale}`;
 
 	// Stand nach jedem Nachladen festhalten
 	$effect(() => {
@@ -93,6 +103,7 @@
 		saved.set(k, {
 			title,
 			sorts,
+			years,
 			ranked,
 			items,
 			current,
@@ -106,6 +117,7 @@
 		if (entry && Date.now() - entry.at < MAX_AGE) {
 			title = entry.title;
 			sorts = entry.sorts;
+			years = entry.years;
 			ranked = entry.ranked;
 			items = entry.items;
 			current = entry.current;
@@ -130,6 +142,13 @@
 		if (s === sort) return;
 		sort = s;
 		localStorage.setItem(SORT_KEY, s);
+		reset();
+	}
+
+	function setDecade(d: ListDecade) {
+		if (d === decade) return;
+		decade = d;
+		replaceState(d ? `${location.pathname}?jahre=${d}` : location.pathname, {});
 		reset();
 	}
 
@@ -164,6 +183,13 @@
 	<h1 class="display">{title ?? ''}</h1>
 
 	<div class="toggles">
+		{#if years}
+			<div class="decades" role="group" aria-label={t('lists.years')}>
+				{#each DECADES as d (d)}
+					<button class="chip" aria-pressed={decade === d} onclick={() => setDecade(d)}>{decadeLabel(d)}</button>
+				{/each}
+			</div>
+		{/if}
 		{#if sorts}
 			<div class="segmented" role="group" aria-label={t('lists.title')}>
 				{#each SORTS as s (s.key)}
@@ -176,7 +202,6 @@
 		</button>
 		{#if seenCount}<span class="count">{t('lists.seenCount', { n: seenCount })}</span>{/if}
 	</div>
-	<p class="hint">{t('lists.doubleTapHint')}</p>
 
 	{#if error}
 		<p class="error-text" role="alert">{errorText(error)}</p>
@@ -245,6 +270,22 @@
 		align-items: center;
 		gap: 8px;
 	}
+	/* Jahrzehnte: eigene Zeile, auf dem Handy waagrecht wischbar */
+	.decades {
+		flex: 1 0 100%;
+		display: flex;
+		gap: 6px;
+		overflow-x: auto;
+		margin: 0 calc(var(--gutter) * -1);
+		padding: 0 var(--gutter);
+		scrollbar-width: none;
+	}
+	.decades::-webkit-scrollbar {
+		display: none;
+	}
+	.decades .chip {
+		flex: none;
+	}
 	.segmented {
 		display: flex;
 		gap: 6px;
@@ -266,11 +307,6 @@
 		border-color: var(--amber);
 		background: var(--amber);
 		color: var(--amber-ink);
-	}
-	.hint {
-		margin-top: -6px;
-		color: var(--faint);
-		font-size: 13px;
 	}
 	.count {
 		color: var(--faint);

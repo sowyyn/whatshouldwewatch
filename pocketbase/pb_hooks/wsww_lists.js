@@ -185,6 +185,24 @@ function sortParams(type, sort) {
 	return {};
 }
 
+// Jahrzehnt-Filter: '2020', '2010', … '1980' oder 'old' (vor 1980)
+const DECADES = ['2020', '2010', '2000', '1990', '1980', 'old'];
+function decadeParams(def, decade, params) {
+	if (DECADES.indexOf(decade) === -1) return params;
+	const gte = def.type === 'movie' ? 'primary_release_date.gte' : 'first_air_date.gte';
+	const lte = def.type === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte';
+	const from = decade === 'old' ? null : `${decade}-01-01`;
+	const to = decade === 'old' ? '1979-12-31' : `${Number(decade) + 9}-12-31`;
+	if (from) params[gte] = from;
+	// eine schon gesetzte, frühere Grenze (z. B. „mindestens neun Monate draußen“) bleibt
+	if (!params[lte] || params[lte] > to) params[lte] = to;
+	// ältere Jahrzehnte haben weniger Stimmen: Schwelle halbieren, sonst bleiben kaum Titel übrig
+	if ((decade === 'old' || decade === '1980') && params['vote_count.gte']) {
+		params['vote_count.gte'] = String(Math.round(Number(params['vote_count.gte']) / 2));
+	}
+	return params;
+}
+
 module.exports = {
 	/** Übersicht für die Listen-Seite */
 	overview(language) {
@@ -202,7 +220,7 @@ module.exports = {
 	},
 
 	/** Eine Seite einer Liste; Filmreihen kommen auf einmal */
-	page(key, language, page, sort) {
+	page(key, language, page, sort, decade) {
 		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
 		const lc = tmdb.lang(language);
 		const l = tmdb.LANGS[lc];
@@ -219,14 +237,14 @@ module.exports = {
 			const parts = (data.parts || [])
 				.map((x) => tmdb.summary(x, 'movie'))
 				.sort((a, b) => (a.year || 9999) - (b.year || 9999));
-			return { key, title: title || data.name, type: 'movie', sorts: false, ranked: false, page: 1, totalPages: 1, results: parts };
+			return { key, title: title || data.name, type: 'movie', sorts: false, years: false, ranked: false, page: 1, totalPages: 1, results: parts };
 		}
 
 		let data;
 		if (def.kind === 'trending') {
 			data = tmdb.get(`/trending/${def.type}/week`, { language: l, page: p });
 		} else {
-			const params = Object.assign({}, def.params, def.sorts ? sortParams(def.type, sort) : {}, { language: l, page: p });
+			const params = decadeParams(def, decade, Object.assign({}, def.params, def.sorts ? sortParams(def.type, sort) : {}, { language: l, page: p }));
 			data = tmdb.get(`/discover/${def.type}`, params);
 		}
 		return {
@@ -234,6 +252,7 @@ module.exports = {
 			title,
 			type: def.type,
 			sorts: !!def.sorts,
+			years: def.kind === 'discover',
 			// Top-Listen zeigen den Platz
 			ranked: /^top-/.test(key),
 			page: data.page,

@@ -497,7 +497,12 @@ const en: Record<MessageKey, string> = {
 	'swipe.noOverview': "No synopsis for this title yet.",
 	'swipe.flipBack': "Tap to flip back",
 	'library.unseeConfirm': "Remove \"seen\"? Your rating will be lost.",
-	'lists.doubleTapHint': "Double-tap a title to mark it as seen; double-tap again to undo."
+	'card.markSeen': "Mark \"{title}\" as seen",
+	'card.unmarkSeen': "Unmark \"{title}\" as seen",
+	'lists.allYears': "All years",
+	'lists.older': "Older",
+	'lists.years': "Decade",
+	'lists.decade': "{d}s"
 };
 
 export default en;

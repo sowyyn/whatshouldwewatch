@@ -248,6 +248,8 @@ export interface ListPage {
 	title: string | null;
 	type: MediaType;
 	sorts: boolean;
+	/** Jahrzehnt-Filter möglich */
+	years: boolean;
 	ranked: boolean;
 	page: number;
 	totalPages: number;
@@ -258,9 +260,11 @@ export function getLists(): Promise<{ groups: ListGroup[] }> {
 	return pb.send('/api/wsww/lists', { query: { lang: i18n.locale }, requestKey: null });
 }
 
-export function getListPage(key: string, page: number, sort: ListSort): Promise<ListPage> {
+export type ListDecade = '' | '2020' | '2010' | '2000' | '1990' | '1980' | 'old';
+
+export function getListPage(key: string, page: number, sort: ListSort, decade: ListDecade = ''): Promise<ListPage> {
 	return pb.send(`/api/wsww/lists/${encodeURIComponent(key)}`, {
-		query: { page, sort: sort === 'known' ? '' : sort, lang: i18n.locale },
+		query: { page, sort: sort === 'known' ? '' : sort, decade, lang: i18n.locale },
 		requestKey: null
 	});
 }

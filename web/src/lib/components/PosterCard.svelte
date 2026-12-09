@@ -2,7 +2,6 @@
 	import { imageUrl, titleHref, type MediaType } from '#lib/tmdb.ts';
 	import { t, i18n } from '#lib/i18n/index.svelte.ts';
 	import { library } from '#lib/library.svelte.ts';
-	import { goto } from '$app/navigation';
 	import StarRating from './StarRating.svelte';
 	import Icon from './Icon.svelte';
 
@@ -26,7 +25,7 @@
 		score?: number | null;
 		/** kleine Zusatzzeile, z. B. gesehene Staffeln */
 		note?: string;
-		/** Doppelt antippen schaltet „Gesehen“ an und aus (einfach antippen öffnet den Titel, kurz verzögert) */
+		/** Knopf oben rechts, der „Gesehen“ an- und ausschaltet */
 		quickSeen?: boolean;
 	} = $props();
 
@@ -34,44 +33,28 @@
 	const kind = $derived(item.type === 'tv' ? t('title.series') : t('title.movie'));
 	const entry = $derived(library.get(item.type, item.id));
 	const seen = $derived(entry?.status === 'seen');
-	// Doppeltippen: der erste Tipp wartet kurz, ob ein zweiter kommt
-	const DOUBLE_TAP_MS = 280;
-	let tapTimer: ReturnType<typeof setTimeout> | undefined;
-	let pop = $state<'on' | 'off' | null>(null);
-	let popTimer: ReturnType<typeof setTimeout> | undefined;
-	function onclick(e: MouseEvent) {
-		if (!quickSeen || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-		e.preventDefault();
-		if (tapTimer) {
-			clearTimeout(tapTimer);
-			tapTimer = undefined;
-			toggleSeen();
-			return;
-		}
-		const href = titleHref(item);
-		tapTimer = setTimeout(() => {
-			tapTimer = undefined;
-			goto(href);
-		}, DOUBLE_TAP_MS);
-	}
+	// Gesehen-Knopf oben rechts: antippen schaltet um, bei Bewertung erst nachfragen
+	let busy = $state(false);
 	async function toggleSeen() {
+		if (busy) return;
 		const wasSeen = seen;
 		if (wasSeen && entry?.rating && !confirm(t('library.unseeConfirm'))) return;
-		pop = wasSeen ? 'off' : 'on';
-		clearTimeout(popTimer);
-		popTimer = setTimeout(() => (pop = null), 700);
+		busy = true;
 		try {
 			if (wasSeen) await library.remove(item.type, item.id);
 			else await library.set({ id: item.id, type: item.type, title: item.title, poster: item.poster, year: item.year }, 'seen');
 		} catch {
-			pop = null;
+			// bleibt wie es war; der Knopf zeigt den gespeicherten Stand
+		} finally {
+			busy = false;
 		}
 	}
 
 	const scoreText = $derived(score ? score.toLocaleString(i18n.locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '');
 </script>
 
-<a class="card" href={titleHref(item)} {onclick}>
+<div class="wrap">
+<a class="card" href={titleHref(item)}>
 	<div class="poster">
 		{#if poster}
 			<img src={poster} alt="" loading="lazy" decoding="async" />
@@ -84,10 +67,7 @@
 				<span class="visually-hidden">{t('card.scoreTitle', { n: scoreText })}</span>
 			</span>
 		{/if}
-		{#if pop}
-			<span class="pop pop-{pop}" aria-hidden="true"><Icon name={pop === 'on' ? 'check' : 'close'} size={34} /></span>
-		{/if}
-		{#if markSeen && seen && !showRating}
+		{#if markSeen && seen && !showRating && !quickSeen}
 			<span class="seen-mark" title={t('library.seenBadge')}>
 				<Icon name="check" size={14} /><span class="visually-hidden">{t('library.seenBadge')}</span>
 			</span>
@@ -105,13 +85,23 @@
 	{/if}
 	{#if note}<span class="sub">{note}</span>{/if}
 </a>
+{#if quickSeen}
+	<button
+		class="seen-btn"
+		class:on={seen}
+		aria-pressed={seen}
+		disabled={busy}
+		onclick={toggleSeen}
+		aria-label={t(seen ? 'card.unmarkSeen' : 'card.markSeen', { title: item.title })}
+		title={t(seen ? 'card.unmarkSeen' : 'card.markSeen', { title: item.title })}
+	>
+		<span class="seen-dot"><Icon name="check" size={15} /></span>
+	</button>
+{/if}
+</div>
 
 <style>
 	.card {
-		/* kein Doppeltipp-Zoom und keine Textauswahl beim Doppeltippen */
-		touch-action: manipulation;
-		user-select: none;
-		-webkit-user-select: none;
 		display: grid;
 		gap: 2px;
 		min-width: 0;
@@ -165,49 +155,50 @@
 		color: var(--amber);
 		fill: var(--amber);
 	}
-	/* kurzes Feedback beim Doppeltippen */
-	.pop {
+	.wrap {
+		position: relative;
+		min-width: 0;
+	}
+	/* große Trefferfläche, kleiner sichtbarer Kreis */
+	.seen-btn {
 		position: absolute;
-		inset: 0;
-		margin: auto;
-		width: 64px;
-		height: 64px;
+		top: 0;
+		right: 0;
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+	.seen-dot {
+		width: 26px;
+		height: 26px;
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		background: var(--amber);
-		color: var(--amber-ink);
-		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
-		animation: pop 0.7s var(--ease-out) forwards;
-		pointer-events: none;
+		background: rgba(20, 10, 14, 0.6);
+		border: 1.5px solid rgba(255, 255, 255, 0.75);
+		color: rgba(255, 255, 255, 0.55);
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+		transition:
+			background 0.15s,
+			transform 0.15s var(--ease-out);
 	}
-	.pop-off {
-		background: rgba(20, 10, 14, 0.85);
+	.seen-btn:hover .seen-dot,
+	.seen-btn:focus-visible .seen-dot {
 		color: var(--screen);
+		border-color: var(--screen);
 	}
-	@keyframes pop {
-		0% {
-			transform: scale(0.4);
-			opacity: 0;
-		}
-		25% {
-			transform: scale(1.1);
-			opacity: 1;
-		}
-		70% {
-			transform: scale(1);
-			opacity: 1;
-		}
-		100% {
-			transform: scale(1);
-			opacity: 0;
-		}
+	.seen-btn.on .seen-dot {
+		background: var(--amber);
+		border-color: var(--amber);
+		color: var(--amber-ink);
 	}
-	@media (prefers-reduced-motion: reduce) {
-		.pop {
-			animation-duration: 0.01s;
-			animation-delay: 0.6s;
-		}
+	.seen-btn:active .seen-dot {
+		transform: scale(0.88);
 	}
 	.seen-mark {
 		position: absolute;

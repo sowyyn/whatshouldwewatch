@@ -21,7 +21,7 @@ routerAdd(
 		const key = e.request.pathValue('key');
 		if (!/^[a-z0-9-]{1,60}$/.test(key)) throw new BadRequestError('list_invalid');
 		const q = e.request.url.query();
-		return e.json(200, lists.page(key, q.get('lang'), q.get('page'), String(q.get('sort') || '')));
+		return e.json(200, lists.page(key, q.get('lang'), q.get('page'), String(q.get('sort') || ''), String(q.get('decade') || '')));
 	},
 	$apis.requireAuth('users')
 );
@@ -43,14 +43,16 @@ routerAdd(
 // Befehl: lists-check  – lädt jede Liste einmal und zeigt Anzahl und die ersten Titel (zur Prüfung der IDs)
 $app.rootCmd.addCommand(
 	new Command({
-		use: 'lists-check',
-		short: 'Prüft alle Listen gegen TMDB',
-		run: () => {
+		use: 'lists-check [liste] [jahrzehnt]',
+		short: 'Prüft alle Listen (oder eine, optional mit Jahrzehnt wie 1990 oder old) gegen TMDB',
+		run: (cmd, args) => {
 			const lists = require(`${__hooks}/wsww_lists.js`);
-			lists.keys().forEach((key) => {
+			const only = (args || [])[0];
+			const decade = (args || [])[1] || '';
+			(only ? [only] : lists.keys()).forEach((key) => {
 				try {
-					const r = lists.page(key, 'de', 1, '');
-					const first = r.results.slice(0, 3).map((x) => `${x.title} (${x.year})`).join(' | ');
+					const r = lists.page(key, 'de', 1, '', decade);
+					const first = r.results.slice(0, only ? 8 : 3).map((x) => `${x.title} (${x.year})`).join(' | ');
 					console.log(`${r.results.length < 5 ? 'WENIG' : 'ok'}\t${key}\t${r.title}\t${r.totalPages}S\t${first}`);
 				} catch (err) {
 					console.log(`FEHLER\t${key}\t${err}`);

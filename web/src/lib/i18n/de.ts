@@ -495,7 +495,12 @@ const de = {
 	'swipe.noOverview': "Für diesen Titel gibt es noch keine Kurzbeschreibung.",
 	'swipe.flipBack': "Antippen zum Zurückdrehen",
 	'library.unseeConfirm': "„Gesehen“ entfernen? Deine Bewertung geht dabei verloren.",
-	'lists.doubleTapHint': "Doppelt antippen markiert einen Titel als gesehen, nochmal doppelt antippen nimmt es zurück."
+	'card.markSeen': "„{title}“ als gesehen markieren",
+	'card.unmarkSeen': "„{title}“ nicht mehr als gesehen markieren",
+	'lists.allYears': "Alle Jahre",
+	'lists.older': "Älter",
+	'lists.years': "Jahrzehnt",
+	'lists.decade': "{d}er"
 } as const;
 
 export default de;
