@@ -51,11 +51,12 @@
 		}
 	}
 
+	// Nochmal antippen nimmt die Markierung wieder weg; bei „Gesehen“ mit Bewertung erst nachfragen
 	function toggle(status: LibraryStatus) {
-		if (entry?.status === status && status !== 'seen') {
+		if (entry?.status === status) {
+			if (status === 'seen' && entry.rating && !confirm(t('library.unseeConfirm'))) return;
 			return run(() => library.remove(ref.type, ref.id));
 		}
-		if (entry?.status === status) return;
 		return run(() => library.set(ref, status));
 	}
 

@@ -493,7 +493,8 @@ const de = {
 	'lists.series': "Serien",
 	'swipe.votes': "{n} Stimmen",
 	'swipe.noOverview': "Für diesen Titel gibt es noch keine Kurzbeschreibung.",
-	'swipe.flipBack': "Antippen zum Zurückdrehen"
+	'swipe.flipBack': "Antippen zum Zurückdrehen",
+	'library.unseeConfirm': "„Gesehen“ entfernen? Deine Bewertung geht dabei verloren."
 } as const;
 
 export default de;

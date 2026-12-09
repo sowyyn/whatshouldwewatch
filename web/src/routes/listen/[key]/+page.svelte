@@ -1,6 +1,25 @@
+<script module lang="ts">
+	import type { TitleSummary as Item } from '#lib/tmdb.ts';
+
+	// Geladene Listen samt Scrollposition merken: Zurück vom Titel landet wieder an derselben Stelle
+	interface Saved {
+		title: string | null;
+		sorts: boolean;
+		ranked: boolean;
+		items: Item[];
+		current: number;
+		totalPages: number;
+		scrollY: number;
+		at: number;
+	}
+	const saved = new Map<string, Saved>();
+	const MAX_AGE = 30 * 60 * 1000;
+</script>
+
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, untrack, tick } from 'svelte';
 	import { page } from '$app/state';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { getListPage, type ListSort, type TitleSummary } from '#lib/tmdb.ts';
 	import { library } from '#lib/library.svelte.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
@@ -67,7 +86,52 @@
 			});
 	}
 
-	onMount(reset);
+	const cacheKey = () => `${key}|${sort}|${i18n.locale}`;
+
+	// beim Verlassen merken, wie weit gescrollt war
+	beforeNavigate(() => {
+		const entry = saved.get(cacheKey());
+		if (entry) entry.scrollY = window.scrollY;
+	});
+
+	// Stand nach jedem Nachladen festhalten
+	$effect(() => {
+		if (!items.length) return;
+		const k = untrack(cacheKey);
+		saved.set(k, {
+			title,
+			sorts,
+			ranked,
+			items,
+			current,
+			totalPages,
+			scrollY: untrack(() => saved.get(k)?.scrollY ?? 0),
+			at: Date.now()
+		});
+	});
+
+	let restoreY: number | null = null;
+	onMount(() => {
+		const entry = saved.get(cacheKey());
+		if (entry && Date.now() - entry.at < MAX_AGE) {
+			title = entry.title;
+			sorts = entry.sorts;
+			ranked = entry.ranked;
+			items = entry.items;
+			current = entry.current;
+			totalPages = entry.totalPages;
+			restoreY = entry.scrollY;
+		} else {
+			reset();
+		}
+	});
+
+	// mit der Zurück-Taste hergekommen: an die alte Stelle springen
+	afterNavigate(({ type }) => {
+		const y = restoreY;
+		restoreY = null;
+		if (type === 'popstate' && y) tick().then(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+	});
 
 	// neu laden bei anderer Liste oder Sprache
 	let lastKey = untrack(() => key);

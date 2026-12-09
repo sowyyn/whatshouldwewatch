@@ -495,7 +495,8 @@ const en: Record<MessageKey, string> = {
 	'lists.series': "Series",
 	'swipe.votes': "{n} votes",
 	'swipe.noOverview': "No synopsis for this title yet.",
-	'swipe.flipBack': "Tap to flip back"
+	'swipe.flipBack': "Tap to flip back",
+	'library.unseeConfirm': "Remove \"seen\"? Your rating will be lost."
 };
 
 export default en;
