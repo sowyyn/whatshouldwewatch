@@ -494,7 +494,8 @@ const de = {
 	'swipe.votes': "{n} Stimmen",
 	'swipe.noOverview': "Für diesen Titel gibt es noch keine Kurzbeschreibung.",
 	'swipe.flipBack': "Antippen zum Zurückdrehen",
-	'library.unseeConfirm': "„Gesehen“ entfernen? Deine Bewertung geht dabei verloren."
+	'library.unseeConfirm': "„Gesehen“ entfernen? Deine Bewertung geht dabei verloren.",
+	'lists.doubleTapHint': "Doppelt antippen markiert einen Titel als gesehen, nochmal doppelt antippen nimmt es zurück."
 } as const;
 
 export default de;

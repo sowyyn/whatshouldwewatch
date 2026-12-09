@@ -191,7 +191,7 @@
 				<section class="both-watch" aria-labelledby="both-h">
 					<h2 id="both-h">{t('member.bothWatchlist')}</h2>
 					<ul class="grid">
-						{#each sharedWatchlist as e (e.id)}<li><PosterCard item={toItem(e)} score={e.vote} /></li>{/each}
+						{#each sharedWatchlist as e (e.id)}<li><PosterCard item={toItem(e)} score={e.vote} quickSeen /></li>{/each}
 					</ul>
 				</section>
 			{/if}
@@ -201,7 +201,7 @@
 			<ul class="grid">
 				{#each list as e (e.id)}
 					<li>
-						<PosterCard item={toItem(e)} sub={tab === 'seen' && !e.rating ? t('library.ratingPending') : undefined} />
+						<PosterCard item={toItem(e)} sub={tab === 'seen' && !e.rating ? t('library.ratingPending') : undefined} quickSeen />
 						{#if tab === 'seen' && e.rating}
 							<span class="their"><StarRating value={e.rating} readonly size={14} /></span>
 						{/if}

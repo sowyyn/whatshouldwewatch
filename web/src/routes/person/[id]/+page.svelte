@@ -118,7 +118,7 @@
 				<h2 id="known-h" class="display">{t('person.knownFor')}</h2>
 				<ul class="shelf">
 					{#each person.knownFor as item (item.type + item.id)}
-						<li><PosterCard {item} /></li>
+						<li><PosterCard {item} quickSeen /></li>
 					{/each}
 				</ul>
 			</section>

@@ -176,6 +176,7 @@
 		</button>
 		{#if seenCount}<span class="count">{t('lists.seenCount', { n: seenCount })}</span>{/if}
 	</div>
+	<p class="hint">{t('lists.doubleTapHint')}</p>
 
 	{#if error}
 		<p class="error-text" role="alert">{errorText(error)}</p>
@@ -191,7 +192,7 @@
 			{#each shown as r (r.item.type + r.item.id)}
 				<li class:ranked>
 					{#if ranked}<span class="rank" aria-hidden="true">{r.rank}</span>{/if}
-					<PosterCard item={r.item} score={r.item.rating} />
+					<PosterCard item={r.item} score={r.item.rating} quickSeen />
 				</li>
 			{/each}
 		</ul>
@@ -265,6 +266,11 @@
 		border-color: var(--amber);
 		background: var(--amber);
 		color: var(--amber-ink);
+	}
+	.hint {
+		margin-top: -6px;
+		color: var(--faint);
+		font-size: 13px;
 	}
 	.count {
 		color: var(--faint);

@@ -80,7 +80,7 @@
 		{:else}
 			<ul class="grid">
 				{#each recs.results as r (r.type + r.id)}
-					<li><PosterCard item={r} sub={becauseText(r.because, t) || undefined} score={r.rating} /></li>
+					<li><PosterCard item={r} sub={becauseText(r.because, t) || undefined} score={r.rating} quickSeen /></li>
 				{/each}
 			</ul>
 		{/if}

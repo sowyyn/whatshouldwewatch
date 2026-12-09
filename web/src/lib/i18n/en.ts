@@ -496,7 +496,8 @@ const en: Record<MessageKey, string> = {
 	'swipe.votes': "{n} votes",
 	'swipe.noOverview': "No synopsis for this title yet.",
 	'swipe.flipBack': "Tap to flip back",
-	'library.unseeConfirm': "Remove \"seen\"? Your rating will be lost."
+	'library.unseeConfirm': "Remove \"seen\"? Your rating will be lost.",
+	'lists.doubleTapHint': "Double-tap a title to mark it as seen; double-tap again to undo."
 };
 
 export default en;
