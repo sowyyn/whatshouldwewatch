@@ -459,6 +459,9 @@ const en: Record<MessageKey, string> = {
 	'member.agreeLow': 'You see a lot differently.',
 	'member.compareAria': 'You: {me}. {name}: {them}.',
 	'member.bothWatchlist': 'You both want to watch',
+	'rec.trash': 'Trash night',
+	'rec.trashTitle': 'Trash night',
+	'rec.trashLead': 'Well known, poorly rated, just right for a fun night. Matched to your taste.',
 	'tmdb.credit': 'Movie and series data and images from TMDB (The Movie Database). This app uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
 
 	'error.tmdb_not_configured': 'The movie database is not set up yet (TMDB key missing on the server).',

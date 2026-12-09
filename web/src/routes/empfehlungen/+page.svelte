@@ -11,11 +11,13 @@
 	let error = $state<string | null>(null);
 	const ONLY_KEY = 'wsww.recsOnlyMine';
 	let onlyMine = $state(localStorage.getItem(ONLY_KEY) === '1');
+	// Trash-Abend: bewusst schwache, aber bekannte Titel (gilt nur für diesen Besuch)
+	let trash = $state(new URLSearchParams(location.search).has('trash'));
 
 	function load() {
 		error = null;
 		recs = null;
-		getRecommendations(onlyMine)
+		getRecommendations(onlyMine, trash)
 			.then((r) => (recs = r))
 			.catch((err) => (error = errorCode(err)));
 	}
@@ -31,6 +33,12 @@
 
 	onMount(load);
 
+	function toggleTrash() {
+		trash = !trash;
+		history.replaceState(history.state, '', trash ? '/empfehlungen?trash' : '/empfehlungen');
+		load();
+	}
+
 	function toggleMine() {
 		onlyMine = !onlyMine;
 		localStorage.setItem(ONLY_KEY, onlyMine ? '1' : '0');
@@ -40,10 +48,16 @@
 </script>
 
 <div class="page">
-	<h1 class="display">{t('rec.title')}</h1>
-	<button class="chip" aria-pressed={onlyMine} onclick={toggleMine}>
-		{#if onlyMine}<Icon name="check" size={16} />{/if}{t('rec.onlyMine')}
-	</button>
+	<h1 class="display">{trash ? t('rec.trashTitle') : t('rec.title')}</h1>
+	<div class="toggles">
+		<button class="chip" aria-pressed={onlyMine} onclick={toggleMine}>
+			{#if onlyMine}<Icon name="check" size={16} />{/if}{t('rec.onlyMine')}
+		</button>
+		<button class="chip" aria-pressed={trash} onclick={toggleTrash}>
+			{#if trash}<Icon name="check" size={16} />{/if}{t('rec.trash')}
+		</button>
+	</div>
+	{#if trash}<p class="message">{t('rec.trashLead')}</p>{/if}
 
 	{#if error}
 		<p class="error-text" role="alert">{errorText(error)}</p>
@@ -66,7 +80,7 @@
 		{:else}
 			<ul class="grid">
 				{#each recs.results as r (r.type + r.id)}
-					<li><PosterCard item={r} sub={becauseText(r.because, t)} score={r.rating} /></li>
+					<li><PosterCard item={r} sub={becauseText(r.because, t) || undefined} score={r.rating} /></li>
 				{/each}
 			</ul>
 		{/if}
@@ -103,6 +117,11 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
 		gap: 18px 10px;
+	}
+	.toggles {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 	.more {
 		justify-self: start;

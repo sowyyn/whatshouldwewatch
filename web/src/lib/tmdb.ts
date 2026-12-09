@@ -184,9 +184,9 @@ export interface RecommendationList {
 }
 
 /** Persönliche Empfehlungen aus den eigenen gut bewerteten Titeln */
-export function getRecommendations(onlyMine = false): Promise<RecommendationList> {
+export function getRecommendations(onlyMine = false, trash = false): Promise<RecommendationList> {
 	return pb.send('/api/wsww/recommendations', {
-		query: { lang: i18n.locale, mine: onlyMine ? '1' : '' },
+		query: { lang: i18n.locale, mine: onlyMine ? '1' : '', trash: trash ? '1' : '' },
 		requestKey: null
 	});
 }

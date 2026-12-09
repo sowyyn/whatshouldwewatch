@@ -457,6 +457,9 @@ const de = {
 	'member.agreeLow': 'Ihr seht vieles unterschiedlich.',
 	'member.compareAria': 'Du: {me}. {name}: {them}.',
 	'member.bothWatchlist': 'Wollt ihr beide sehen',
+	'rec.trash': 'Trash-Abend',
+	'rec.trashTitle': 'Trash-Abend',
+	'rec.trashLead': 'Bekannt, schwach bewertet, aber genau richtig für einen lustigen Abend. Passend zu deinem Geschmack.',
 	'tmdb.credit': 'Film- und Seriendaten und Bilder von TMDB (The Movie Database). Diese App nutzt TMDB und die TMDB-APIs, ist aber nicht von TMDB unterstützt, zertifiziert oder anderweitig genehmigt.',
 
 	'error.tmdb_not_configured': 'Die Filmdatenbank ist noch nicht eingerichtet (TMDB-Schlüssel fehlt auf dem Server).',

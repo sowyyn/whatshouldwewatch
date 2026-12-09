@@ -14,6 +14,17 @@ function isNoise(item) {
 	return (item.genre_ids || (item.genres || []).map((g) => g.id)).some((g) => NOISE_GENRES.indexOf(g) !== -1);
 }
 
+/** Bekannter Trash: viele Stimmen, schwache, aber nicht völlig unterirdische Wertung */
+function isTrash(item) {
+	const r = item.rating || 0;
+	return !item.noise && (item.votes || 0) >= 1000 && r >= 4 && r < 6.5;
+}
+
+/** Wie bekannt ein Titel ist: 1000 Stimmen = 1, 10.000 = 2, 100.000 = 3 */
+function popularity(item) {
+	return Math.max(0.2, Math.log10(Math.max(1, item.votes || 0)) - 2);
+}
+
 /**
  * Maßstab einer Person: z(r) sagt, wie weit eine Bewertung über (+) oder unter (−) dem eigenen
  * Durchschnitt liegt, gemessen an der eigenen Streuung. Bei wenigen Bewertungen wird ein üblicher
@@ -479,7 +490,11 @@ module.exports = {
 	 * zusammengeführt. Je öfter und je besser bewertet die Quellen, desto weiter oben.
 	 * Alles, was schon in der eigenen Bibliothek steht (egal welcher Status), fällt raus.
 	 */
-	recommendations(app, userId, language, onlyMine) {
+	/**
+	 * trash = „Trash-Abend“: statt guter Titel bekannte, schwach bewertete (4–6,4, viele Stimmen),
+	 * passend zum eigenen Geschmack und zu den Lieblingstiteln
+	 */
+	recommendations(app, userId, language, onlyMine, trash) {
 		const user = app.findRecordById('users', userId);
 		const readJson = (field) => {
 			try {
@@ -612,13 +627,41 @@ module.exports = {
 			const cluster = find(src.key);
 			lists[src.key].forEach((item, rank) => {
 				const key = item.type + item.id;
-				if (own[key] || !goodEnough(item)) return;
-				const points = src.weight * (1 - rank / 30) * quality(item) * overlap(genresOf[src.key], item.genres);
+				if (own[key] || (trash ? !isTrash(item) : !goodEnough(item))) return;
+				const value = trash ? popularity(item) : quality(item);
+				const points = src.weight * (1 - rank / 30) * value * overlap(genresOf[src.key], item.genres);
 				if (!pool[key]) pool[key] = Object.assign({}, item, { clusters: {} });
 				const c = pool[key].clusters[cluster];
 				if (!c || c.points < points) pool[key].clusters[cluster] = { points, title: src.title };
 			});
 		});
+
+		// Trash-Abend: dazu die bekanntesten schwach bewerteten Filme allgemein (ohne „weil du …“)
+		if (trash) {
+			[1, 2].forEach((page) => {
+				let data = { results: [] };
+				try {
+					data = get('/discover/movie', {
+						language: LANGS[lang(language)],
+						page,
+						sort_by: 'vote_count.desc',
+						'vote_average.lte': '6.4',
+						'vote_count.gte': '1500',
+						include_adult: 'false'
+					});
+				} catch (_) {}
+				(data.results || []).forEach((raw) => {
+					if (!raw.poster_path) return;
+					const item = summary(raw, 'movie');
+					const key = item.type + item.id;
+					if (own[key] || !isTrash(item)) return;
+					if (!pool[key]) pool[key] = Object.assign({}, item, { clusters: {} });
+					const c = pool[key].clusters.base;
+					const points = 0.5 * popularity(item);
+					if (!c || c.points < points) pool[key].clusters.base = { points, title: '' };
+				});
+			});
+		}
 
 		// Mehrere unabhängige Gruppen zählen mehr, aber abnehmend (1 + 1/√2 + 1/√3 …), statt pauschal ×1,6
 		const scored = Object.keys(pool)
@@ -628,7 +671,7 @@ module.exports = {
 					.map((c) => r.clusters[c])
 					.sort((a, b) => b.points - a.points);
 				const score = parts.reduce((sum, p, i) => sum + p.points / Math.sqrt(i + 1), 0) * fit(r.genres);
-				const out = Object.assign({}, r, { score, because: parts.map((p) => p.title) });
+				const out = Object.assign({}, r, { score, because: parts.map((p) => p.title).filter(Boolean) });
 				delete out.clusters;
 				return out;
 			})
