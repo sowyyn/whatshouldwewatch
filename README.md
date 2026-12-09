@@ -94,6 +94,7 @@ docker exec whatshouldwewatch /pb/pocketbase login-link "Lisa"     # neuer Anmel
 docker exec whatshouldwewatch /pb/pocketbase make-admin "Name"    # Konto bekommt den Admin-Bereich in der App
 docker exec whatshouldwewatch /pb/pocketbase fill-genres           # Genres und TMDB-Wertungen der Bibliothek nachtragen
 docker exec whatshouldwewatch /pb/pocketbase recs "Name"          # Empfehlungen einer Person anzeigen (Fehlersuche)
+docker exec whatshouldwewatch /pb/pocketbase lists-check           # alle Listen (Studios, Filmreihen …) gegen TMDB prüfen
 ```
 
 Anmeldelinks erneuern, Personen entfernen und Einladungen zurückziehen geht auch im **Admin-Bereich der App**

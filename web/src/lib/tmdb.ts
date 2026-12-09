@@ -225,3 +225,46 @@ export interface WatchProviders {
 export function getProviders(): Promise<Provider[]> {
 	return pb.send('/api/wsww/tmdb/providers', { query: { lang: i18n.locale }, requestKey: null });
 }
+
+/** Listen zum Durchscrollen (Studios, Top 100 nach Genre, Filmreihen, Themen, Sender) */
+export interface ListRef {
+	key: string;
+	title: string;
+	type: MediaType;
+	/** Sortierung wählbar (bekannteste, beste, neueste) */
+	sorts: boolean;
+}
+
+export interface ListGroup {
+	key: string;
+	title: string;
+	lists: ListRef[];
+}
+
+export type ListSort = 'known' | 'best' | 'new';
+
+export interface ListPage {
+	key: string;
+	title: string | null;
+	type: MediaType;
+	sorts: boolean;
+	ranked: boolean;
+	page: number;
+	totalPages: number;
+	results: TitleSummary[];
+}
+
+export function getLists(): Promise<{ groups: ListGroup[] }> {
+	return pb.send('/api/wsww/lists', { query: { lang: i18n.locale }, requestKey: null });
+}
+
+export function getListPage(key: string, page: number, sort: ListSort): Promise<ListPage> {
+	return pb.send(`/api/wsww/lists/${encodeURIComponent(key)}`, {
+		query: { page, sort: sort === 'known' ? '' : sort, lang: i18n.locale },
+		requestKey: null
+	});
+}
+
+export function searchCollections(q: string, signal?: AbortSignal): Promise<{ results: { key: string; title: string; poster: string | null }[] }> {
+	return pb.send('/api/wsww/collections', { query: { q, lang: i18n.locale }, requestKey: null, signal });
+}

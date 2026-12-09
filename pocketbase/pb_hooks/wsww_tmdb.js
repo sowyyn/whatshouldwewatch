@@ -319,7 +319,11 @@ function omdbRatings(imdbId) {
 
 module.exports = {
 	lang,
+	LANGS,
 	GENRES,
+	get,
+	summary,
+	isNoise,
 	goodEnough,
 	ratingScale,
 

@@ -476,7 +476,23 @@ const en: Record<MessageKey, string> = {
 
 	'placeholder.title': '{page} is coming soon',
 	'placeholder.text': "We're building this right now. Check back soon.",
-	'placeholder.back': 'Back to home'
+	'placeholder.back': 'Back to home',
+	'lists.title': "Lists",
+	'lists.lead': "For browsing: studios, top 100 by genre, film series and themes.",
+	'lists.homeTitle': "Lists to browse",
+	'lists.searchLabel': "Search film series",
+	'lists.searchPlaceholder': "Search a film series, e.g. \"Mad Max\" …",
+	'lists.searchEmpty': "No film series found.",
+	'lists.unseen': "Unseen only",
+	'lists.sortKnown': "Best known",
+	'lists.sortBest': "Top rated",
+	'lists.sortNew': "Newest",
+	'lists.empty': "This list is empty.",
+	'lists.allSeen': "You've seen everything loaded so far.",
+	'lists.seenCount': "{n} of them seen",
+	'lists.back': "All lists",
+	'lists.movies': "Movies",
+	'lists.series': "Series"
 };
 
 export default en;

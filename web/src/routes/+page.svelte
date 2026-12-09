@@ -6,7 +6,7 @@
 	import { t } from '#lib/i18n/index.svelte.ts';
 	import Icon from '#lib/components/Icon.svelte';
 	import PosterCard from '#lib/components/PosterCard.svelte';
-	import { becauseText, getRecommendations, type RecommendationList } from '#lib/tmdb.ts';
+	import { becauseText, getRecommendations, getLists, type RecommendationList, type ListRef } from '#lib/tmdb.ts';
 	import { listGroups } from '#lib/groups.ts';
 	import { listPolls, type PollSummary } from '#lib/polls.ts';
 
@@ -21,8 +21,17 @@
 		}
 	}
 	let recs = $state<RecommendationList | null>(null);
+	// ein paar Listen zum Stöbern als Einstieg
+	const FEATURED = ['top-movies', 'top-series', 'studio-disney', 'studio-marvel', 'top-action-movie', 'top-anime-tv', 'collection-1241', 'theme-christmas', 'trash', 'network-netflix'];
+	let featured = $state<ListRef[]>([]);
 	onMount(() => {
 		checkServer();
+		getLists()
+			.then((r) => {
+				const all = r.groups.flatMap((g) => g.lists);
+				featured = FEATURED.map((k) => all.find((l) => l.key === k)).filter((l): l is ListRef => !!l);
+			})
+			.catch(() => (featured = []));
 		getRecommendations()
 			.then((r) => (recs = r))
 			.catch(() => (recs = null));
@@ -124,6 +133,20 @@
 			<p>{t('rec.needMore')}</p>
 			<a class="btn btn-primary" href="/nachtragen"><Icon name="cards" size={20} />{t('swipe.more')}</a>
 		</div>
+	</section>
+{/if}
+
+{#if featured.length}
+	<section class="row" aria-labelledby="h-lists">
+		<div class="row-head">
+			<h2 id="h-lists" class="display">{t('lists.homeTitle')}</h2>
+			<a href="/listen">{t('library.all')}<Icon name="chevron" size={18} /></a>
+		</div>
+		<ul class="list-chips">
+			{#each featured as l (l.key)}
+				<li><a class="list-chip" href="/listen/{l.key}">{l.title}</a></li>
+			{/each}
+		</ul>
 	</section>
 {/if}
 
@@ -283,6 +306,37 @@
 		padding: 0 var(--gutter) 4px;
 		scroll-padding: 0 var(--gutter);
 		scrollbar-width: none;
+	}
+	.list-chips {
+		list-style: none;
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		padding: 0 var(--gutter) 4px;
+		scrollbar-width: none;
+	}
+	.list-chips::-webkit-scrollbar {
+		display: none;
+	}
+	.list-chips li {
+		flex: none;
+	}
+	.list-chip {
+		display: inline-flex;
+		align-items: center;
+		height: 44px;
+		padding: 0 16px;
+		border-radius: var(--radius-pill);
+		background: var(--velvet);
+		border: 1px solid var(--velvet-line);
+		color: var(--screen);
+		font-weight: 600;
+		font-size: 14px;
+		white-space: nowrap;
+	}
+	.list-chip:hover,
+	.list-chip:focus-visible {
+		border-color: var(--amber);
 	}
 	.shelf::-webkit-scrollbar {
 		display: none;

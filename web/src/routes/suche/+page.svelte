@@ -90,6 +90,7 @@
 		<p class="message error-text" role="alert">{errorText(error)}</p>
 	{:else if status === 'idle'}
 		<p class="message">{t('search.hint')}</p>
+		<a class="btn btn-ghost lists-link" href="/listen"><Icon name="library" size={20} />{t('lists.lead')}</a>
 	{:else if status === 'loading'}
 		<p class="message" role="status">{t('search.loading')}</p>
 	{:else if results.length === 0}
@@ -159,6 +160,14 @@
 	}
 	.more {
 		justify-self: center;
+	}
+	.lists-link {
+		justify-self: start;
+		height: auto;
+		min-height: 48px;
+		padding-block: 10px;
+		text-align: left;
+		white-space: normal;
 	}
 	@media (min-width: 900px) {
 		.search {

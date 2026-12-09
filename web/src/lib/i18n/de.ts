@@ -474,7 +474,23 @@ const de = {
 
 	'placeholder.title': '{page} kommt bald',
 	'placeholder.text': 'Daran bauen wir gerade. Schau bald wieder vorbei.',
-	'placeholder.back': 'Zur Startseite'
+	'placeholder.back': 'Zur Startseite',
+	'lists.title': "Listen",
+	'lists.lead': "Zum Stöbern: Studios, Top 100 nach Genre, Filmreihen und Themen.",
+	'lists.homeTitle': "Listen zum Stöbern",
+	'lists.searchLabel': "Filmreihe suchen",
+	'lists.searchPlaceholder': "Filmreihe suchen, z. B. „Mad Max“ …",
+	'lists.searchEmpty': "Keine Filmreihe gefunden.",
+	'lists.unseen': "Nur ungesehene",
+	'lists.sortKnown': "Bekannteste",
+	'lists.sortBest': "Beste",
+	'lists.sortNew': "Neueste",
+	'lists.empty': "In dieser Liste ist nichts.",
+	'lists.allSeen': "Hier hast du schon alles gesehen, was bisher geladen ist.",
+	'lists.seenCount': "{n} davon gesehen",
+	'lists.back': "Alle Listen",
+	'lists.movies': "Filme",
+	'lists.series': "Serien"
 } as const;
 
 export default de;

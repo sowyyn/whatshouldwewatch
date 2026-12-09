@@ -190,6 +190,18 @@ Filter:
 - Ein Admin kann für eine Person einen neuen Anmeldelink erzeugen, eine Person entfernen
   (ihre Gruppen gehen an ein anderes Mitglied) und Einladungen zurückziehen.
 
+### 3.13 Listen zum Stöbern
+
+- Seite `/listen` (erreichbar über die Startseite und die leere Suche) mit fester Auswahl, nach Bereichen:
+  Top-Listen (Top 200 Filme, Top 100 Serien, diese Woche angesagt, Kult-Trash, deutsche Filme und Serien, K-Dramen),
+  Top 100 je Genre (Filme und Serien), Studios (Disney, Pixar, Marvel, Ghibli …), Filmreihen (TMDB-Collections),
+  Themen (TMDB-Schlagwörter wie Weihnachten, Zombies, Zeitreisen) und Serien nach Sender (Netflix, HBO …).
+- Jede Filmreihe lässt sich auch suchen.
+- Eine Liste lädt beim Scrollen nach. Top-Listen zeigen den Platz und nehmen nur Titel, die mindestens neun Monate
+  draußen sind (frische Wertungen sind oft aufgebläht). Studios, Sender und Themen lassen sich nach bekanntesten,
+  besten oder neuesten sortieren. „Nur ungesehene“ blendet Gesehenes aus; Genres mit „weniger davon“ wirken hier nicht.
+- Die Auswahl steht in `pocketbase/pb_hooks/wsww_lists.js`; `lists-check` prüft alle Listen gegen TMDB.
+
 ## 4. Technik
 
 ### 4.1 Architektur
