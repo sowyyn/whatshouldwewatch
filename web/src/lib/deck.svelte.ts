@@ -81,7 +81,7 @@ function buildRotation() {
 	}
 	// „known-movie“ nur einmal pro Runde: die meistbewerteten Filme sind stark von großen Franchises geprägt
 	// Die Top-500-Filme (bestbewertet bzw. meistbewertet) kommen am häufigsten dran
-	const general: DeckSource[] = ['known-movie', 'top-movie', 'known-tv', 'top-tv', 'popular-movie', 'top-movie', 'known-movie', 'popular-tv'];
+	const general: DeckSource[] = ['known-movie', 'top-movie', 'known-tv', 'trash-movie', 'top-tv', 'popular-movie', 'top-movie', 'known-movie', 'popular-tv'];
 	const genres = shuffle(genreSources);
 	// abwechselnd: allgemein, Genre, allgemein, Genre … (die Hälfte der Quellen sind die großen Listen)
 	const out: DeckSource[] = [];

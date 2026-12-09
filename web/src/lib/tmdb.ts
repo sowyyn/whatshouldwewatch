@@ -136,6 +136,7 @@ export type DeckSource =
 	| 'popular-tv'
 	| 'top-movie'
 	| 'top-tv'
+	| 'trash-movie'
 	| `genre:${string}:${'movie' | 'tv'}`;
 
 /** Genres fürs Wischen (Schlüssel wie im Server, wsww_tmdb.js GENRES); tv: false = gibt es bei Serien nicht */

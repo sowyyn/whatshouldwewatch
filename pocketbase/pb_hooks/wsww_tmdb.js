@@ -393,6 +393,12 @@ module.exports = {
 				{ sort_by: 'vote_average.desc', 'vote_count.gte': '8000', 'primary_release_date.gte': '1990-01-01', include_adult: 'false' },
 				'movie'
 			],
+			// „Trash, den trotzdem alle gesehen haben“: viele Stimmen, schwache Wertung (Twilight, Transformers …)
+			'trash-movie': [
+				'/discover/movie',
+				{ sort_by: 'vote_count.desc', 'vote_average.lte': '6.2', 'vote_count.gte': '1500', include_adult: 'false' },
+				'movie'
+			],
 			'top-tv': [
 				'/discover/tv',
 				{ sort_by: 'vote_average.desc', 'vote_count.gte': '1000', include_adult: 'false', without_genres: '10767,10763,10764,10766' },
