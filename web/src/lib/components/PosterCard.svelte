@@ -138,8 +138,9 @@
 		font-weight: 600;
 		line-height: 1.25;
 		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
+		/* drei Zeilen: bei Filmreihen muss der Teil („… 2“, „: Die zwei Türme“) sichtbar bleiben */
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}

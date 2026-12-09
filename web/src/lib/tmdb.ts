@@ -127,7 +127,14 @@ export function getRatings(type: MediaType, id: number): Promise<Ratings> {
 	return pb.send<Ratings>(`/api/wsww/ratings/${type}/${id}`, { requestKey: null });
 }
 
-export type DeckSource = 'known-movie' | 'known-tv' | 'popular-movie' | 'popular-tv' | `genre:${string}:${'movie' | 'tv'}`;
+export type DeckSource =
+	| 'known-movie'
+	| 'known-tv'
+	| 'popular-movie'
+	| 'popular-tv'
+	| 'top-movie'
+	| 'top-tv'
+	| `genre:${string}:${'movie' | 'tv'}`;
 
 /** Genres fürs Wischen (Schlüssel wie im Server, wsww_tmdb.js GENRES); tv: false = gibt es bei Serien nicht */
 export const GENRES: { key: string; tv: boolean }[] = [

@@ -111,7 +111,7 @@ module.exports = {
 				return;
 			}
 			list.slice(0, 15).forEach((item, rank) => {
-				if (item.votes < 150 || (item.rating || 0) < 6) return;
+				if (!tmdb.goodEnough(item)) return;
 				const e = entry(item.type, item.id, item);
 				e.recPoints += (src.rating - 6) * (1 - rank / 20);
 				if (e.because.indexOf(src.title) === -1 && e.because.length < 3) e.because.push(src.title);

@@ -7,7 +7,26 @@ const LANGS = { de: 'de-DE', en: 'en-US' };
 // Erhöhen, wenn sich die Form der gespeicherten Daten ändert: ältere Einträge werden dann neu geladen
 const DATA_VERSION = 5;
 // Talkshow, Nachrichten, Reality: bei Personen ausblenden
-const NOISE_GENRES = [10767, 10763, 10764];
+// Talkshow (Late Night), Nachrichten, Reality, Soap: nie in Stapel, Empfehlungen und Personenseiten
+const NOISE_GENRES = [10767, 10763, 10764, 10766];
+
+function isNoise(item) {
+	return (item.genre_ids || (item.genres || []).map((g) => g.id)).some((g) => NOISE_GENRES.indexOf(g) !== -1);
+}
+
+/**
+ * Taugt ein Titel als Empfehlung? Genug Stimmen, ordentliche Bewertung, und je älter, desto besser
+ * muss er sein: vor 1990 nur ab 8, vor 2005 ab 7,2, sonst ab 6,5.
+ */
+function goodEnough(item) {
+	if (item.noise) return false;
+	const rating = item.rating || 0;
+	if (item.votes < (item.type === 'tv' ? 200 : 400) || rating < 6.5) return false;
+	const y = item.year || 0;
+	if (y && y < 1990) return rating >= 8;
+	if (y && y < 2005) return rating >= 7.2;
+	return true;
+}
 // Genres für das Wischen: App-Schlüssel → TMDB-Genre bei Filmen bzw. Serien (null = gibt es dort nicht)
 const GENRES = {
 	action: { movie: 28, tv: 10759 },
@@ -86,6 +105,7 @@ function summary(item, typeOverride) {
 		overview: item.overview || '',
 		rating: item.vote_average ? Math.round(item.vote_average * 10) / 10 : null,
 		votes: item.vote_count || 0,
+		noise: isNoise(item),
 		// App-Genres, z. B. für die Genre-Passung bei Empfehlungen
 		genres: genreKeys(item.genre_ids || (item.genres || []).map((g) => g.id), type, item.original_language)
 	};
@@ -273,6 +293,7 @@ function omdbRatings(imdbId) {
 module.exports = {
 	lang,
 	GENRES,
+	goodEnough,
 
 	/** App-Genres und TMDB-Bewertung eines Titels (aus dem Zwischenspeicher); bei Fehlern null */
 	infoFor(app, type, id) {
@@ -344,9 +365,17 @@ module.exports = {
 		const p = Math.max(1, Math.min(50, Number(page) || 1));
 		const sources = {
 			'known-movie': ['/discover/movie', { sort_by: 'vote_count.desc', include_adult: 'false' }, 'movie'],
-			'known-tv': ['/discover/tv', { sort_by: 'vote_count.desc', include_adult: 'false', without_genres: '10767,10763,10764' }, 'tv'],
+			'known-tv': ['/discover/tv', { sort_by: 'vote_count.desc', include_adult: 'false', without_genres: '10767,10763,10764,10766' }, 'tv'],
 			'popular-movie': ['/movie/popular', { region: 'DE' }, 'movie'],
-			'popular-tv': ['/tv/popular', {}, 'tv']
+			'popular-tv': ['/tv/popular', {}, 'tv'],
+			// bestbewertete Titel (TMDB-Top-Liste, 25 Seiten = Top 500)
+			// über Discover statt /top_rated: dort stehen auch neue Titel mit wenigen Stimmen ganz oben
+			'top-movie': ['/discover/movie', { sort_by: 'vote_average.desc', 'vote_count.gte': '3000', include_adult: 'false' }, 'movie'],
+			'top-tv': [
+				'/discover/tv',
+				{ sort_by: 'vote_average.desc', 'vote_count.gte': '1000', include_adult: 'false', without_genres: '10767,10763,10764,10766' },
+				'tv'
+			]
 		};
 		let src = sources[source];
 		// genre:<schlüssel>:<movie|tv> – die bekanntesten Titel eines Genres
@@ -359,7 +388,7 @@ module.exports = {
 				with_genres: String(GENRES[m[1]][type]),
 				'vote_count.gte': type === 'movie' ? '500' : '150'
 			};
-			if (type === 'tv') params.without_genres = '10767,10763,10764';
+			if (type === 'tv') params.without_genres = '10767,10763,10764,10766';
 			if (GENRES[m[1]].language) {
 				params.with_original_language = GENRES[m[1]].language;
 				params['vote_count.gte'] = type === 'movie' ? '200' : '100';
@@ -371,7 +400,7 @@ module.exports = {
 		return {
 			page: data.page,
 			totalPages: data.total_pages,
-			results: (data.results || []).filter((r) => r.poster_path).map((r) => summary(r, src[2]))
+			results: (data.results || []).filter((r) => r.poster_path && !isNoise(r)).map((r) => summary(r, src[2]))
 		};
 	},
 
@@ -391,8 +420,8 @@ module.exports = {
 				const raw = record.getString(field);
 				if (raw && raw !== 'null') {
 					const cachedList = JSON.parse(raw);
-					// ältere Einträge ohne Genres neu laden (für die Genre-Passung)
-					if (!cachedList.length || cachedList[0].genres) return { results: cachedList };
+					// ältere Einträge ohne Genres bzw. Rausch-Kennzeichen neu laden
+					if (!cachedList.length || (cachedList[0].genres && 'noise' in cachedList[0])) return { results: cachedList };
 				}
 			}
 		}
@@ -455,7 +484,8 @@ module.exports = {
 			readJson(field)
 				.slice(0, 10)
 				.filter((t) => t && (t.type === 'movie' || t.type === 'tv') && Number(t.id) > 0)
-				.forEach((t, rank) => addSource(t.type, Number(t.id), String(t.title || ''), 7 - rank * 0.25))
+				// Platz 1 zählt etwas mehr als eine 10 von 10 (5,5 statt 5), Platz 10 knapp darunter (4,6)
+				.forEach((t, rank) => addSource(t.type, Number(t.id), String(t.title || ''), 5.5 - rank * 0.1))
 		);
 		all
 			.filter((r) => r.getString('status') === 'seen' && r.getInt('rating') >= 7)
@@ -512,7 +542,7 @@ module.exports = {
 				const key = item.type + item.id;
 				if (own[key]) return;
 				// Kaum bekannte oder schwach bewertete Titel raus
-				if (item.votes < 150 || (item.rating || 0) < 6) return;
+				if (!goodEnough(item)) return;
 				// weiter vorn in TMDBs Liste zählt mehr, gute TMDB-Bewertung auch
 				const points = src.weight * (1 - rank / 30) * ((item.rating || 6) / 7.5) * overlap(genresOf[src.key], item.genres);
 				if (!pool[key]) pool[key] = Object.assign({}, item, { score: 0, because: [], sources: {} });
