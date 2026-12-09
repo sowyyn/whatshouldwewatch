@@ -14,6 +14,8 @@ export interface TitleSummary {
 	overview: string;
 	rating: number | null;
 	votes: number;
+	/** App-Genres (vom Server aus den TMDB-Genres abgeleitet) */
+	genres?: string[];
 }
 
 export interface CastMember {

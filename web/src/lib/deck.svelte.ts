@@ -66,12 +66,14 @@ const done = new Set<DeckSource>();
 let rotation: DeckSource[] = [];
 let turn = 0;
 let favourites: string[] = [];
+/** „weniger davon“: diese Genres kommen nicht als eigene Quelle, und ihre Titel werden aussortiert */
+let fewer: string[] = [];
 
 /** Reihenfolge der Quellen: alle Genres (Lieblinge doppelt) zwischen den allgemeinen Listen, gemischt */
 function buildRotation() {
 	const genreSources: DeckSource[] = [];
 	for (const g of GENRES) {
-		const weight = favourites.includes(g.key) ? 2 : 1;
+		const weight = fewer.includes(g.key) ? 0 : favourites.includes(g.key) ? 2 : 1;
 		for (let i = 0; i < weight; i++) {
 			genreSources.push(`genre:${g.key}:movie`);
 			if (g.tv) genreSources.push(`genre:${g.key}:tv`);
@@ -133,7 +135,7 @@ async function refill() {
 						const res = await getDeck(source, page);
 						if (res.page >= res.totalPages || page >= 25) done.add(source);
 						// je Quelle nur ein paar Karten, damit sich die Quellen abwechseln
-						return shuffle(res.results.filter((c) => !known(c))).slice(0, 4);
+						return shuffle(res.results.filter((c) => !known(c) && !(c.genres ?? []).some((g) => fewer.includes(g)))).slice(0, 4);
 					} catch {
 						done.add(source);
 						return [];
@@ -191,14 +193,16 @@ export const deck = {
 	},
 
 	/** Lieblingsgenres setzen (Schlüssel aus GENRES); baut die Reihenfolge der Quellen neu */
-	setFavourites(keys: string[]) {
+	setFavourites(keys: string[], less: string[] = fewer) {
 		favourites = keys;
+		fewer = less;
 		buildRotation();
 	},
 
-	async start(favouriteGenres: string[] = []) {
+	async start(favouriteGenres: string[] = [], lessGenres: string[] = []) {
 		await library.load();
-		if (favouriteGenres.join() !== favourites.join() || !rotation.length) this.setFavourites(favouriteGenres);
+		if (favouriteGenres.join() !== favourites.join() || lessGenres.join() !== fewer.join() || !rotation.length)
+			this.setFavourites(favouriteGenres, lessGenres);
 		queue = queue.filter((c) => !library.get(c.type, c.id));
 		await refill();
 	},

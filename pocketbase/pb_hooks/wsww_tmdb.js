@@ -536,6 +536,9 @@ module.exports = {
 		});
 		Object.keys(topKeys).forEach((k) => bump(genresOf[k], 0.5));
 		bump(readJson('genres'), 1);
+		// „weniger davon“: deutlich im Geschmacksprofil und zusätzlich halber Wert für solche Titel
+		const less = readJson('genres_less').filter((g) => typeof g === 'string');
+		bump(less, -2);
 		const maxTaste = Math.max(1, ...Object.keys(taste).map((g) => Math.abs(taste[g])));
 		// Drama steckt in fast allem und sagt wenig aus
 		const genreWeight = (g) => (g === 'drama' ? 0.35 : 1);
@@ -547,7 +550,8 @@ module.exports = {
 				sum += ((taste[g] || 0) / maxTaste) * genreWeight(g);
 				w += genreWeight(g);
 			});
-			return Math.max(0.4, Math.min(1.6, 1 + 0.6 * (sum / w)));
+			const f = Math.max(0.4, Math.min(1.6, 1 + 0.6 * (sum / w)));
+			return genres.some((g) => less.indexOf(g) !== -1) ? f * 0.5 : f;
 		};
 		// Hat die Empfehlung überhaupt etwas mit dem Ausgangstitel zu tun?
 		const overlap = (srcGenres, genres) => {

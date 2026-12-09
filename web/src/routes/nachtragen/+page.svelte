@@ -15,22 +15,32 @@
 	// Lieblingsgenres: beim ersten Mal in der Einführung, später über „Genres“
 	let picking = $state(false);
 	let genres = $state<string[]>([...(auth.user?.genres ?? [])]);
+	let less = $state<string[]>([...(auth.user?.genres_less ?? [])]);
 
+	// Antippen schaltet weiter: neutral → mag ich → weniger davon → neutral
 	function toggleGenre(key: string) {
-		genres = genres.includes(key) ? genres.filter((g) => g !== key) : [...genres, key];
+		if (genres.includes(key)) {
+			genres = genres.filter((g) => g !== key);
+			less = [...less, key];
+		} else if (less.includes(key)) {
+			less = less.filter((g) => g !== key);
+		} else {
+			genres = [...genres, key];
+		}
 	}
+	const genreState = (key: string) => (genres.includes(key) ? 'like' : less.includes(key) ? 'less' : 'neutral');
 
 	async function applyGenres() {
 		picking = false;
 		intro = false;
 		try {
-			await auth.updateProfile({ genres });
+			await auth.updateProfile({ genres, genres_less: less });
 		} catch {
 			/* Auswahl gilt trotzdem für diese Sitzung */
 		}
-		deck.setFavourites(genres);
+		deck.setFavourites(genres, less);
 		deck.reset();
-		deck.start(genres).catch((err) => (error = errorCode(err)));
+		deck.start(genres, less).catch((err) => (error = errorCode(err)));
 	}
 	let error = $state<string | null>(null);
 	// Gewischte Karten durchgehen
@@ -186,7 +196,7 @@
 
 
 	onMount(() => {
-		deck.start(auth.user?.genres ?? []).catch((err) => (error = errorCode(err)));
+		deck.start(auth.user?.genres ?? [], auth.user?.genres_less ?? []).catch((err) => (error = errorCode(err)));
 	});
 </script>
 
@@ -197,8 +207,13 @@
 		<p class="genre-q">{t('swipe.genresQuestion')}</p>
 		<div class="chips">
 			{#each GENRES as g (g.key)}
-				<button class="chip" aria-pressed={genres.includes(g.key)} onclick={() => toggleGenre(g.key)}>
-					{#if genres.includes(g.key)}<Icon name="check" size={14} />{/if}{t(`genre.${g.key}` as MessageKey)}
+				{@const state = genreState(g.key)}
+				<button
+					class="chip chip-{state}"
+					onclick={() => toggleGenre(g.key)}
+					aria-label={`${t(`genre.${g.key}` as MessageKey)}: ${t(`swipe.genreState.${state}` as MessageKey)}`}
+				>
+					{#if state === 'like'}<Icon name="check" size={14} />{:else if state === 'less'}<Icon name="ban" size={14} />{/if}{t(`genre.${g.key}` as MessageKey)}
 				</button>
 			{/each}
 		</div>
@@ -426,7 +441,12 @@
 		font-weight: 600;
 		font-size: 14px;
 	}
-	.chip[aria-pressed='true'] {
+	.chip-less {
+		border-style: dashed;
+		color: var(--mute);
+		text-decoration: line-through;
+	}
+	.chip-like {
 		border-color: var(--amber);
 		background: var(--amber);
 		color: var(--amber-ink);
