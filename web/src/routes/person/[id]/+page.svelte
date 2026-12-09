@@ -15,6 +15,16 @@
 	let filter = $state<'all' | 'movie' | 'tv'>('all');
 	let showAll = $state(false);
 
+	// Zurück-Taste: Reiter und Filter so wiederherstellen, wie man sie verlassen hat
+	export const snapshot = {
+		capture: () => ({ filter, showAll, bioOpen }),
+		restore: (v: { filter: typeof filter; showAll: typeof showAll; bioOpen: typeof bioOpen }) => {
+			filter = v.filter;
+			showAll = v.showAll;
+			bioOpen = v.bioOpen;
+		}
+	};
+
 	const id = $derived(Number(page.params.id));
 
 	$effect(() => {

@@ -15,6 +15,17 @@
 	/** gewähltes Genre (Schlüssel aus GENRES) oder null = alle */
 	let genre = $state<string | null>(params.get('genre'));
 
+	// Zurück-Taste: Reiter und Filter so wiederherstellen, wie man sie verlassen hat
+	export const snapshot = {
+		capture: () => ({ tab, sort, type, genre }),
+		restore: (v: { tab: typeof tab; sort: typeof sort; type: typeof type; genre: typeof genre }) => {
+			tab = v.tab;
+			sort = v.sort;
+			type = v.type;
+			genre = v.genre;
+		}
+	};
+
 	const tabs: { status: LibraryStatus; label: MessageKey; empty: MessageKey }[] = [
 		{ status: 'seen', label: 'library.tabSeen', empty: 'library.emptySeen' },
 		{ status: 'watchlist', label: 'library.tabWatchlist', empty: 'library.emptyWatchlist' },

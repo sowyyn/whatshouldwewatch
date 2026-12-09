@@ -24,6 +24,16 @@
 	let tab = $state<'seen' | 'watchlist' | 'common'>('seen');
 	let type = $state<'all' | 'movie' | 'tv'>('all');
 	let compareSort = $state<'diff' | 'agree' | 'best'>('diff');
+
+	// Zurück-Taste: Reiter und Filter so wiederherstellen, wie man sie verlassen hat
+	export const snapshot = {
+		capture: () => ({ tab, type, compareSort }),
+		restore: (v: { tab: typeof tab; type: typeof type; compareSort: typeof compareSort }) => {
+			tab = v.tab;
+			type = v.type;
+			compareSort = v.compareSort;
+		}
+	};
 	const ofType = (e: LibraryEntry) => type === 'all' || e.media_type === type;
 
 	const id = $derived(page.params.id ?? '');

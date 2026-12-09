@@ -62,8 +62,9 @@
 	});
 
 	onMount(() => {
-		input.focus();
+		// mit Suchbegriff (z. B. zurück von einem Titel) nicht fokussieren: die Tastatur würde aufgehen
 		if (query) run(query);
+		else input.focus();
 	});
 </script>
 

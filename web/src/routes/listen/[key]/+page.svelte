@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import type { TitleSummary as Item } from '#lib/tmdb.ts';
 
-	// Geladene Listen samt Scrollposition merken: Zurück vom Titel landet wieder an derselben Stelle
+	// Geladene Seiten merken, damit die Liste beim Zurückkommen gleich lang ist (Scrollposition: +layout)
 	interface Saved {
 		title: string | null;
 		sorts: boolean;
@@ -9,7 +9,6 @@
 		items: Item[];
 		current: number;
 		totalPages: number;
-		scrollY: number;
 		at: number;
 	}
 	const saved = new Map<string, Saved>();
@@ -17,9 +16,8 @@
 </script>
 
 <script lang="ts">
-	import { onMount, untrack, tick } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { page } from '$app/state';
-	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { getListPage, type ListSort, type TitleSummary } from '#lib/tmdb.ts';
 	import { library } from '#lib/library.svelte.ts';
 	import { errorCode } from '#lib/auth.svelte.ts';
@@ -88,12 +86,6 @@
 
 	const cacheKey = () => `${key}|${sort}|${i18n.locale}`;
 
-	// beim Verlassen merken, wie weit gescrollt war
-	beforeNavigate(() => {
-		const entry = saved.get(cacheKey());
-		if (entry) entry.scrollY = window.scrollY;
-	});
-
 	// Stand nach jedem Nachladen festhalten
 	$effect(() => {
 		if (!items.length) return;
@@ -105,12 +97,10 @@
 			items,
 			current,
 			totalPages,
-			scrollY: untrack(() => saved.get(k)?.scrollY ?? 0),
 			at: Date.now()
 		});
 	});
 
-	let restoreY: number | null = null;
 	onMount(() => {
 		const entry = saved.get(cacheKey());
 		if (entry && Date.now() - entry.at < MAX_AGE) {
@@ -120,17 +110,9 @@
 			items = entry.items;
 			current = entry.current;
 			totalPages = entry.totalPages;
-			restoreY = entry.scrollY;
 		} else {
 			reset();
 		}
-	});
-
-	// mit der Zurück-Taste hergekommen: an die alte Stelle springen
-	afterNavigate(({ type }) => {
-		const y = restoreY;
-		restoreY = null;
-		if (type === 'popstate' && y) tick().then(() => requestAnimationFrame(() => window.scrollTo(0, y)));
 	});
 
 	// neu laden bei anderer Liste oder Sprache

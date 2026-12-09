@@ -2,6 +2,7 @@
 	import '#lib/styles/global.css';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import AppHeader from '#lib/components/AppHeader.svelte';
 	import TabBar from '#lib/components/TabBar.svelte';
 	import Welcome from '#lib/components/Welcome.svelte';
@@ -23,6 +24,51 @@
 	onMount(async () => {
 		await auth.restore();
 		ready = true;
+	});
+
+	// Zurück-Taste: wieder an die Stelle scrollen, an der man die Seite verlassen hat.
+	// SvelteKit versucht das selbst, aber die meisten Seiten laden ihre Inhalte erst nach dem Öffnen –
+	// dann ist die Seite noch zu kurz. Deshalb so lange nachfassen, bis sie lang genug ist (höchstens 8 s).
+	const scrollPositions = new Map<string, number>();
+	let stopRestore: (() => void) | null = null;
+	beforeNavigate(({ from }) => {
+		if (from?.url) scrollPositions.set(from.url.pathname, window.scrollY);
+	});
+	afterNavigate(({ type, to }) => {
+		stopRestore?.();
+		stopRestore = null;
+		if (type !== 'popstate' || !to?.url) return;
+		const y = scrollPositions.get(to.url.pathname);
+		if (!y) return;
+		const until = Date.now() + 8000;
+		let frame = 0;
+		const stop = () => {
+			cancelAnimationFrame(frame);
+			removeEventListener('touchstart', stop);
+			removeEventListener('wheel', stop);
+			removeEventListener('keydown', stop);
+			stopRestore = null;
+		};
+		// selbst gescrollt: nicht mehr dazwischenfunken
+		addEventListener('touchstart', stop, { passive: true });
+		addEventListener('wheel', stop, { passive: true });
+		addEventListener('keydown', stop);
+		const step = () => {
+			const max = document.documentElement.scrollHeight - window.innerHeight;
+			if (max >= y - 2) {
+				window.scrollTo(0, y);
+				// Bilder und späte Inhalte können noch kurz nachschieben: einmal nachjustieren
+				setTimeout(() => {
+					if (stopRestore === stop && Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+					stop();
+				}, 300);
+				return;
+			}
+			if (Date.now() > until) return stop();
+			frame = requestAnimationFrame(step);
+		};
+		stopRestore = stop;
+		frame = requestAnimationFrame(step);
 	});
 
 	// Bibliothek laden, sobald jemand angemeldet ist; beim Abmelden vergessen
