@@ -391,6 +391,12 @@
 				<p class="message" role="status">{t('search.loading')}</p>
 			{:else if deck.exhausted}
 				<p class="message">{t('swipe.exhausted')}</p>
+			{:else}
+				<!-- nicht am Laden, aber auch keine Karte: nie leer stehen lassen -->
+				<div class="message">
+					<p>{t('swipe.emptyNow')}</p>
+					<button class="btn btn-primary" onclick={() => deck.more()}>{t('swipe.loadMore')}</button>
+				</div>
 			{/if}
 
 		</div>
@@ -735,6 +741,8 @@
 		inset: 0;
 		display: grid;
 		place-items: center;
+		align-content: center;
+		gap: 14px;
 		text-align: center;
 		padding: 24px;
 		color: var(--mute);

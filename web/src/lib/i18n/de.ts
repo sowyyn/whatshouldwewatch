@@ -500,7 +500,9 @@ const de = {
 	'lists.allYears': "Alle Jahre",
 	'lists.older': "Älter",
 	'lists.years': "Jahrzehnt",
-	'lists.decade': "{d}er"
+	'lists.decade': "{d}er",
+	'swipe.emptyNow': "Gerade sind keine neuen Karten da.",
+	'swipe.loadMore': "Weitere Karten suchen"
 } as const;
 
 export default de;

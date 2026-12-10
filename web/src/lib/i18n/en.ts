@@ -502,7 +502,9 @@ const en: Record<MessageKey, string> = {
 	'lists.allYears': "All years",
 	'lists.older': "Older",
 	'lists.years': "Decade",
-	'lists.decade': "{d}s"
+	'lists.decade': "{d}s",
+	'swipe.emptyNow': "No new cards right now.",
+	'swipe.loadMore': "Find more cards"
 };
 
 export default en;

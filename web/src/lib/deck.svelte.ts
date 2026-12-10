@@ -119,8 +119,10 @@ async function refill() {
 	if (!rotation.length) buildRotation();
 	loading = true;
 	try {
+		// Wer schon viel eingetragen oder übersprungen hat, für den sind die ersten Seiten oft komplett bekannt.
+		// Dann weiterblättern, bis wenigstens ein paar Karten da sind (sonst bliebe der Stapel leer).
 		let tries = 0;
-		while (queue.length < 15 && tries < 4) {
+		while (queue.length < 15 && (tries < 4 || (queue.length < 5 && tries < 20))) {
 			tries++;
 			const sources = nextSources(5);
 			if (!sources.length) {
@@ -285,6 +287,11 @@ export const deck = {
 			}
 		}
 		queue = [card, ...queue];
+	},
+
+	/** Nachladen von Hand (falls der Stapel trotz allem leer geblieben ist) */
+	more() {
+		return refill();
 	},
 
 	/** Abmelden bzw. neue Sitzung */
