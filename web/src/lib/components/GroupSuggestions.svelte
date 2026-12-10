@@ -1,7 +1,8 @@
 <script lang="ts">
 	// „Was schauen wir?“: Vorschläge der Gruppe mit „wer hat's gesehen“ (Issue #9)
 	import { getSuggestions, removeSuggestion, suggestTitle, type GroupSuggestions } from '#lib/groups.ts';
-	import { searchTitles, imageUrl, titleHref, type TitleSummary, type PersonSummary } from '#lib/tmdb.ts';
+	import { searchTitles, imageUrl, titleHref, GENRES, type TitleSummary, type PersonSummary } from '#lib/tmdb.ts';
+	import type { MessageKey } from '#lib/i18n/de.ts';
 	import { auth, errorCode } from '#lib/auth.svelte.ts';
 	import { t, i18n, errorText } from '#lib/i18n/index.svelte.ts';
 	import Avatar from './Avatar.svelte';
@@ -19,6 +20,11 @@
 	})();
 	let unseen = $state<boolean>(!!saved.unseen);
 	let services = $state<boolean>(!!saved.services);
+	// Filme/Serien und Genre (gemerkt wie die anderen Filter)
+	let type = $state<'all' | 'movie' | 'tv'>(saved.type === 'movie' || saved.type === 'tv' ? saved.type : 'all');
+	let genre = $state<string | null>(GENRES.some((g) => g.key === saved.genre) ? saved.genre : null);
+	// Genres, die es bei Serien nicht gibt, ausblenden, wenn nur Serien gewählt sind
+	const genreChoices = $derived(GENRES.filter((g) => type !== 'tv' || g.tv));
 	let data = $state<GroupSuggestions | null>(null);
 	let error = $state<string | null>(null);
 	let showAll = $state(false);
@@ -37,7 +43,7 @@
 	async function load() {
 		error = null;
 		try {
-			data = await getSuggestions(groupId, { unseen, services }, i18n.locale);
+			data = await getSuggestions(groupId, { unseen, services, type, genre }, i18n.locale);
 		} catch (err) {
 			error = errorCode(err);
 		}
@@ -49,12 +55,29 @@
 		load();
 	});
 
+	function save() {
+		localStorage.setItem(PREF, JSON.stringify({ unseen, services, type, genre }));
+		data = null;
+		showAll = false;
+		load();
+	}
+
 	function setFilter(kind: 'unseen' | 'services') {
 		if (kind === 'unseen') unseen = !unseen;
 		else services = !services;
-		localStorage.setItem(PREF, JSON.stringify({ unseen, services }));
-		data = null;
-		load();
+		save();
+	}
+
+	function setType(next: 'all' | 'movie' | 'tv') {
+		if (next === type) return;
+		type = next;
+		if (genre && type === 'tv' && !GENRES.find((g) => g.key === genre)?.tv) genre = null;
+		save();
+	}
+
+	function setGenre(next: string | null) {
+		genre = genre === next ? null : next;
+		save();
 	}
 
 	function onSearch() {
@@ -144,6 +167,17 @@
 		<button class="chip" aria-pressed={services} onclick={() => setFilter('services')}>
 			{#if services}<Icon name="check" size={16} />{/if}{t('gsugg.onlyServices')}
 		</button>
+	</div>
+	<div class="filters" role="group" aria-label={t('gsugg.typeLabel')}>
+		<button class="chip" aria-pressed={type === 'all'} onclick={() => setType('all')}>{t('gsugg.typeAll')}</button>
+		<button class="chip" aria-pressed={type === 'movie'} onclick={() => setType('movie')}>{t('lists.movies')}</button>
+		<button class="chip" aria-pressed={type === 'tv'} onclick={() => setType('tv')}>{t('lists.series')}</button>
+	</div>
+	<div class="genres" role="group" aria-label={t('gsugg.genreLabel')}>
+		<button class="chip" aria-pressed={genre === null} onclick={() => setGenre(null)}>{t('library.allGenres')}</button>
+		{#each genreChoices as g (g.key)}
+			<button class="chip" aria-pressed={genre === g.key} onclick={() => setGenre(g.key)}>{t(`genre.${g.key}` as MessageKey)}</button>
+		{/each}
 	</div>
 
 	{#if error}
@@ -313,6 +347,21 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
+	}
+	/* Genres: eine Zeile, waagrecht wischbar */
+	.genres {
+		display: flex;
+		gap: 8px;
+		overflow-x: auto;
+		margin: 0 calc(var(--gutter) * -1);
+		padding: 0 var(--gutter) 2px;
+		scrollbar-width: none;
+	}
+	.genres::-webkit-scrollbar {
+		display: none;
+	}
+	.genres .chip {
+		flex: none;
 	}
 	.chip {
 		display: inline-flex;

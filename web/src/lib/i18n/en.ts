@@ -504,7 +504,10 @@ const en: Record<MessageKey, string> = {
 	'lists.years': "Decade",
 	'lists.decade': "{d}s",
 	'swipe.emptyNow': "No new cards right now.",
-	'swipe.loadMore': "Find more cards"
+	'swipe.loadMore': "Find more cards",
+	'gsugg.typeAll': "Movies & series",
+	'gsugg.typeLabel': "Movies or series",
+	'gsugg.genreLabel': "Genre"
 };
 
 export default en;

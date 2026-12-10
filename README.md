@@ -95,6 +95,7 @@ docker exec whatshouldwewatch /pb/pocketbase make-admin "Name"    # Konto bekomm
 docker exec whatshouldwewatch /pb/pocketbase fill-genres           # Genres und TMDB-Wertungen der Bibliothek nachtragen
 docker exec whatshouldwewatch /pb/pocketbase recs "Name"          # Empfehlungen einer Person anzeigen (Fehlersuche)
 docker exec whatshouldwewatch /pb/pocketbase lists-check           # alle Listen (Studios, Filmreihen …) gegen TMDB prüfen
+docker exec whatshouldwewatch /pb/pocketbase gsugg "home" tv fantasy  # Vorschläge einer Gruppe, optional Filme/Serien und Genre (Fehlersuche)
 ```
 
 Anmeldelinks erneuern, Personen entfernen und Einladungen zurückziehen geht auch im **Admin-Bereich der App**

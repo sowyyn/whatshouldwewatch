@@ -43,6 +43,7 @@ module.exports = {
 					notInterested: [],
 					suggestedBy: [],
 					because: [],
+					genres: null,
 					recPoints: 0
 				};
 			}
@@ -51,6 +52,7 @@ module.exports = {
 				if (!e.title && meta.title) e.title = meta.title;
 				if (!e.poster && meta.poster) e.poster = meta.poster;
 				if (!e.year && meta.year) e.year = meta.year;
+				if (!e.genres && Array.isArray(meta.genres) && meta.genres.length) e.genres = meta.genres;
 			}
 			return e;
 		};
@@ -75,7 +77,11 @@ module.exports = {
 			rows.forEach((r) => {
 				const type = r.getString('media_type');
 				const id = r.getInt('tmdb_id');
-				const e = entry(type, id, { title: r.getString('title'), poster: r.getString('poster'), year: r.getInt('year') });
+				let genres = null;
+				try {
+					genres = JSON.parse(r.getString('genres') || 'null');
+				} catch (_) {}
+				const e = entry(type, id, { title: r.getString('title'), poster: r.getString('poster'), year: r.getInt('year'), genres });
 				const status = r.getString('status');
 				const person = { id: mid, name: members[mid] };
 				if (status === 'watchlist') e.watchlist.push(person);
@@ -145,6 +151,17 @@ module.exports = {
 			.sort((a, b) => b.score - a.score);
 
 		if (opts.unseen) results = results.filter((e) => e.seen.length === 0);
+		if (opts.type === 'movie' || opts.type === 'tv') results = results.filter((e) => e.type === opts.type);
+		if (opts.genre && tmdb.GENRES[opts.genre]) {
+			// Genres fehlen nur bei direkten Vorschlägen: aus dem Zwischenspeicher nachschlagen (die ersten 150 reichen)
+			results = results.slice(0, 150).filter((e) => {
+				if (!e.genres) {
+					const info = tmdb.infoFor(app, e.type, e.id);
+					e.genres = info ? info.genres : [];
+				}
+				return e.genres.indexOf(opts.genre) !== -1;
+			});
+		}
 
 		let noServices = false;
 		if (opts.services) {

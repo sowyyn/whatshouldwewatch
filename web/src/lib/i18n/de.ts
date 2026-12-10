@@ -502,7 +502,10 @@ const de = {
 	'lists.years': "Jahrzehnt",
 	'lists.decade': "{d}er",
 	'swipe.emptyNow': "Gerade sind keine neuen Karten da.",
-	'swipe.loadMore': "Weitere Karten suchen"
+	'swipe.loadMore': "Weitere Karten suchen",
+	'gsugg.typeAll': "Filme & Serien",
+	'gsugg.typeLabel': "Filme oder Serien",
+	'gsugg.genreLabel': "Genre"
 } as const;
 
 export default de;

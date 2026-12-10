@@ -133,9 +133,19 @@ export interface GroupSuggestions {
 	results: GroupSuggestion[];
 }
 
-export function getSuggestions(groupId: string, opts: { unseen?: boolean; services?: boolean }, locale: string) {
+export function getSuggestions(
+	groupId: string,
+	opts: { unseen?: boolean; services?: boolean; type?: 'all' | 'movie' | 'tv'; genre?: string | null },
+	locale: string
+) {
 	return pb.send<GroupSuggestions>(`/api/wsww/groups/${groupId}/suggestions`, {
-		query: { lang: locale, unseen: opts.unseen ? '1' : '', services: opts.services ? '1' : '' },
+		query: {
+			lang: locale,
+			unseen: opts.unseen ? '1' : '',
+			services: opts.services ? '1' : '',
+			type: opts.type && opts.type !== 'all' ? opts.type : '',
+			genre: opts.genre ?? ''
+		},
 		requestKey: null
 	});
 }

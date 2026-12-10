@@ -132,3 +132,26 @@ $app.rootCmd.addCommand(
 		}
 	})
 );
+
+// Befehl: gsugg "Gruppe" [movie|tv] [genre]  – Vorschläge einer Gruppe anzeigen (zur Fehlersuche, nur lesend)
+$app.rootCmd.addCommand(
+	new Command({
+		use: 'gsugg <gruppe> [movie|tv] [genre]',
+		short: 'Zeigt die Vorschläge einer Gruppe, optional nur Filme/Serien und ein Genre',
+		run: (cmd, args) => {
+			const groups = require(`${__hooks}/wsww_groups.js`);
+			const a = args || [];
+			const found = $app.findRecordsByFilter('groups', 'name = {:n}', '', 2, 0, { n: a[0] || '' });
+			if (found.length !== 1) {
+				console.log('Gruppe nicht eindeutig gefunden.');
+				return;
+			}
+			const g = found[0];
+			const res = groups.suggestions($app, g.id, g.getString('owner') || '', 'de', {
+				type: a.indexOf('movie') !== -1 ? 'movie' : a.indexOf('tv') !== -1 ? 'tv' : '',
+				genre: a.slice(1).filter((x) => x !== 'movie' && x !== 'tv')[0] || ''
+			});
+			res.results.forEach((r, i) => console.log(`${i + 1}\t${r.score}\t${r.type}\t${r.title}\t${(r.genres || []).join(',')}`));
+		}
+	})
+);

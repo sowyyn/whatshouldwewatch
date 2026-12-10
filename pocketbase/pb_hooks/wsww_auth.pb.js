@@ -211,7 +211,9 @@ routerAdd(
 			200,
 			groups.suggestions($app, e.request.pathValue('id'), e.auth.id, q.get('lang'), {
 				unseen: q.get('unseen') === '1',
-				services: q.get('services') === '1'
+				services: q.get('services') === '1',
+				type: String(q.get('type') || ''),
+				genre: String(q.get('genre') || '')
 			})
 		);
 	},
