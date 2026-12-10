@@ -8,9 +8,11 @@ Empfehlungen und Gruppen, in denen ihr gemeinsam entscheidet, was ihr als Nächs
 - Design („Saal wird dunkel“): [DESIGN.md](DESIGN.md), Prototyp in [prototype/home.html](prototype/home.html)
 
 **Was die App kann:** Bibliothek (gesehen mit Bewertung und Staffeln, Watchlist, kein Interesse) mit
-Genre-Filter, Schnell-Nachtragen per Wischen, Top 10, persönliche Empfehlungen, Gruppen mit Vorschlägen,
-Abstimmungen und „Haben wir geschaut“, Streaming-Angaben für Deutschland, IMDb-/Rotten-Tomatoes-Werte,
-Deutsch/Englisch, Anmeldung nur per Einladung, Admin-Bereich. Details: [docs/spec.md](docs/spec.md).
+Genre-Filter, Schnell-Nachtragen per Wischen (Karten zum Umdrehen), Top 10, persönliche Empfehlungen
+mit Trash-Abend, Listen zum Stöbern (Top 100 je Genre, Studios, Filmreihen, Themen, Jahrzehnte),
+Gruppen mit gefilterten Vorschlägen, Abstimmungen und „Haben wir geschaut“, Profilvergleich „Gemeinsam“,
+Streaming-Angaben für Deutschland, IMDb-/Rotten-Tomatoes-Werte, Deutsch/Englisch, Anmeldung nur per
+Einladung, Admin-Bereich. Details: [docs/spec.md](docs/spec.md).
 
 ## Aufbau
 
@@ -93,8 +95,9 @@ docker exec whatshouldwewatch /pb/pocketbase invite "für Lisa"     # neue Einla
 docker exec whatshouldwewatch /pb/pocketbase login-link "Lisa"     # neuer Anmeldelink, der alte wird ungültig
 docker exec whatshouldwewatch /pb/pocketbase make-admin "Name"    # Konto bekommt den Admin-Bereich in der App
 docker exec whatshouldwewatch /pb/pocketbase fill-genres           # Genres und TMDB-Wertungen der Bibliothek nachtragen
-docker exec whatshouldwewatch /pb/pocketbase recs "Name"          # Empfehlungen einer Person anzeigen (Fehlersuche)
+docker exec whatshouldwewatch /pb/pocketbase recs "Name" [trash]  # Empfehlungen einer Person anzeigen (Fehlersuche)
 docker exec whatshouldwewatch /pb/pocketbase lists-check           # alle Listen (Studios, Filmreihen …) gegen TMDB prüfen
+docker exec whatshouldwewatch /pb/pocketbase lists-check top-action-movie 1980,1990  # eine Liste, optional Jahrzehnte
 docker exec whatshouldwewatch /pb/pocketbase gsugg "home" tv fantasy  # Vorschläge einer Gruppe, optional Filme/Serien und Genre (Fehlersuche)
 ```
 

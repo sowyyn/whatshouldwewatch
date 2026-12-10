@@ -52,10 +52,12 @@ Außerdem ist die App privat, nur mit Einladung nutzbar und gehört dem Freundes
 
 - Version 1 umfasst: Anmeldung per Einladung, Suche und Detailseite, Bibliothek, Schnell-Nachtragen per Wischen,
   persönliche Empfehlungen, Streamingdienste, Gruppen, Gruppen-Vorschläge, Abstimmung, „Haben wir geschaut“.
+- Seitdem dazugekommen: Top 10, IMDb-/Rotten-Tomatoes-Werte, Admin-Bereich, Trash-Abend, Listen zum Stöbern,
+  Profilvergleich „Gemeinsam“, Genres in drei Stufen.
 - Oberfläche auf Deutsch und Englisch umschaltbar; Deutsch zuerst.
 - Bewertung: 1–10 Punkte, dargestellt als 5 Sterne mit halben Sternen.
 - Nicht-kommerziell. TMDB-Quellenangabe ist Pflicht (Logo kleiner als das eigene Logo, plus Hinweistext).
-- Später, nicht in Version 1: Passwort- bzw. E-Mail-Login, CSV-Import, IMDb-Bewertung, Benachrichtigungen,
+- Später, nicht in Version 1: Passwort- bzw. E-Mail-Login, CSV-Import, Benachrichtigungen,
   Profilbilder, folgengenaues Abhaken bei Serien.
 - Begriffe: Titel, Bibliothek, Watchlist, Gruppe, Einladung, Anmeldelink, Abstimmung (siehe `docs/spec.md`).
 

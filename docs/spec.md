@@ -1,6 +1,6 @@
 # What Should We Watch? – Spezifikation
 
-Stand: 2026-12-08 · Status: Version 1 umgesetzt und live; dieses Dokument beschreibt den gebauten Stand
+Stand: 2026-12-11 · Status: Version 1 umgesetzt und live; dieses Dokument beschreibt den gebauten Stand
 (inklusive der Erweiterungen nach dem ersten Testen).
 
 ## 1. Ziel
@@ -44,7 +44,10 @@ Vorerst ist die App privat und nicht-kommerziell. Ob mehr daraus wird, ist offen
   Link werden beendet.
 - Anzeige anderer Personen: Anzeigename plus farbiges Kürzel aus den Initialen.
 - Profil-Einstellungen: Anzeigename, Sprache (Deutsch/Englisch), eigene Streamingdienste,
-  Lieblingsgenres (werden beim ersten Wischen abgefragt), Top 10, eigene Einladungen.
+  Genres (werden beim ersten Wischen abgefragt), Top 10, eigene Einladungen.
+- **Genres in drei Stufen:** Antippen schaltet ein Genre von neutral auf **mag ich**, dann auf
+  **weniger davon** und zurück. „Mag ich“ kommt beim Wischen doppelt so oft und hebt Empfehlungen an;
+  „weniger davon“ fliegt aus dem Wischstapel und halbiert Empfehlungen mit diesem Genre.
 
 **Sicherheitsannahme:** Der Anmeldelink ist das Geheimnis. Wer ihn hat, ist diese Person.
 Das ist für den Testbetrieb ohne sensible Daten bewusst so gewählt. Ein Passwort- oder E-Mail-Login
@@ -58,9 +61,26 @@ lässt sich später nachrüsten, ohne dass Daten verloren gehen.
 - Die Detailseite zeigt Poster, Titel, Jahr, Beschreibung, Genres, Besetzung, TMDB-Bewertung,
   **IMDb, Rotten Tomatoes und Metacritic** (über OMDb) und **wo der Titel in Deutschland läuft**
   (Streaming, Leihen, Kaufen).
-- Auf der Detailseite stehen der eigene Status und die eigene Bewertung. Darunter zeigt
+- Auf der Detailseite stehen der eigene Status und die eigene Bewertung. Ein zweiter Tipp auf den
+  aktiven Knopf (Gesehen, Watchlist, Kein Interesse) nimmt den Status wieder weg; bei einem bewerteten
+  Titel fragt die App vorher nach. Darunter zeigt
   **„Aus deinen Gruppen“**, wer aus den eigenen Gruppen den Titel gesehen hat (mit Bewertung und
   Staffeln) oder ihn auf der Watchlist hat.
+- Talkshows, Nachrichten, Reality und Soaps blendet die App bei Vorschlägen, Wischen und Listen aus
+  (TMDB-Genres 10767, 10763, 10764, 10766); über die Suche bleiben sie auffindbar.
+
+### 3.2a Überall in der App
+
+- **Poster-Karten** zeigen unten links die TMDB-Wertung und haben drei Zeilen Platz für den Titel,
+  damit der Teil einer Filmreihe („… 2“, „: Die zwei Türme“) sichtbar bleibt.
+- **Gesehen-Knopf auf dem Poster:** Auf Seiten zum Stöbern (Listen, Empfehlungen, Suche, Personenseiten,
+  Profile anderer) sitzt oben rechts ein kleiner runder Knopf. Antippen markiert als gesehen (ohne
+  Bewertung, landet bei „Offene Bewertungen“), nochmal antippen nimmt es zurück (bei Bewertung mit Nachfrage).
+  Der Rest des Posters öffnet den Titel.
+- **Zurück-Taste:** Man landet wieder an der Stelle, an der man die Seite verlassen hat. Die App wartet
+  dafür bis zu 8 Sekunden, bis die Seite ihre Inhalte geladen hat, und hört auf, sobald man selbst scrollt.
+  Reiter und Filter bleiben erhalten (Profile, Bibliothek, Personenseiten, Listen); Listen behalten
+  30 Minuten lang auch alle schon geladenen Seiten.
 
 ### 3.3 Persönliche Bibliothek
 
@@ -77,29 +97,53 @@ lässt sich später nachrüsten, ohne dass Daten verloren gehen.
   Geschichte & Krieg. Der Server leitet sie aus den TMDB-Genres ab; ein Titel hat meist mehrere.
 - **Schnell nachtragen (Wischen):** rechts gesehen, links kenne ich nicht, hoch Watchlist,
   runter kein Interesse.
-  - Die Karten kommen abwechselnd aus den bekanntesten Titeln, aktuell beliebten Titeln und den
-    bekanntesten Titeln je Genre; Lieblingsgenres kommen doppelt so oft.
+  - Die Karte zeigt Titel, Jahr, Film/Serie und die TMDB-Wertung. **Antippen dreht die Karte um:**
+    hinten stehen Wertung, Stimmen, Genres und die Kurzbeschreibung (fehlt die deutsche, lädt die App
+    die englische nach). Nochmal antippen dreht zurück; jede neue Karte zeigt die Vorderseite.
+    Am Computer dreht die Leertaste.
+  - Quellen im Wechsel: eine allgemeine Liste, dann ein Genre. Allgemein sind die meistbewerteten
+    Filme und Serien, die bestbewerteten Filme ab 1990 mit mindestens 8.000 Stimmen, die bestbewerteten
+    Serien, aktuell beliebte Titel und bekannter Trash (viele Stimmen, Wertung bis 6,2).
+    „Mag ich“-Genres kommen doppelt, „weniger davon“ gar nicht, und ihre Titel werden aussortiert.
+  - Titel aus der Bibliothek und schon übersprungene Karten (bis 1.500, auf dem Gerät gemerkt) kommen
+    nicht wieder. Sind die ersten Seiten einer Quelle schon bekannt, blättert der Stapel bis zu 20 Runden
+    weiter; bleibt er trotzdem leer, gibt es den Knopf „Weitere Karten suchen“.
   - In den ersten 25 Karten lernt der Stapel nichts. Danach schiebt eine Bewertung ab 8 von 10
     höchstens 2 ähnliche Titel zufällig zwischen die nächsten Karten, ohne Ketten.
   - Nach „gesehen“ erscheint oben eine Bewertungsleiste; man kann währenddessen weiterwischen.
+    Karte, Knöpfe und Tab-Leiste passen ohne Scrollen auf den Bildschirm.
   - „Durchgehen“ zeigt alle Karten der Runde; jede Entscheidung lässt sich ändern.
 
 ### 3.4 Persönliche Empfehlungen
 
-- **Quellen:** die Top 10 (zählen am meisten, Platz 1 am stärksten) und die bis zu 15 besten eigenen
-  Bewertungen ab 7. Für jede Quelle holt die App die TMDB-Empfehlungen („Leute, die das mochten,
-  mochten auch …“) und führt sie zusammen.
-- **Punkte je Kandidat:** Gewicht der Quelle × Platz in TMDBs Liste × TMDB-Bewertung. Kaum bekannte
-  (unter 150 Stimmen) oder schwache (unter 6) Titel fallen raus. Wird ein Titel von mehreren Quellen
-  empfohlen, steigt er deutlich.
-- **Genre-Passung:** Aus Bewertungen, Watchlist, „kein Interesse“, Top 10 und Lieblingsgenres
-  entsteht ein Geschmacksprofil je Genre. Es verstärkt oder dämpft jeden Kandidaten (Faktor 0,4–1,6).
-  Teilt eine Empfehlung kein Genre mit ihrer Quelle, zählt sie nur knapp die Hälfte. Drama zählt
-  wenig, weil es in fast allem steckt.
+- **Eigener Maßstab:** Jede Bewertung wird an der Person gemessen. Die App rechnet aus Schnitt und Streuung
+  der eigenen Bewertungen aus, wie weit eine Bewertung über oder unter dem eigenen Schnitt liegt. Bei
+  wenigen Bewertungen mischt sie einen üblichen Maßstab bei (Schnitt 7, Streuung 1,5). Wer fast nur
+  8–10 vergibt, bei dem zählt eine 7 wenig; bei strengen Bewertern zählt sie viel.
+- **Quellen:** alle Titel über dem eigenen Schnitt (Gewicht 1 bis 2,2, je nach Abstand) und die Top 10
+  (Platz 1 zählt 2,0, Platz 10 noch 1,55), höchstens 80. Für jede Quelle holt die App die
+  TMDB-Empfehlungen („Leute, die das mochten, mochten auch …“).
+- **Qualität:** Die TMDB-Wertung wird mit einem Stimmen-Ausgleich berechnet: Wenige Stimmen ziehen sie
+  Richtung 6,8. Serien bekommen 0,3 abgezogen, weil sie auf TMDB im Schnitt höher liegen. Die Qualität
+  geht hoch drei ein: Eine 8,3 zählt rund achtmal so viel wie eine 6,7.
+- **Was überhaupt infrage kommt:** mindestens 400 Stimmen (Serien 200) und Wertung ab 6,5; Titel vor 2005
+  erst ab 7,2, vor 1990 erst ab 8. Talkshows, Nachrichten, Reality und Soaps nie.
+- **Filmreihen bündeln:** Quellen mit ähnlichen Empfehlungslisten (Herr der Ringe und Hobbit, MCU …)
+  gelten als eine Gruppe und zählen pro Kandidat nur einmal. Mehrere unabhängige Gruppen zählen mehr,
+  aber abnehmend.
+- **Genre-Passung:** Aus Bewertungen (am eigenen Maßstab), Watchlist, „kein Interesse“, Top 10 und
+  den Genres im Profil entsteht ein Geschmacksprofil. Es verstärkt oder dämpft jeden Kandidaten
+  (Faktor 0,4–1,6). Teilt eine Empfehlung kein Genre mit ihrer Quelle, zählt sie weniger; Drama zählt
+  wenig, weil es in fast allem steckt. „Weniger davon“ halbiert zusätzlich.
 - Vorn wird gemischt, damit nicht alle Empfehlungen von einem einzigen Lieblingstitel kommen.
 - Titel, die man schon gesehen, auf der Watchlist oder als `kein Interesse` markiert hat,
   werden ausgeblendet. Bei jedem Titel steht, weil man welche Titel mochte.
-- Optionaler Filter: „nur bei meinen Diensten verfügbar“.
+- Filter: „nur bei meinen Diensten verfügbar“.
+- **Trash-Abend:** ein Schalter auf der Empfehlungsseite (Adresse `?trash`). Statt guter Titel kommen
+  bekannte, schwach bewertete (mindestens 1.000 Stimmen, Wertung 4 bis unter 6,5), sortiert danach, wie
+  bekannt sie sind und wie gut sie zu den eigenen Lieblingstiteln passen; dazu die bekanntesten schwachen
+  Filme allgemein.
+- Server-Befehl `recs "Name" [trash]` zeigt die Liste einer Person mit Punkten und Quellen (zur Fehlersuche).
 
 ### 3.5 Gruppen
 
@@ -111,6 +155,10 @@ lässt sich später nachrüsten, ohne dass Daten verloren gehen.
   - Wer schon ein Konto hat, tritt der Gruppe einfach bei.
 - Die Ersteller/in kann Mitglieder entfernen. Jede Person kann eine Gruppe verlassen.
 - Innerhalb einer Gruppe sieht man Gesehenes, Bewertungen und Watchlist der anderen Mitglieder.
+- **Profilseite eines Mitglieds:** Top 10, Reiter Gesehen / Watchlist / **Gemeinsam**, jeweils filterbar
+  nach Filmen und Serien. „Gemeinsam“ zeigt die Titel, die beide gesehen haben, mit beiden Bewertungen
+  und dem durchschnittlichen Unterschied, sortierbar nach größtem Unterschied, größter Einigkeit oder
+  besten Titeln; dazu „Wollt ihr beide sehen“ (auf beiden Watchlists).
 
 ### 3.6 Vorschläge in der Gruppe
 
@@ -135,6 +183,9 @@ Filter:
 - „nur ungesehen“: Titel, die noch niemand aus der Gruppe gesehen hat.
 - „nur bei unseren Diensten“: verfügbar bei mindestens einem Dienst eines Mitglieds
   (Summe der Dienste).
+- **Filme & Serien / Filme / Serien** und ein **Genre** (eine Zeile zum Wischen). Bei „Serien“ fehlen
+  Genres, die TMDB bei Serien nicht kennt (Horror, Romantik). Alle Filter bleiben auf dem Gerät gemerkt.
+- Server-Befehl `gsugg "Gruppe" [movie|tv] [genre]` zeigt die Vorschläge einer Gruppe (zur Fehlersuche).
 
 ### 3.7 Abstimmung
 
@@ -192,15 +243,27 @@ Filter:
 
 ### 3.13 Listen zum Stöbern
 
-- Seite `/listen` (erreichbar über die Startseite und die leere Suche) mit fester Auswahl, nach Bereichen:
-  Top-Listen (Top 200 Filme, Top 100 Serien, diese Woche angesagt, Kult-Trash, deutsche Filme und Serien, K-Dramen),
-  Top 100 je Genre (Filme und Serien), Studios (Disney, Pixar, Marvel, Ghibli …), Filmreihen (TMDB-Collections),
-  Themen (TMDB-Schlagwörter wie Weihnachten, Zombies, Zeitreisen) und Serien nach Sender (Netflix, HBO …).
-- Jede Filmreihe lässt sich auch suchen.
-- Eine Liste lädt beim Scrollen nach. Top-Listen zeigen den Platz und nehmen nur Titel, die mindestens neun Monate
-  draußen sind (frische Wertungen sind oft aufgebläht). Studios, Sender und Themen lassen sich nach bekanntesten,
-  besten oder neuesten sortieren. „Nur ungesehene“ blendet Gesehenes aus; Genres mit „weniger davon“ wirken hier nicht.
-- Die Auswahl steht in `pocketbase/pb_hooks/wsww_lists.js`; `lists-check` prüft alle Listen gegen TMDB.
+- Seite `/listen`, erreichbar über die Zeile „Listen zum Stöbern“ auf der Startseite und die leere Suche.
+  Feste Auswahl, nach Bereichen:
+  - **Top-Listen:** Top 200 Filme, Top 100 Serien, diese Woche angesagt (Filme, Serien), die bekanntesten
+    Filme, Kult-Trash, deutsche Filme und Serien, K-Dramen
+  - **Top 100 je Genre**, jeweils für Filme und Serien
+  - **Studios:** Disney, Disney Animation, Pixar, Marvel Studios, Lucasfilm, DreamWorks, Illumination,
+    Ghibli, A24, Blumhouse, Laika, Aardman
+  - **Filmreihen** (TMDB-Collections) in Erscheinungsreihenfolge; jede andere Filmreihe lässt sich suchen
+  - **Themen** (TMDB-Schlagwörter): Weihnachten, Superhelden, Zombies, Zeitreisen, Endzeit u. a.
+  - **Serien nach Sender:** Netflix, HBO, Disney+, Apple TV+, Prime Video, AMC, FX
+- Eine Liste lädt beim Scrollen nach. Top-Listen zeigen den Platz und nehmen nur Titel, die mindestens
+  neun Monate draußen sind (frische Wertungen sind oft aufgebläht).
+- **Jahrzehnte:** Alle Jahre, 2020er … 80er, Älter; mehrere gleichzeitig wählbar (Adresse `?jahre=1980,2010`).
+  Aneinandergrenzende Jahrzehnte werden ein Zeitraum. Bei Lücken holt die App die Zeiträume getrennt und
+  mischt sie nach der Sortierung der Liste; dann stimmt der Platz nur ungefähr. Für die 80er und älter
+  halbiert sich die nötige Stimmenzahl. Nicht bei Filmreihen und „angesagt“.
+- Studios, Sender und Themen lassen sich nach bekanntesten, besten oder neuesten sortieren.
+  „Nur ungesehene“ blendet Gesehenes aus und lädt weiter, bis genug Titel da sind; oben steht, wie viele
+  der Liste man schon gesehen hat. Genres mit „weniger davon“ wirken hier nicht.
+- Die Auswahl steht in `pocketbase/pb_hooks/wsww_lists.js`. `lists-check` prüft alle Listen gegen TMDB,
+  `lists-check <liste> [jahrzehnte]` eine einzelne.
 
 ## 4. Technik
 
@@ -235,7 +298,7 @@ Linux-Laptop (Docker)
 
 | Collection | Wichtige Felder |
 |---|---|
-| `users` (Auth) | `name`, `language` (`de`/`en`), `services` (TMDB-Provider-IDs), `genres` (Lieblingsgenres), `top_movie`, `top_tv` (Top 10), `admin`, `login_key_hash` (verborgen) |
+| `users` (Auth) | `name`, `language` (`de`/`en`), `services` (TMDB-Provider-IDs), `genres` („mag ich“), `genres_less` („weniger davon“), `top_movie`, `top_tv` (Top 10), `admin`, `login_key_hash` (verborgen) |
 | `titles` (Cache) | `tmdb_id`, `media_type` (`movie`/`tv`), `data_de`, `data_en`, `similar_de`, `similar_en`, `ratings` (JSON) mit Abrufzeitpunkten |
 | `library` | `user`, `tmdb_id`, `media_type`, `status` (`seen`/`watchlist`/`not_interested`), `rating` (1–10, optional), `seen_on` (optional), `seasons` (Liste, leer = ganze Serie), `genres` und `vote` (vom Server aus TMDB gesetzt), `title`/`poster`/`year` (Kopie für Listen) – eindeutig pro (`user`, `tmdb_id`, `media_type`) |
 | `groups` | `name`, `owner` |
@@ -319,3 +382,7 @@ Danach, nach dem ersten Testen: abwechslungsreicherer Wischstapel mit Lieblingsg
 in der Bibliothek, Anime, IMDb-Bewertungen über OMDb, TMDB-Wertung auf Karten, Top 10, Admin-Bereich,
 Durchgehen nach dem Wischen, Staffelauswahl, „Aus deinen Gruppen“ auf der Detailseite und eine
 Durchsicht mit Sicherheitskorrekturen.
+
+Danach: neu aufgebaute Empfehlungen (eigener Maßstab, Qualität, Filmreihen bündeln), Genres in drei
+Stufen, Trash-Abend, Gemeinsam-Reiter auf Profilen, Listen zum Stöbern mit Jahrzehnten, umdrehbare
+Wischkarten, Gesehen-Knopf auf Postern, Zurück-Taste mit Scrollposition, Filter für Gruppen-Vorschläge.
