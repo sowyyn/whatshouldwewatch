@@ -1,10 +1,9 @@
 /// <reference path="../pb_data/types.d.ts" />
 // Genres für Bibliothekseinträge: beim Anlegen setzen (auch für „Haben wir geschaut“), ältere nachtragen.
 
-// Höchstzahl Einträge je Person (Schutz gegen Massen-Anlegen; normal sind einige Hundert)
-const LIBRARY_MAX = 6000;
-
 onRecordCreate((e) => {
+	// Achtung: Hook-Funktionen sehen keine Konstanten von außerhalb (PocketBase führt sie isoliert aus)
+	const LIBRARY_MAX = 6000; // Höchstzahl Einträge je Person (Schutz gegen Massen-Anlegen; normal sind einige Hundert)
 	const tmdb = require(`${__hooks}/wsww_tmdb.js`);
 	const type = e.record.getString('media_type');
 	const id = e.record.getInt('tmdb_id');

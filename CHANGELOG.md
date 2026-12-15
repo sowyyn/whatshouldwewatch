@@ -8,6 +8,13 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.2.1 – 15. Dezember 2026
+
+**Behoben**
+
+- Seit dem Sicherheits-Update (2.0.0, ca. 19:45 Uhr) schlug jeder neue Bibliothekseintrag fehl („Etwas ist schiefgelaufen“),
+  auch beim Wischen und beim Gesehen-Knopf. Ursache war ein Programmierfehler in der neuen Höchstgrenze für Einträge.
+
 ## 2.2.0 – 15. Dezember 2026
 
 **Verbessert**
