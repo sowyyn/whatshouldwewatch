@@ -19,3 +19,7 @@ pocketbase/.env
 # System
 .DS_Store
 Thumbs.db
+
+# Eigene Betriebsdaten (Server, Pfade, Zugänge)
+scripts/deploy.env
+*.local.md

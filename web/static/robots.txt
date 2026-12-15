@@ -1,3 +1,3 @@
-# allow crawling everything by default
+# Private App: nichts indexieren
 User-agent: *
-Disallow:
+Disallow: /

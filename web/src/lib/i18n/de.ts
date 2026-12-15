@@ -505,7 +505,11 @@ const de = {
 	'swipe.loadMore': "Weitere Karten suchen",
 	'gsugg.typeAll': "Filme & Serien",
 	'gsugg.typeLabel': "Filme oder Serien",
-	'gsugg.genreLabel': "Genre"
+	'gsugg.genreLabel': "Genre",
+	'login.switchConfirm': "Du bist gerade als {name} angemeldet. Mit diesem Link zu einem anderen Konto wechseln?",
+	'error.library_full': "Deine Bibliothek ist voll (6.000 Einträge).",
+	'error.invite_limit': "Du hast schon 20 offene Einladungen. Warte, bis welche eingelöst sind oder ablaufen.",
+	'error.not_allowed': "Das darf nur die Person ändern, die es eingetragen hat."
 } as const;
 
 export default de;

@@ -30,6 +30,11 @@ module.exports = {
 
 	/** Einladung anlegen; gibt das (ungehashte) Token zurück */
 	createInvite(app, createdById, note, groupId) {
+		// höchstens 20 offene Einladungen je Person
+		if (createdById) {
+			const open = app.findRecordsByFilter('invites', "created_by = {:u} && used_by = ''", '', 0, 0, { u: createdById });
+			if (open.filter((i) => !this.isPast(i.getString('expires_at'))).length >= 20) throw new BadRequestError('invite_limit');
+		}
 		const token = this.newSecret();
 		const invite = new Record(app.findCollectionByNameOrId('invites'));
 		invite.set('token_hash', this.hash(token));
@@ -51,6 +56,10 @@ module.exports = {
 		}
 		if (invite.getString('used_by')) throw new BadRequestError('invite_used');
 		if (this.isPast(invite.getString('expires_at'))) throw new BadRequestError('invite_expired');
+		// Gruppen-Einladung von jemandem, der nicht mehr in der Gruppe ist: ungültig
+		const group = invite.getString('group');
+		const by = invite.getString('created_by');
+		if (group && by && !this.isMember(app, group, by)) throw new BadRequestError('invite_invalid');
 		return invite;
 	},
 

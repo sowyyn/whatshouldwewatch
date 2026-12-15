@@ -273,12 +273,11 @@ Filter:
 Handy/Laptop (Browser, PWA)
         │  HTTPS (App, API-Aufrufe, Echtzeit per SSE – alles unter einer Adresse)
         ▼
-Tailscale Funnel  https://<app>.<tailnet>.ts.net  → nur Port 8091
+Tailscale Funnel  https://<name>.<tailnet>.ts.net  → nur der App-Port
         │
         ▼
-Linux-Laptop (Docker)
-  ├─ PocketBase   (liefert die App aus pb_public aus; Datenbank, Anmeldung, Echtzeit, Hooks)
-  └─ andere Dienste (unverändert, nicht öffentlich)
+Eigener Server (Docker)
+  └─ PocketBase   (liefert die App aus pb_public aus; Datenbank, Anmeldung, Echtzeit, Hooks)
 ```
 
 - **Oberfläche:** SvelteKit + TypeScript, als statische Seite gebaut (adapter-static) und als PWA
@@ -287,8 +286,9 @@ Linux-Laptop (Docker)
   derselben Adresse wie die API. Kein Cloudflare, kein CORS. Einspielen mit `scripts/deploy.sh`.
 - **Backend:** PocketBase in Docker auf dem Laptop. Ein offizielles Image gibt es nicht; das Image wird
   nach der offiziellen Dockerfile-Vorlage gebaut, die Daten liegen in einem Volume `/pb/pb_data`.
-- **Öffentlicher Zugang:** Tailscale Funnel (Gratis-Tarif). Öffentlich ist nur PocketBase;
-  Alles andere bleibt zu, im Router ist kein Port offen.
+- **Öffentlicher Zugang:** Tailscale Funnel (Gratis-Tarif). Öffentlich ist nur PocketBase,
+  im Router ist kein Port offen. Der PocketBase-Adminbereich (`/_/`, Superuser-Anmeldung) antwortet über
+  die öffentliche Adresse mit 404 und ist nur aus dem Heimnetz bzw. Tailnet erreichbar.
 - **TMDB-Zugriff:** Über PocketBase-Hooks als Proxy. Der TMDB-Schlüssel bleibt auf dem Server, und
   Antworten werden 7 Tage zwischengespeichert (erlaubt sind bis zu 6 Monate).
 - **Bewertungen von IMDb, Rotten Tomatoes, Metacritic:** OMDb (Gratis-Tarif, 1.000 Abfragen am Tag),
@@ -338,6 +338,25 @@ Linux-Laptop (Docker)
   der externen Platte (14 Tage, dazu dauerhaft eines pro Monat) und AES-256-verschlüsselt in ein
   privates GitHub-Repo. Details im README.
 - Updates von PocketBase erfolgen manuell, durch Austausch des Images.
+
+### 4.5 Sicherheit
+
+- **Anmeldung:** Einladungen und Anmeldeschlüssel sind 40 Zeichen lang und kryptografisch zufällig
+  (rund 238 Bit). Gespeichert wird nur ihr SHA-256-Hash. In Links stehen sie im Fragment (`#key=`, `#token=`)
+  und landen so nicht in Server-Logs. Ein neuer Schlüssel beendet alle alten Sitzungen.
+- **Datenregeln:** Jede PocketBase-Regel verlangt eine Anmeldung. Bibliotheken sehen nur Personen, die eine
+  Gruppe teilen; ändern darf sie nur die Person selbst. Einladungen, Stimmen und der TMDB-Zwischenspeicher
+  sind über die API gar nicht lesbar. Konten lassen sich nicht selbst per API löschen.
+- **Eigene Endpunkte** prüfen Anmeldung und Gruppenmitgliedschaft; Filter laufen nur mit Platzhaltern.
+- **Missbrauchsgrenzen:** höchstens 6.000 Bibliothekseinträge und 20 offene Einladungen je Person. Titel,
+  Poster und Jahr von Abstimmungsoptionen kommen vom Server, nicht aus der Anfrage. „Haben wir geschaut“
+  ändern danach nur, wer es eingetragen oder die Abstimmung gestartet hat. Gruppen-Einladungen verfallen,
+  wenn ihr Absender die Gruppe verlässt.
+- **Header:** Content-Security-Policy (nur eigene Skripte, Bilder nur von TMDB), `Referrer-Policy: same-origin`,
+  `frame-ancestors 'none'`. `robots.txt` sperrt Suchmaschinen aus.
+- **Adminbereich:** nur aus dem Heimnetz bzw. Tailnet (`pb_hooks/wsww_security.pb.js`).
+- **Geheimnisse** (TMDB-, OMDb-Schlüssel, Serverzugang, Backup-Passphrase) liegen nur auf dem Server bzw.
+  in nicht versionierten Dateien (`.env`, `scripts/deploy.env`, `backup.env`).
 
 ## 5. Bewusst nicht in Version 1
 

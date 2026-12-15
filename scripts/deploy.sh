@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
-# Spielt What Should We Watch? auf den Heimserver (Laptop) ein.
+# Spielt What Should We Watch? auf den eigenen Server ein.
 #
 #   scripts/deploy.sh            App bauen + PocketBase-Hooks/Migrationen + Container neu bauen
 #   scripts/deploy.sh --web      nur die App (schnell, kein Container-Neustart)
 #
-# Voraussetzungen: Node, SSH-Schlüssel ~/.ssh/id_deploy mit Zugang zum Server.
+# Voraussetzungen: Node, SSH-Zugang zum Server. Ziel und Schlüssel stehen in scripts/deploy.env
+# (Vorlage: scripts/deploy.env.example, nicht im Repo) oder in den Umgebungsvariablen WSWW_*.
 # Die App wird mit PUBLIC_POCKETBASE_URL=same-origin gebaut: PocketBase liefert sie selbst aus,
 # App und Server laufen also unter derselben Adresse (Heimnetz und Tailscale Funnel).
 set -euo pipefail
 
-HOST="${WSWW_HOST:-user@server}"
-KEY="${WSWW_KEY:-$HOME/.ssh/id_deploy}"
-DIR=/srv/docker/whatshouldwewatch
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck disable=SC1091
+[ -f "$ROOT/scripts/deploy.env" ] && . "$ROOT/scripts/deploy.env"
+HOST="${WSWW_HOST:?WSWW_HOST fehlt (z. B. user@server), siehe scripts/deploy.env.example}"
+KEY="${WSWW_KEY:?WSWW_KEY fehlt (Pfad zum SSH-Schlüssel), siehe scripts/deploy.env.example}"
+DIR="${WSWW_DIR:-/srv/docker/whatshouldwewatch}"
+PORT="${WSWW_PORT:-8091}"
 SSH=(ssh -i "$KEY" -o BatchMode=yes "$HOST")
 WEB_ONLY=false
 [ "${1:-}" = "--web" ] && WEB_ONLY=true
@@ -41,8 +45,8 @@ fi
 
 echo "▸ Prüfen"
 "${SSH[@]}" "set -e
-curl -sf http://127.0.0.1:8091/api/health >/dev/null || { echo '  FEHLER: Server antwortet nicht'; exit 1; }; echo '  Server: ok'
-curl -sf -o /dev/null http://127.0.0.1:8091/ || { echo '  FEHLER: App nicht erreichbar'; exit 1; }; echo '  App: ok'
-curl -sf -o /dev/null http://127.0.0.1:8091/suche || { echo '  FEHLER: Unterseiten nicht erreichbar'; exit 1; }; echo '  Unterseiten: ok'
-curl -s 'http://127.0.0.1:8091/api/wsww/invites/info?token=deploycheck' | grep -q '\"valid\"' || { echo '  FEHLER: API antwortet nicht wie erwartet'; exit 1; }; echo '  API: ok'"
+curl -sf http://127.0.0.1:$PORT/api/health >/dev/null || { echo '  FEHLER: Server antwortet nicht'; exit 1; }; echo '  Server: ok'
+curl -sf -o /dev/null http://127.0.0.1:$PORT/ || { echo '  FEHLER: App nicht erreichbar'; exit 1; }; echo '  App: ok'
+curl -sf -o /dev/null http://127.0.0.1:$PORT/suche || { echo '  FEHLER: Unterseiten nicht erreichbar'; exit 1; }; echo '  Unterseiten: ok'
+curl -s 'http://127.0.0.1:$PORT/api/wsww/invites/info?token=deploycheck' | grep -q '\"valid\"' || { echo '  FEHLER: API antwortet nicht wie erwartet'; exit 1; }; echo '  API: ok'"
 echo "✓ Fertig"

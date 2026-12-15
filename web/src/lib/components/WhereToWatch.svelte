@@ -65,7 +65,7 @@
 	{/if}
 	<p class="credit">
 		{t('watch.credit')}
-		{#if providers?.link}· <a href={providers.link} target="_blank" rel="noopener">{t('watch.moreInfo')}</a>{/if}
+		{#if providers?.link?.startsWith('https://')}· <a href={providers.link} target="_blank" rel="noopener">{t('watch.moreInfo')}</a>{/if}
 	</p>
 </section>
 

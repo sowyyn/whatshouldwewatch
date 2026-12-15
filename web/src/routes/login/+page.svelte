@@ -21,6 +21,12 @@
 			error = 'key_missing';
 			return;
 		}
+		// Schon mit einem anderen Konto angemeldet: nicht stillschweigend wechseln
+		// (sonst könnte jemand einem anderen seinen eigenen Link unterschieben)
+		if (auth.user && auth.loginKey && auth.loginKey !== key && !confirm(t('login.switchConfirm', { name: auth.user.name }))) {
+			await goto('/', { replaceState: true });
+			return;
+		}
 		try {
 			await auth.loginWithKey(key);
 			await goto('/', { replaceState: true });

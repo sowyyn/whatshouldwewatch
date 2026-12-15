@@ -1,26 +1,32 @@
 #!/bin/sh
 # Nächtliches Backup von What Should We Watch? (PocketBase).
-# Läuft per crontab auf dem Server:
+# Läuft per crontab auf dem Server, z. B.:
 #   30 3 * * * /srv/docker/whatshouldwewatch/backup.sh >> /srv/docker/whatshouldwewatch/backup.log 2>&1
+# Einstellungen (Ziele, Backup-Repo) stehen in backup.env neben diesem Skript (nicht im Repo):
+#   WSWW_BACKUP_DEST=/pfad/zur/externen/platte/whatshouldwewatch
+#   WSWW_BACKUP_REPO=git@github.com:<du>/<app>-backups.git
 #
 # 1. Konsistente Kopie der SQLite-Datenbanken im laufenden Betrieb (sqlite3 .backup)
 # 2. Archiv auf der externen Platte: täglich (KEEP_DAYS Tage) und am 1. jedes Monats dauerhaft
-# 3. Verschlüsselte Kopie (AES-256, Passphrase-Datei) in das private GitHub-Repo
-#    <app>-backups; die Git-Historie bewahrt jeden Tag dauerhaft auf.
+# 3. Verschlüsselte Kopie (AES-256, Passphrase-Datei) in ein privates Git-Repo;
+#    die Git-Historie bewahrt jeden Tag dauerhaft auf.
 #
 # Wiederherstellen: siehe README.md im Backup-Repo und im Projekt-Repo, Abschnitt „Backups“.
 set -eu
 
+# shellcheck disable=SC1091
+[ -f "$(dirname "$0")/backup.env" ] && . "$(dirname "$0")/backup.env"
+
 CONTAINER=whatshouldwewatch
-DATA=/srv/appdata/whatshouldwewatch
-DEST=/mnt/backup-disk/Backups/whatshouldwewatch
+DATA="${WSWW_DATA:-/srv/appdata/whatshouldwewatch}"
+DEST="${WSWW_BACKUP_DEST:?WSWW_BACKUP_DEST fehlt (backup.env)}"
 KEEP_DAYS=14
 STAMP=$(date +%Y-%m-%d_%H%M)
 TMP=backup_tmp
 ARCHIVE="$DEST/wsww-$STAMP.tar.gz"
 
-OFFSITE_REPO=git@github.com:<you>/<app>-backups.git
-OFFSITE_DIR=/srv/docker/whatshouldwewatch/offsite
+OFFSITE_REPO="${WSWW_BACKUP_REPO:?WSWW_BACKUP_REPO fehlt (backup.env)}"
+OFFSITE_DIR="$(cd "$(dirname "$0")" && pwd)/offsite"
 PASSFILE="$HOME/.config/whatshouldwewatch/backup-passphrase"
 DEPLOY_KEY="$HOME/.ssh/wsww_backup_deploy"
 

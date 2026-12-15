@@ -1,9 +1,18 @@
 /// <reference path="../pb_data/types.d.ts" />
 // Genres für Bibliothekseinträge: beim Anlegen setzen (auch für „Haben wir geschaut“), ältere nachtragen.
 
+// Höchstzahl Einträge je Person (Schutz gegen Massen-Anlegen; normal sind einige Hundert)
+const LIBRARY_MAX = 6000;
+
 onRecordCreate((e) => {
 	const tmdb = require(`${__hooks}/wsww_tmdb.js`);
-	const info = tmdb.infoFor(e.app, e.record.getString('media_type'), e.record.getInt('tmdb_id'));
+	const type = e.record.getString('media_type');
+	const id = e.record.getInt('tmdb_id');
+	// Feldprüfung läuft erst nach diesem Hook: ungültige Werte gar nicht erst an TMDB schicken
+	if ((type !== 'movie' && type !== 'tv') || !(id > 0)) return e.next();
+	const user = e.record.getString('user');
+	if (user && e.app.countRecords('library', $dbx.hashExp({ user })) >= LIBRARY_MAX) throw new BadRequestError('library_full');
+	const info = tmdb.infoFor(e.app, type, id);
 	if (info) {
 		e.record.set('genres', info.genres);
 		e.record.set('vote', info.vote);

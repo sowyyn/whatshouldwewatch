@@ -1,8 +1,8 @@
 # What Should We Watch? — PocketBase (Datenbank, Login, Echtzeit)
-#   App + Server  im Heimnetz http://<server-ip>:8091, öffentlich über Tailscale Funnel
-#   Adminbereich  /_/
+#   App + API unter derselben Adresse, z. B. öffentlich über Tailscale Funnel
+#   Adminbereich  /_/  (nur aus dem Heimnetz bzw. Tailnet, siehe pb_hooks/wsww_security.pb.js)
 #
-# Liegt auf dem Server unter /srv/docker/whatshouldwewatch,
+# Liegt auf dem Server z. B. unter /srv/docker/whatshouldwewatch,
 # die Daten unter /srv/appdata/whatshouldwewatch.
 # Aktualisieren: Dateien aus dem Repo (pocketbase/) hierher kopieren, dann
 #   docker compose up -d --build

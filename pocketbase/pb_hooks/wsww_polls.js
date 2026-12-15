@@ -43,6 +43,14 @@ module.exports = {
 			.filter((o) => (seen[o.type + o.id] ? false : (seen[o.type + o.id] = true)));
 		if (clean.length < MIN_OPTIONS || clean.length > MAX_OPTIONS) throw new BadRequestError('poll_option_count');
 		const hours = Math.max(1, Math.min(24 * 14, Number(body.hours) || 72));
+		// Titel, Poster und Jahr vom Server (TMDB-Zwischenspeicher), nicht aus der Anfrage
+		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
+		clean.forEach((o) => {
+			const d = tmdb.title(app, o.type, Number(o.id), 'de');
+			o.title = d.title;
+			o.poster = d.poster || '';
+			o.year = d.year || null;
+		});
 
 		let poll = null;
 		app.runInTransaction((tx) => {
@@ -188,6 +196,13 @@ module.exports = {
 			try {
 				event = tx.findFirstRecordByFilter('watch_events', 'poll = {:p}', { p: pollId });
 			} catch (_) {
+				event = null;
+			}
+			// Nachträglich ändern darf nur, wer es eingetragen hat, oder wer die Abstimmung gestartet hat
+			if (event && userId !== event.getString('recorded_by') && userId !== poll.getString('created_by')) {
+				throw new ForbiddenError('not_allowed');
+			}
+			if (!event) {
 				event = new Record(tx.findCollectionByNameOrId('watch_events'));
 				event.set('group', groupId);
 				event.set('poll', pollId);

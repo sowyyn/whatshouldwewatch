@@ -219,3 +219,17 @@ routerAdd(
 	},
 	$apis.requireAuth('users')
 );
+
+// Wer eine Gruppe verlässt oder entfernt wird: seine offenen Einladungen in diese Gruppe verfallen
+onRecordAfterDeleteSuccess((e) => {
+	try {
+		const invites = e.app.findRecordsByFilter('invites', "group = {:g} && created_by = {:u} && used_by = ''", '', 0, 0, {
+			g: e.record.getString('group'),
+			u: e.record.getString('user')
+		});
+		invites.forEach((i) => e.app.delete(i));
+	} catch (err) {
+		console.log('wsww invites cleanup', err);
+	}
+	e.next();
+}, 'memberships');

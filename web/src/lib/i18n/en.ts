@@ -507,7 +507,11 @@ const en: Record<MessageKey, string> = {
 	'swipe.loadMore': "Find more cards",
 	'gsugg.typeAll': "Movies & series",
 	'gsugg.typeLabel': "Movies or series",
-	'gsugg.genreLabel': "Genre"
+	'gsugg.genreLabel': "Genre",
+	'login.switchConfirm': "You are signed in as {name}. Switch to another account with this link?",
+	'error.library_full': "Your library is full (6,000 entries).",
+	'error.invite_limit': "You already have 20 open invites. Wait until some are used or expire.",
+	'error.not_allowed': "Only the person who recorded this can change it."
 };
 
 export default en;

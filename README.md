@@ -1,32 +1,81 @@
+<div align="center">
+
+<img src="web/static/icon.svg" width="96" height="96" alt="" />
+
 # What Should We Watch?
 
-Private Web-App für den Freundeskreis: eigene Film- und Serien-Bibliothek mit Bewertungen,
-Empfehlungen und Gruppen, in denen ihr gemeinsam entscheidet, was ihr als Nächstes schaut.
+**Schluss mit „Keine Ahnung, was willst du schauen?“**
+Eine private Film- und Serien-App für den Freundeskreis: eigene Bibliothek mit Bewertungen,
+Empfehlungen, die den eigenen Geschmack verstehen, und Gruppen, die sich in zwei Minuten einigen.
 
-- Spezifikation: [docs/spec.md](docs/spec.md)
-- Produkt und Zielgruppe: [PRODUCT.md](PRODUCT.md)
-- Design („Saal wird dunkel“): [DESIGN.md](DESIGN.md), Prototyp in [prototype/home.html](prototype/home.html)
+*A private movie and TV app for a circle of friends: personal libraries, taste-aware recommendations
+and group votes that end the “what do we watch?” debate. The app and these docs are in German.*
 
-**Was die App kann:** Bibliothek (gesehen mit Bewertung und Staffeln, Watchlist, kein Interesse) mit
-Genre-Filter, Schnell-Nachtragen per Wischen (Karten zum Umdrehen), Top 10, persönliche Empfehlungen
-mit Trash-Abend, Listen zum Stöbern (Top 100 je Genre, Studios, Filmreihen, Themen, Jahrzehnte),
-Gruppen mit gefilterten Vorschlägen, Abstimmungen und „Haben wir geschaut“, Profilvergleich „Gemeinsam“,
-Streaming-Angaben für Deutschland, IMDb-/Rotten-Tomatoes-Werte, Deutsch/Englisch, Anmeldung nur per
-Einladung, Admin-Bereich. Details: [docs/spec.md](docs/spec.md).
+[![SvelteKit](https://img.shields.io/badge/SvelteKit-5-FF3E00?logo=svelte&logoColor=white)](https://svelte.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![PocketBase](https://img.shields.io/badge/PocketBase-0.40-B8DBE4?logo=pocketbase&logoColor=black)](https://pocketbase.io)
+[![TMDB](https://img.shields.io/badge/Daten-TMDB-01B4E4?logo=themoviedatabase&logoColor=white)](https://www.themoviedb.org)
+[![PWA](https://img.shields.io/badge/PWA-installierbar-5A0FC8?logo=pwa&logoColor=white)](#)
+
+</div>
+
+---
+
+## Was die App kann
+
+| | |
+|---|---|
+| 📚 **Eigene Bibliothek** | Gesehen (Bewertung 1–10, Datum, einzelne Staffeln), Watchlist, kein Interesse. Filter nach Film/Serie und Genre, Ansicht „Nach Genre“. |
+| 👆 **Schnell nachtragen** | Karten wischen: rechts gesehen, links kenne ich nicht, hoch Watchlist, runter kein Interesse. Antippen dreht die Karte um und zeigt die Beschreibung. |
+| ✨ **Empfehlungen** | Aus den eigenen Lieblingen und der Top 10, gemessen am **eigenen Bewertungsmaßstab**. Dazu ein **Trash-Abend** für bekannte, herrlich schlechte Filme. |
+| 🗂️ **Listen zum Stöbern** | Top 100 je Genre, Studios (Disney, Pixar, Ghibli …), Filmreihen, Themen, Sender – filterbar nach Jahrzehnten, mit Gesehen-Knopf auf jedem Poster. |
+| 👥 **Gruppen** | Vorschläge aus Watchlists und Bewertungen aller Mitglieder, mit „2 von 5 haben ihn gesehen – Lisa 9 von 10“. Filter nach Genre, Film/Serie, Diensten. |
+| 🗳️ **Abstimmung** | 👍 / 🤷 / 👎 in Echtzeit, optional mit Veto, Frist und fairem Losentscheid. Danach „Haben wir geschaut“ und Erinnerung zum Bewerten. |
+| 🤝 **Gemeinsam** | Profile vergleichen: Welche Filme habt ihr beide gesehen, wo liegt ihr weit auseinander, was wollt ihr beide noch sehen? |
+| 📺 **Wo läuft das?** | Streaming, Leihen, Kaufen in Deutschland, dazu IMDb, Rotten Tomatoes und Metacritic. |
+| 🔐 **Nur mit Einladung** | Kein Passwort, keine E-Mail: Einladungslink öffnen, Namen wählen, fertig. Deutsch und Englisch. |
+
+## Wie die Empfehlungen entstehen
+
+Kein Zufall und kein reines Genre-Raten. Für jede Person:
+
+1. **Eigener Maßstab.** Wer fast nur 8–10 vergibt, bei dem zählt eine 7 wenig; bei strengen Bewertern viel.
+2. **Quellen.** Alles über dem eigenen Schnitt und die Top 10 – für jeden Titel holt die App TMDBs
+   „Leute, die das mochten, mochten auch …“.
+3. **Qualität.** TMDB-Wertung mit Stimmen-Ausgleich; alte Filme müssen besser sein, um vorzukommen.
+4. **Filmreihen bündeln.** Herr der Ringe und Hobbit zählen als eine Quelle, damit eine Reihe nicht alles dominiert.
+5. **Genre-Passung.** Ein Geschmacksprofil aus Bewertungen, Watchlist und den Genres im Profil
+   („mag ich“ / „weniger davon“) verstärkt oder dämpft jeden Kandidaten.
+
+Die Details stehen in der [Spezifikation, Abschnitt 3.4](docs/spec.md#34-persönliche-empfehlungen).
 
 ## Aufbau
 
+```mermaid
+flowchart LR
+    phone["📱 Handy / Laptop<br/>(PWA im Browser)"] -->|HTTPS · API · Echtzeit| pb
+    subgraph server["Eigener Server (Docker)"]
+        pb["PocketBase<br/>Datenbank · Anmeldung · Hooks<br/>liefert die App aus"]
+    end
+    pb -->|Proxy, Schlüssel bleibt auf dem Server| tmdb["TMDB<br/>Titel · Bilder · Streaming"]
+    pb --> omdb["OMDb<br/>IMDb · RT · Metacritic"]
+```
+
 | Ordner | Inhalt |
 |---|---|
-| `web/` | Oberfläche: SvelteKit + TypeScript, statische PWA (wird von PocketBase ausgeliefert) |
-| `pocketbase/` | Backend: PocketBase (Docker), Migrationen in `pb_migrations/`, eigene Hooks in `pb_hooks/` |
-| `docs/` | Spezifikation |
-| `scripts/` | `deploy.sh` zum Einspielen auf den Heimserver |
-| `prototype/` | Design-Prototyp der Startseite |
+| [`web/`](web) | Oberfläche: SvelteKit 5 + TypeScript, statisch gebaut, als PWA installierbar |
+| [`pocketbase/`](pocketbase) | Backend: Dockerfile, Migrationen (`pb_migrations/`), eigene Endpunkte und Logik (`pb_hooks/`) |
+| [`docs/`](docs) | [Spezifikation](docs/spec.md) – beschreibt den gebauten Stand |
+| [`scripts/`](scripts) | Deploy-Skript |
+| [`prototype/`](prototype) | Design-Prototyp der Startseite |
 
-## Lokal starten
+Weitere Dokumente: [PRODUCT.md](PRODUCT.md) (Zielgruppe und Prinzipien) · [DESIGN.md](DESIGN.md)
+(Gestaltung „Saal wird dunkel“: warm-dunkler Kinosaal, in dem nur die Leinwand leuchtet).
 
-Voraussetzungen: Node.js 22+ und Docker.
+## Selbst ausprobieren
+
+Voraussetzungen: **Node.js 22+**, **Docker** und ein kostenloser
+[TMDB-API-Zugang](https://www.themoviedb.org/settings/api) (optional ein [OMDb-Schlüssel](https://www.omdbapi.com/apikey.aspx)).
 
 ```sh
 # 1. Schlüssel eintragen (TMDB_API_TOKEN, OMDB_API_KEY, WSWW_APP_URL)
@@ -35,7 +84,7 @@ cp pocketbase/.env.example pocketbase/.env
 # 2. Backend starten (PocketBase auf http://127.0.0.1:8090)
 docker compose up -d
 
-# 3. Beim ersten Start einen Admin-Zugang anlegen: Link aus dem Log öffnen
+# 3. Beim ersten Start einen PocketBase-Admin anlegen: Link aus dem Log öffnen
 docker compose logs pocketbase
 
 # 4. Oberfläche starten (http://localhost:5173)
@@ -43,81 +92,64 @@ cd web
 cp .env.example .env
 npm install
 npm run dev
+
+# 5. Erstes Konto: Einladungslink erzeugen und im Browser öffnen
+docker compose exec pocketbase /pb/pocketbase invite "Test"
 ```
 
-Ein erstes Konto entsteht über eine Einladung:
-`docker compose exec pocketbase /pb/pocketbase invite "Test"` gibt den Link aus.
+> [!NOTE]
+> Das Projekt nicht in einem synchronisierten Ordner (OneDrive, Nextcloud) ablegen: Jeder Build löscht
+> und erzeugt hunderte Dateien neu.
 
-Wichtig: Das Projekt nicht in einem synchronisierten Ordner (OneDrive, Nextcloud) ablegen. Jeder Build
-löscht und erzeugt hunderte Dateien neu, das löst dort Massenlösch-Warnungen aus.
-
-## Weitere Befehle (in `web/`)
+### Befehle in `web/`
 
 | Befehl | Zweck |
 |---|---|
+| `npm run dev` | Entwicklungsserver |
 | `npm run check` | TypeScript- und Svelte-Prüfung |
 | `npm run build` | Statischen Build nach `web/build/` erzeugen |
-| `npm run preview` | Build lokal ansehen |
 
-## Einspielen (Deploy)
+### Server-Befehle
 
-App und Server laufen zusammen auf dem Heimserver: PocketBase liefert die gebaute App aus `pb_public/`
-selbst aus, unter derselben Adresse wie die API. Ein eigenes Hosting (z. B. Cloudflare) ist nicht nötig.
+Alle laufen im Container (`docker exec <container> /pb/pocketbase …`):
 
-```sh
-scripts/deploy.sh          # App bauen + Hooks/Migrationen hochladen + Container neu bauen
-scripts/deploy.sh --web    # nur die App (schnell, wenn sich in pocketbase/ nichts geändert hat)
-```
-
-Das Skript baut die App mit `PUBLIC_POCKETBASE_URL=same-origin`, kopiert sie per SSH (Schlüssel `~/.ssh/id_deploy`)
-nach `/srv/docker/whatshouldwewatch/pb_public` und prüft danach Server, App, Unterseiten und API.
-Neue Migrationen laufen beim Neustart des Containers automatisch.
-
-## Server (PocketBase auf dem Heimserver)
-
-| | |
+| Befehl | Zweck |
 |---|---|
-| Rechner | Linux-Laptop im Heimnetz (`<server-ip>`), Docker |
-| Ordner | `/srv/docker/whatshouldwewatch` (Compose, Dockerfile, `backup.sh`) |
-| Daten | `/srv/appdata/whatshouldwewatch` |
-| App öffentlich | **https://<app>.<tailnet>.ts.net** (Tailscale Funnel → `127.0.0.1:8091`) |
-| Heimnetz | `http://<server-ip>:8091` |
-| Adminbereich | `/_/` an beiden Adressen |
+| `invite "für Lisa"` | Einladung (7 Tage, einmal gültig) |
+| `login-link "Lisa"` | Neuer persönlicher Anmeldelink, der alte wird ungültig |
+| `make-admin "Name"` | Konto bekommt den Admin-Bereich in der App |
+| `fill-genres` | Genres und TMDB-Wertungen der Bibliothek nachtragen |
+| `recs "Name" [trash]` | Empfehlungen einer Person mit Punkten und Quellen (Fehlersuche) |
+| `gsugg "Gruppe" [movie\|tv] [genre]` | Vorschläge einer Gruppe (Fehlersuche) |
+| `lists-check [liste] [jahrzehnte]` | Listen gegen TMDB prüfen |
 
-Die Dateien in `pocketbase/` sind die Vorlage: `docker-compose.prod.yml` liegt auf dem Server als
-`docker-compose.yml`. Aktualisieren mit `scripts/deploy.sh`. Geheimnisse (`TMDB_API_TOKEN`, `OMDB_API_KEY`,
-`WSWW_APP_URL`) stehen auf dem Server in `.env` neben der Compose-Datei.
+## Eigener Betrieb
 
-Admin-Befehle auf dem Server:
+PocketBase liefert die gebaute App selbst aus (`pb_public/`), unter derselben Adresse wie die API –
+kein zweites Hosting, kein CORS. Öffentlich erreichbar machen lässt es sich z. B. über
+[Tailscale Funnel](https://tailscale.com/kb/1223/funnel) oder einen Reverse Proxy.
 
-```sh
-docker exec whatshouldwewatch /pb/pocketbase invite "für Lisa"     # neue Einladung (7 Tage, einmalig)
-docker exec whatshouldwewatch /pb/pocketbase login-link "Lisa"     # neuer Anmeldelink, der alte wird ungültig
-docker exec whatshouldwewatch /pb/pocketbase make-admin "Name"    # Konto bekommt den Admin-Bereich in der App
-docker exec whatshouldwewatch /pb/pocketbase fill-genres           # Genres und TMDB-Wertungen der Bibliothek nachtragen
-docker exec whatshouldwewatch /pb/pocketbase recs "Name" [trash]  # Empfehlungen einer Person anzeigen (Fehlersuche)
-docker exec whatshouldwewatch /pb/pocketbase lists-check           # alle Listen (Studios, Filmreihen …) gegen TMDB prüfen
-docker exec whatshouldwewatch /pb/pocketbase lists-check top-action-movie 1980,1990  # eine Liste, optional Jahrzehnte
-docker exec whatshouldwewatch /pb/pocketbase gsugg "home" tv fantasy  # Vorschläge einer Gruppe, optional Filme/Serien und Genre (Fehlersuche)
-```
+- `pocketbase/docker-compose.prod.yml` ist die Vorlage für den Server, Geheimnisse stehen dort in `.env`.
+- `scripts/deploy.sh` baut die App und spielt sie per SSH ein; Ziel und Schlüssel kommen aus
+  `scripts/deploy.env` (Vorlage: `scripts/deploy.env.example`, nicht im Repo).
+- `pocketbase/backup.sh` sichert die Datenbank nachts konsistent, auf eine externe Platte und verschlüsselt
+  in ein privates Git-Repo.
 
-Anmeldelinks erneuern, Personen entfernen und Einladungen zurückziehen geht auch im **Admin-Bereich der App**
-(Profil → Admin-Bereich). Admin-Recht zurücknehmen: im PocketBase-Adminbereich `/_/` das Feld `admin` abwählen.
-Fehlende Genres trägt außerdem ein Cronjob alle 10 Minuten nach.
+## Datenschutz und Sicherheit
 
-Funnel prüfen bzw. neu einschalten (auf dem Server): `tailscale funnel status` bzw. `tailscale funnel --bg 8091`.
+- Neue Personen kommen nur über einen einmal gültigen Einladungslink herein.
+- Der persönliche Anmeldelink ist das Geheimnis: Auf dem Server liegt nur ein Hash, im Link steht der
+  Schlüssel im Fragment (`#key=…`) und landet so nicht in Server-Logs.
+- Jede Datenbank-Regel verlangt eine Anmeldung. Bibliotheken sehen nur Personen, die eine Gruppe teilen.
+- TMDB- und OMDb-Schlüssel bleiben auf dem Server; die App fragt über einen eigenen Proxy an.
 
-## Backups
+Sicherheitslücke gefunden? Bitte nicht als öffentliches Issue, sondern über
+[GitHub Security Advisories](../../security/advisories/new) melden.
 
-Jede Nacht um 03:30 läuft `backup.sh` (crontab des Benutzers, Log in `backup.log`):
+## Quellen und Lizenzen
 
-1. **Konsistente Kopie** der Datenbanken im laufenden Betrieb (`sqlite3 .backup`).
-2. **Externe Platte** `/mnt/backup-disk/Backups/whatshouldwewatch`: tägliche Archive für 14 Tage,
-   das Archiv vom 1. jedes Monats dauerhaft in `monthly/`.
-3. **GitHub** (privates Repo `<you>/<app>-backups`): AES-256-verschlüsselt,
-   jeder Tag bleibt in der Git-Historie erhalten. Der Server schreibt mit einem Deploy Key,
-   der nur dieses Repo darf.
+<img src="web/static/credits/tmdb.svg" height="14" alt="TMDB" />&nbsp; This product uses the TMDB API but is not endorsed or certified by TMDB.
+Streaming-Angaben: [JustWatch](https://www.justwatch.com) über TMDB. IMDb-, Rotten-Tomatoes- und Metacritic-Werte:
+[OMDb API](https://www.omdbapi.com) (CC BY-NC 4.0). Schrift: Big Shoulders Display (SIL Open Font License).
 
-Die Passphrase zum Entschlüsseln liegt auf dem Server in `~/.config/whatshouldwewatch/backup-passphrase`
-und muss **zusätzlich sicher außerhalb** aufbewahrt werden (Passwort-Manager, Ausdruck).
-Ohne sie sind die GitHub-Backups wertlos. Entschlüsseln und Einspielen: README im Backup-Repo.
+Die App ist ein privates, nicht-kommerzielles Projekt.

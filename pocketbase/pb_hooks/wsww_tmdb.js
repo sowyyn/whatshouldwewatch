@@ -753,6 +753,8 @@ module.exports = {
 
 	/** Titel aus dem Zwischenspeicher oder frisch von TMDB */
 	title(app, type, id, language) {
+		if (type !== 'movie' && type !== 'tv') throw new BadRequestError('type_invalid');
+		if (!(Number(id) > 0)) throw new BadRequestError('id_invalid');
 		return cached(app, type, id, language, (l) => {
 			const raw = get(`/${type}/${id}`, { language: LANGS[l], append_to_response: 'credits,watch/providers,external_ids' });
 			const result = detail(raw, type);
