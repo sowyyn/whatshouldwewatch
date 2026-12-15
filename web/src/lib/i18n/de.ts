@@ -509,7 +509,10 @@ const de = {
 	'login.switchConfirm': "Du bist gerade als {name} angemeldet. Mit diesem Link zu einem anderen Konto wechseln?",
 	'error.library_full': "Deine Bibliothek ist voll (6.000 Einträge).",
 	'error.invite_limit': "Du hast schon 20 offene Einladungen. Warte, bis welche eingelöst sind oder ablaufen.",
-	'error.not_allowed': "Das darf nur die Person ändern, die es eingetragen hat."
+	'error.not_allowed': "Das darf nur die Person ändern, die es eingetragen hat.",
+	'about.codeTitle': "Quellcode",
+	'about.code': "Der Code dieser App ist öffentlich auf GitHub einsehbar. Anschauen ausdrücklich erwünscht, alle Rechte bleiben aber vorbehalten.",
+	'about.codeLink': "Code auf GitHub ansehen"
 } as const;
 
 export default de;

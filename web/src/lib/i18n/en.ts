@@ -511,7 +511,10 @@ const en: Record<MessageKey, string> = {
 	'login.switchConfirm': "You are signed in as {name}. Switch to another account with this link?",
 	'error.library_full': "Your library is full (6,000 entries).",
 	'error.invite_limit': "You already have 20 open invites. Wait until some are used or expire.",
-	'error.not_allowed': "Only the person who recorded this can change it."
+	'error.not_allowed': "Only the person who recorded this can change it.",
+	'about.codeTitle': "Source code",
+	'about.code': "This app's code is public on GitHub. You're welcome to read it; all rights remain reserved.",
+	'about.codeLink': "View the code on GitHub"
 };
 
 export default en;

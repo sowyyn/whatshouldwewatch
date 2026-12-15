@@ -52,6 +52,14 @@
 		</div>
 	</section>
 
+	<section class="panel" aria-labelledby="code-h">
+		<h2 id="code-h">{t('about.codeTitle')}</h2>
+		<p>{t('about.code')}</p>
+		<a class="btn btn-ghost code-link" href="https://github.com/sowyyn/whatshouldwewatch" target="_blank" rel="noopener">
+			{t('about.codeLink')}
+		</a>
+	</section>
+
 	<section class="panel" aria-labelledby="privacy-h">
 		<h2 id="privacy-h">{t('about.privacyTitle')}</h2>
 		<p>{t('about.privacy')}</p>
@@ -59,6 +67,10 @@
 </div>
 
 <style>
+	.code-link {
+		justify-self: start;
+		margin-top: 10px;
+	}
 	.page {
 		padding: 8px var(--gutter) 0;
 		display: grid;
