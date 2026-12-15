@@ -72,7 +72,7 @@ flowchart LR
 Weitere Dokumente: [PRODUCT.md](PRODUCT.md) (Zielgruppe und Prinzipien) · [DESIGN.md](DESIGN.md)
 (Gestaltung „Saal wird dunkel“: warm-dunkler Kinosaal, in dem nur die Leinwand leuchtet).
 
-## Selbst ausprobieren
+## Entwicklung
 
 Voraussetzungen: **Node.js 22+**, **Docker** und ein kostenloser
 [TMDB-API-Zugang](https://www.themoviedb.org/settings/api) (optional ein [OMDb-Schlüssel](https://www.omdbapi.com/apikey.aspx)).
@@ -153,3 +153,12 @@ Streaming-Angaben: [JustWatch](https://www.justwatch.com) über TMDB. IMDb-, Rot
 [OMDb API](https://www.omdbapi.com) (CC BY-NC 4.0). Schrift: Big Shoulders Display (SIL Open Font License).
 
 Die App ist ein privates, nicht-kommerzielles Projekt.
+
+## Nutzung
+
+© 2026 sowyyn. **Alle Rechte vorbehalten.** Der Code ist öffentlich, damit man ihn ansehen und daraus
+lernen kann. Kopieren, Weiterverbreiten, Ändern oder ein eigener Betrieb sind ohne schriftliche Erlaubnis
+nicht gestattet. Die laufende App ist privat und nur mit persönlicher Einladung nutzbar.
+
+*All rights reserved. The source is published for reading only; no license is granted to copy, modify,
+redistribute or run it.*
