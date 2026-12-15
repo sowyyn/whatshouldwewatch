@@ -11,6 +11,11 @@
         ],
         "createdAt": "2026-12-08T14:52:02.467Z",
         "reason": "direction contract (.impeccable/surfaces/prototype-home-html.md): the amber light-throw under the Leinwand is the chosen signature move; offset, blurred shadow, not a zero-offset halo"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "wsww splash",
+        "createdAt": "2026-12-15T23:39:13.051Z"
       }
     ]
   }
