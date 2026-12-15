@@ -6,6 +6,7 @@
 #
 # Voraussetzungen: Node, SSH-Zugang zum Server. Ziel und Schlüssel stehen in scripts/deploy.env
 # (Vorlage: scripts/deploy.env.example, nicht im Repo) oder in den Umgebungsvariablen WSWW_*.
+# Direkt auf dem Server selbst: WSWW_HOST=local (dann ohne SSH, WSWW_KEY wird nicht gebraucht).
 # Die App wird mit PUBLIC_POCKETBASE_URL=same-origin gebaut: PocketBase liefert sie selbst aus,
 # App und Server laufen also unter derselben Adresse (Heimnetz und Tailscale Funnel).
 set -euo pipefail
@@ -13,11 +14,18 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # shellcheck disable=SC1091
 [ -f "$ROOT/scripts/deploy.env" ] && . "$ROOT/scripts/deploy.env"
-HOST="${WSWW_HOST:?WSWW_HOST fehlt (z. B. user@server), siehe scripts/deploy.env.example}"
-KEY="${WSWW_KEY:?WSWW_KEY fehlt (Pfad zum SSH-Schlüssel), siehe scripts/deploy.env.example}"
+HOST="${WSWW_HOST:?WSWW_HOST fehlt (z. B. user@server oder local), siehe scripts/deploy.env.example}"
 DIR="${WSWW_DIR:-/srv/docker/whatshouldwewatch}"
 PORT="${WSWW_PORT:-8091}"
-SSH=(ssh -i "$KEY" -o BatchMode=yes "$HOST")
+if [ "$HOST" = "local" ]; then
+	# auf dem Server selbst: Befehle direkt ausführen, Dateien direkt kopieren
+	SSH=(bash -c)
+	put() { cp "$1" "$2"; }
+else
+	KEY="${WSWW_KEY:?WSWW_KEY fehlt (Pfad zum SSH-Schlüssel), siehe scripts/deploy.env.example}"
+	SSH=(ssh -i "$KEY" -o BatchMode=yes "$HOST")
+	put() { scp -q -i "$KEY" -o BatchMode=yes "$1" "$HOST:$2"; }
+fi
 WEB_ONLY=false
 [ "${1:-}" = "--web" ] && WEB_ONLY=true
 
@@ -38,7 +46,7 @@ if ! $WEB_ONLY; then
 	echo "▸ PocketBase-Dateien hochladen"
 	cd "$ROOT/pocketbase"
 	tar -cf - Dockerfile backup.sh pb_hooks pb_migrations | "${SSH[@]}" "set -e; cd $DIR; tar -xf -; sed -i 's/\r$//' backup.sh Dockerfile pb_hooks/*.js pb_migrations/*.js; chmod +x backup.sh"
-	scp -q -i "$KEY" -o BatchMode=yes docker-compose.prod.yml "$HOST:$DIR/docker-compose.yml"
+	put docker-compose.prod.yml "$DIR/docker-compose.yml"
 	"${SSH[@]}" "cd $DIR && sed -i 's/\r$//' docker-compose.yml && docker compose up -d --build 2>&1 | tail -1"
 	sleep 5
 fi

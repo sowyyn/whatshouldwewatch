@@ -69,7 +69,8 @@ flowchart LR
 | [`scripts/`](scripts) | Deploy-Skript |
 | [`prototype/`](prototype) | Design-Prototyp der Startseite |
 
-Weitere Dokumente: [CHANGELOG.md](CHANGELOG.md) (Versionen) · [PRODUCT.md](PRODUCT.md) (Zielgruppe und Prinzipien) · [DESIGN.md](DESIGN.md)
+Weiterarbeiten: [docs/UEBERGABE.md](docs/UEBERGABE.md) (Stand, offene Aufgaben, Einrichtung) und
+[CLAUDE.md](CLAUDE.md) (Arbeitsregeln). Weitere Dokumente: [CHANGELOG.md](CHANGELOG.md) (Versionen) · [PRODUCT.md](PRODUCT.md) (Zielgruppe und Prinzipien) · [DESIGN.md](DESIGN.md)
 (Gestaltung „Saal wird dunkel“: warm-dunkler Kinosaal, in dem nur die Leinwand leuchtet).
 
 ## Entwicklung
