@@ -512,7 +512,14 @@ const de = {
 	'error.not_allowed': "Das darf nur die Person ändern, die es eingetragen hat.",
 	'about.codeTitle': "Quellcode",
 	'about.code': "Der Code dieser App ist öffentlich auf GitHub einsehbar. Anschauen ausdrücklich erwünscht, alle Rechte bleiben aber vorbehalten.",
-	'about.codeLink': "Code auf GitHub ansehen"
+	'about.codeLink': "Code auf GitHub ansehen",
+	'rec.emptyFilter': "Mit diesem Filter haben wir gerade nichts für dich. Probier ein anderes Genre.",
+	'rec.tonight': "Für heute Abend",
+	'rec.tonightTitle': "Für heute Abend",
+	'rec.tonightLead': "Empfehlungen und deine Watchlist im Wechsel. Von der Watchlist steht oben, was am besten zu deinem Geschmack passt.",
+	'rec.fromWatchlist': "Auf deiner Watchlist",
+	'about.version': "Version {v} vom {date}",
+	'about.changelog': "Was ist neu?"
 } as const;
 
 export default de;

@@ -514,7 +514,14 @@ const en: Record<MessageKey, string> = {
 	'error.not_allowed': "Only the person who recorded this can change it.",
 	'about.codeTitle': "Source code",
 	'about.code': "This app's code is public on GitHub. You're welcome to read it; all rights remain reserved.",
-	'about.codeLink': "View the code on GitHub"
+	'about.codeLink': "View the code on GitHub",
+	'rec.emptyFilter': "Nothing for you with this filter right now. Try another genre.",
+	'rec.tonight': "For tonight",
+	'rec.tonightTitle': "For tonight",
+	'rec.tonightLead': "Recommendations and your watchlist, taking turns. Watchlist titles that best match your taste come first.",
+	'rec.fromWatchlist': "On your watchlist",
+	'about.version': "Version {v}, built {date}",
+	'about.changelog': "What's new?"
 };
 
 export default en;

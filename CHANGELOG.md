@@ -1,0 +1,41 @@
+# Änderungen
+
+Die Version steht in `web/package.json` und wird in der App auf der Über-Seite angezeigt.
+
+**So wird gezählt** (Hauptversion.Unterversion.Korrektur):
+
+- **Große Änderung** (neuer Bereich, Umbau, spürbar andere App): `2.0.0` → `3.0.0`
+- **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
+- **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
+
+## 2.0.0 – 15. Dezember 2026
+
+Die große Ausbaustufe nach dem ersten Testen mit Freunden.
+
+**Neu**
+
+- **Listen zum Stöbern:** Top 100 je Genre, Studios, Filmreihen, Themen und Sender, filterbar nach mehreren Jahrzehnten.
+- **Für heute Abend:** Empfehlungen und die eigene Watchlist im Wechsel.
+- **Trash-Abend:** bekannte, schwach bewertete Filme passend zum eigenen Geschmack.
+- Empfehlungen und Gruppen-Vorschläge lassen sich nach **Filmen/Serien und Genre** filtern.
+- **Gemeinsam:** Profile vergleichen, wer was wie bewertet hat und was beide sehen wollen.
+- **Top 10** Filme und Serien pro Person, auf dem Profil und in den Empfehlungen.
+- **Genres in drei Stufen:** mag ich, neutral, weniger davon.
+- Wischkarten lassen sich **umdrehen** und zeigen dann die Beschreibung, dazu die TMDB-Wertung auf jeder Karte.
+- **Gesehen-Knopf** direkt auf den Postern; die **Zurück-Taste** führt wieder an die alte Stelle.
+- IMDb-, Rotten-Tomatoes- und Metacritic-Werte, Staffelauswahl bei Serien, Admin-Bereich.
+
+**Verbessert**
+
+- Empfehlungen neu aufgebaut: eigener Bewertungsmaßstab pro Person, Qualität mit Stimmen-Ausgleich, Filmreihen gebündelt.
+- Talkshows, Nachrichten, Reality und Soaps fliegen aus Vorschlägen und Wischstapel.
+- Der Wischstapel bleibt nicht mehr leer, wenn man schon sehr viel eingetragen hat.
+
+**Sicherheit**
+
+- Adminbereich von außen gesperrt, Sicherheits-Header, Missbrauchsgrenzen, Prüfungen bei Abstimmungen und Einladungen.
+
+## 1.0.0 – 8. Dezember 2026
+
+Erste Version: Anmeldung per Einladung, Suche und Detailseite, Bibliothek mit Bewertungen, Schnell-Nachtragen per Wischen,
+persönliche Empfehlungen, Streamingdienste, Gruppen mit Vorschlägen, Abstimmung und „Haben wir geschaut“.

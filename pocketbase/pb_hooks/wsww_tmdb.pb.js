@@ -94,7 +94,14 @@ routerAdd(
 	(e) => {
 		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
 		const q = e.request.url.query();
-		return e.json(200, tmdb.recommendations($app, e.auth.id, q.get('lang'), q.get('mine') === '1', q.get('trash') === '1'));
+		return e.json(
+			200,
+			tmdb.recommendations($app, e.auth.id, q.get('lang'), q.get('mine') === '1', q.get('trash') === '1', {
+				type: String(q.get('type') || ''),
+				genre: String(q.get('genre') || ''),
+				tonight: q.get('tonight') === '1'
+			})
+		);
 	},
 	$apis.requireAuth('users')
 );
@@ -117,17 +124,22 @@ $app.rootCmd.addCommand(
 		short: 'Zeigt die Empfehlungen einer Person mit Jahr, Wertung und Quellen',
 		run: (cmd, args) => {
 			const tmdb = require(`${__hooks}/wsww_tmdb.js`);
-			const name = (args || []).filter((a) => a !== 'trash').join(' ').trim();
+			const name = (args || []).filter((a) => a !== 'trash' && a !== 'tonight' && a !== 'movie' && a !== 'tv' && a.indexOf('genre=') !== 0).join(' ').trim();
 			const users = $app.findRecordsByFilter('users', 'name = {:name}', '', 2, 0, { name });
 			if (users.length !== 1) {
 				console.log('Person nicht eindeutig gefunden.');
 				return;
 			}
 			const trash = (args || []).indexOf('trash') !== -1;
-			const res = tmdb.recommendations($app, users[0].id, 'de', false, trash);
+			const filter = {
+				type: (args || []).indexOf('movie') !== -1 ? 'movie' : (args || []).indexOf('tv') !== -1 ? 'tv' : '',
+				genre: ((args || []).find((a) => a.indexOf('genre=') === 0) || '').slice(6),
+				tonight: (args || []).indexOf('tonight') !== -1
+			};
+			const res = tmdb.recommendations($app, users[0].id, 'de', false, trash, filter);
 			console.log(`Quellen: ${res.basedOn}`);
 			res.results.forEach((r, i) =>
-				console.log(`${i + 1}\t${r.score}\t${r.year}\t${r.rating}\t${r.votes}\t${r.type}\t${r.title}\t<- ${r.because.join(' + ')}`)
+				console.log(`${i + 1}\t${r.fromWatchlist ? 'WL ' : ''}${r.score}\t${r.year}\t${r.rating}\t${r.votes}\t${r.type}\t${r.title}\t<- ${r.because.join(' + ')}`)
 			);
 		}
 	})

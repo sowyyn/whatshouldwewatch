@@ -138,7 +138,11 @@ lässt sich später nachrüsten, ohne dass Daten verloren gehen.
 - Vorn wird gemischt, damit nicht alle Empfehlungen von einem einzigen Lieblingstitel kommen.
 - Titel, die man schon gesehen, auf der Watchlist oder als `kein Interesse` markiert hat,
   werden ausgeblendet. Bei jedem Titel steht, weil man welche Titel mochte.
-- Filter: „nur bei meinen Diensten verfügbar“.
+- Filter: „nur bei meinen Diensten verfügbar“, **Filme & Serien / Filme / Serien** und ein **Genre**
+  (beides auf dem Gerät gemerkt).
+- **Für heute Abend:** ein Schalter auf der Empfehlungsseite (Adresse `?abend`). Empfehlungen und die eigene
+  Watchlist erscheinen im Wechsel; die Watchlist sortiert nach Genre-Passung und TMDB-Wertung. Watchlist-Titel
+  tragen den Hinweis „Auf deiner Watchlist“.
 - **Trash-Abend:** ein Schalter auf der Empfehlungsseite (Adresse `?trash`). Statt guter Titel kommen
   bekannte, schwach bewertete (mindestens 1.000 Stimmen, Wertung 4 bis unter 6,5), sortiert danach, wie
   bekannt sie sind und wie gut sie zu den eigenen Lieblingstiteln passen; dazu die bekanntesten schwachen
@@ -233,6 +237,12 @@ Filter:
   mit fester Reihenfolge.
 - Sie stehen im eigenen Profil und auf der Profilseite, die Gruppenmitglieder sehen.
 - Sie zählen bei den persönlichen Empfehlungen und den Gruppenvorschlägen besonders viel.
+
+### 3.11a Version
+
+- Die Über-Seite zeigt Versionsnummer und Build-Datum und verlinkt auf `CHANGELOG.md`.
+- Zählweise Hauptversion.Unterversion.Korrektur: große Umbauten 2.0.0 → 3.0.0, neue Funktionen 2.0.0 → 2.1.0,
+  kleine Korrekturen 2.1.0 → 2.1.1. Die Nummer steht in `web/package.json`.
 
 ### 3.12 Admin-Bereich
 

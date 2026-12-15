@@ -173,6 +173,8 @@ export interface Recommendation extends TitleSummary {
 	score: number;
 	/** eigene Lieblingstitel, die zu dieser Empfehlung führen */
 	because: string[];
+	/** „Für heute Abend“: kommt von der eigenen Watchlist */
+	fromWatchlist?: boolean;
 }
 
 export interface RecommendationList {
@@ -184,9 +186,20 @@ export interface RecommendationList {
 }
 
 /** Persönliche Empfehlungen aus den eigenen gut bewerteten Titeln */
-export function getRecommendations(onlyMine = false, trash = false): Promise<RecommendationList> {
+export function getRecommendations(
+	onlyMine = false,
+	trash = false,
+	filter: { type?: 'all' | MediaType; genre?: string | null; tonight?: boolean } = {}
+): Promise<RecommendationList> {
 	return pb.send('/api/wsww/recommendations', {
-		query: { lang: i18n.locale, mine: onlyMine ? '1' : '', trash: trash ? '1' : '' },
+		query: {
+			lang: i18n.locale,
+			mine: onlyMine ? '1' : '',
+			trash: trash ? '1' : '',
+			type: filter.type && filter.type !== 'all' ? filter.type : '',
+			genre: filter.genre ?? '',
+			tonight: filter.tonight ? '1' : ''
+		},
 		requestKey: null
 	});
 }

@@ -498,7 +498,8 @@ module.exports = {
 	 * trash = „Trash-Abend“: statt guter Titel bekannte, schwach bewertete (4–6,4, viele Stimmen),
 	 * passend zum eigenen Geschmack und zu den Lieblingstiteln
 	 */
-	recommendations(app, userId, language, onlyMine, trash) {
+	recommendations(app, userId, language, onlyMine, trash, filter) {
+		const only = filter || {};
 		const user = app.findRecordById('users', userId);
 		const readJson = (field) => {
 			try {
@@ -695,7 +696,45 @@ module.exports = {
 			results.push(r);
 		}
 		// Mit Dienste-Filter erst filtern, dann kürzen (sonst fehlen passende Titel weiter hinten)
-		const merged = results.concat(rest).slice(0, onlyMine ? 150 : 40).map((r) => {
+		// Filme/Serien und Genre: vor dem Kürzen filtern, damit trotzdem genug Titel übrig bleiben
+		// „Für heute Abend“: Empfehlungen und die eigene Watchlist im Wechsel. Die Watchlist sortiert nach
+		// Genre-Passung und TMDB-Wertung, damit oben steht, worauf man gerade am ehesten Lust hat.
+		const keep = (r) =>
+			((only.type !== 'movie' && only.type !== 'tv') || r.type === only.type) &&
+			(!only.genre || !GENRES[only.genre] || (r.genres || []).indexOf(only.genre) !== -1);
+		let base = results.concat(rest).filter(keep);
+		if (only.tonight && !trash) {
+			const wl = all
+				.filter((r) => r.getString('status') === 'watchlist')
+				.map((r) => {
+					const type = r.getString('media_type');
+					const key = type + r.getInt('tmdb_id');
+					const item = {
+						id: r.getInt('tmdb_id'),
+						type,
+						title: r.getString('title'),
+						poster: r.getString('poster') || null,
+						year: r.getInt('year') || null,
+						rating: r.getFloat('vote') || null,
+						votes: 3000,
+						genres: genresOf[key] || [],
+						because: [],
+						fromWatchlist: true
+					};
+					item.score = quality(item) * fit(item.genres) * 10;
+					return item;
+				})
+				.filter(keep)
+				.sort((a, b) => b.score - a.score);
+			const mixed = [];
+			for (let i = 0; i < Math.max(wl.length, base.length); i++) {
+				if (wl[i]) mixed.push(wl[i]);
+				if (base[i]) mixed.push(base[i]);
+			}
+			base = mixed;
+		}
+		const wanted = base;
+		const merged = wanted.slice(0, onlyMine ? 150 : 40).map((r) => {
 			const out = Object.assign({}, r, { score: Math.round(r.score * 10) / 10, because: r.because.slice(0, 3) });
 			return out;
 		});

@@ -2,7 +2,11 @@
 	// Über die App und Quellenangaben (Issue #13).
 	// Pflicht laut TMDB-API-Bedingungen: offizielles TMDB-Logo (unverändert, kleiner als unser eigenes Logo),
 	// Hinweistext und Link. JustWatch als Quelle der Streaming-Angaben, OMDb (CC BY-NC 4.0) für Bewertungen.
-	import { t } from '#lib/i18n/index.svelte.ts';
+	import { t, i18n } from '#lib/i18n/index.svelte.ts';
+
+	const buildDate = new Intl.DateTimeFormat(i18n.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(
+		new Date(__BUILD_DATE__ + 'T12:00:00')
+	);
 </script>
 
 <div class="page">
@@ -58,6 +62,10 @@
 		<a class="btn btn-ghost code-link" href="https://github.com/sowyyn/whatshouldwewatch" target="_blank" rel="noopener">
 			{t('about.codeLink')}
 		</a>
+		<p class="version">
+			{t('about.version', { v: __APP_VERSION__, date: buildDate })} ·
+			<a href="https://github.com/sowyyn/whatshouldwewatch/blob/main/CHANGELOG.md" target="_blank" rel="noopener">{t('about.changelog')}</a>
+		</p>
 	</section>
 
 	<section class="panel" aria-labelledby="privacy-h">
@@ -67,6 +75,16 @@
 </div>
 
 <style>
+	.version {
+		margin-top: 12px;
+		color: var(--mute);
+		font-size: 14px;
+		font-variant-numeric: tabular-nums;
+	}
+	.version a {
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
 	.code-link {
 		justify-self: start;
 		margin-top: 10px;
