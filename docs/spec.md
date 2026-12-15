@@ -254,6 +254,9 @@ Filter:
   und aktive Personen pro Woche (8 Wochen), meistgenutzte Bereiche und Listen (aus dem 5-Tage-Protokoll von
   PocketBase, das keine Person kennt), von den meisten gesehene Titel und Watchlist-Favoriten (erst ab zwei
   Personen) und Genres. Es gibt kein Klick-Tracking. Server-Befehl `stats` zeigt dasselbe.
+- Das Protokoll selbst bleibt bei 5 Tagen. Jede Nacht (00:20) übernimmt ein Cronjob die abgeschlossenen Tage
+  als Summen je Bereich und Liste in die Collection `usage_daily` (Tag, Schlüssel, Anzahl; über die API
+  nicht lesbar). So reicht die Statistik beliebig weit zurück, ohne Rohdaten länger aufzubewahren.
 - Suchbegriffe landen nicht im Protokoll: Suche und Filmreihen-Suche laufen per POST, und die App sendet als
   Referrer nur ihre Adresse.
 

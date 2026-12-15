@@ -99,3 +99,13 @@ $app.rootCmd.addCommand(
 		}
 	})
 );
+
+// Jede Nacht: abgeschlossene Tage aus dem 5-Tage-Protokoll als anonyme Tageszahlen sichern
+cronAdd('wsww_usage_daily', '20 0 * * *', () => {
+	const admin = require(`${__hooks}/wsww_admin.js`);
+	try {
+		admin.aggregateUsage($app);
+	} catch (err) {
+		console.log('wsww_usage_daily', err);
+	}
+});

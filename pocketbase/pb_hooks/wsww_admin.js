@@ -20,6 +20,31 @@ const AREAS = [
 	['/api/collections/library', 'library']
 ];
 
+/** Anfragen angemeldeter Personen aus dem Protokoll, gezählt je Tag und Adresse (ohne Parameter, ohne Person) */
+function logCounts(app, where) {
+	const rows = arrayOf(new DynamicModel({ day: '', path: '', n: 0 }));
+	app
+		.auxDB()
+		.newQuery(
+			"SELECT substr(created, 1, 10) AS day, substr(json_extract(data,'$.url'), 1, instr(json_extract(data,'$.url') || '?', '?') - 1) AS path, count(*) AS n " +
+				"FROM _logs WHERE json_extract(data,'$.auth') = 'users' AND " +
+				where +
+				' GROUP BY day, path'
+		)
+		.all(rows);
+	return rows;
+}
+
+/** Adresse → Zähl-Schlüssel: Bereich („area:swipe“) bzw. Liste („list:studio-disney“) */
+function keysFor(path) {
+	const out = [];
+	const hit = AREAS.filter((a) => path.indexOf(a[0]) === 0)[0];
+	if (hit) out.push('area:' + hit[1]);
+	const m = /^\/api\/wsww\/lists\/([a-z0-9-]+)$/.exec(path);
+	if (m) out.push('list:' + m[1]);
+	return out;
+}
+
 /** Montag der Woche als YYYY-MM-DD */
 function weekOf(pbDate) {
 	const d = new Date(String(pbDate).replace(' ', 'T'));
@@ -29,6 +54,36 @@ function weekOf(pbDate) {
 }
 
 module.exports = {
+	/**
+	 * Abgeschlossene Tage aus dem Protokoll in Tageszahlen (usage_daily) übernehmen, bevor das
+	 * Protokoll sie nach 5 Tagen löscht. Schon übernommene Tage bleiben unverändert.
+	 */
+	aggregateUsage(app) {
+		const today = new Date().toISOString().slice(0, 10);
+		const done = {};
+		app.findRecordsByFilter('usage_daily', "id != ''", '', 0, 0).forEach((r) => (done[r.getString('day')] = true));
+		const sums = {};
+		logCounts(app, "substr(created, 1, 10) < '" + today + "'").forEach((row) => {
+			if (done[row.day]) return;
+			keysFor(String(row.path || '')).forEach((k) => {
+				const id = row.day + '|' + k;
+				sums[id] = (sums[id] || 0) + row.n;
+			});
+		});
+		const col = app.findCollectionByNameOrId('usage_daily');
+		let days = {};
+		Object.keys(sums).forEach((id) => {
+			const parts = id.split('|');
+			const r = new Record(col);
+			r.set('day', parts[0]);
+			r.set('key', parts[1]);
+			r.set('n', sums[id]);
+			app.save(r);
+			days[parts[0]] = true;
+		});
+		return Object.keys(days).sort();
+	},
+
 	/**
 	 * Anonyme Nutzungsstatistik: nur Summen, keine Namen. Alles aus vorhandenen Daten
 	 * (Bibliothek, Abstimmungen) und dem PocketBase-Protokoll der letzten Tage (ohne Personenbezug).
@@ -88,31 +143,27 @@ module.exports = {
 			.slice(0, 10)
 			.map((t) => ({ title: t.title, type: t.type, n: t.watchlist }));
 
-		// Bereiche und Listen aus dem Protokoll (Adresse ohne Parameter, ohne Person)
+		// Bereiche und Listen: gespeicherte Tageszahlen plus der laufende Tag aus dem Protokoll
 		const areas = {};
 		const lists = {};
 		let since = null;
+		const add = (k, n) => {
+			if (k.indexOf('area:') === 0) areas[k.slice(5)] = (areas[k.slice(5)] || 0) + n;
+			else if (k.indexOf('list:') === 0) lists[k.slice(5)] = (lists[k.slice(5)] || 0) + n;
+		};
 		try {
-			const rows = arrayOf(new DynamicModel({ path: '', n: 0 }));
-			app
-				.auxDB()
-				.newQuery(
-					"SELECT substr(json_extract(data,'$.url'), 1, instr(json_extract(data,'$.url') || '?', '?') - 1) AS path, count(*) AS n " +
-						"FROM _logs WHERE json_extract(data,'$.auth') = 'users' GROUP BY path"
-				)
-				.all(rows);
-			rows.forEach((row) => {
-				const path = String(row.path || '');
-				const hit = AREAS.filter((a) => path.indexOf(a[0]) === 0)[0];
-				if (hit) areas[hit[1]] = (areas[hit[1]] || 0) + row.n;
-				const m = /^\/api\/wsww\/lists\/([a-z0-9-]+)$/.exec(path);
-				if (m) lists[m[1]] = (lists[m[1]] || 0) + row.n;
+			this.aggregateUsage(app);
+			app.findRecordsByFilter('usage_daily', "id != ''", 'day', 0, 0).forEach((r) => {
+				add(r.getString('key'), r.getInt('n'));
+				if (!since || r.getString('day') < since) since = r.getString('day');
 			});
-			const first = arrayOf(new DynamicModel({ created: '' }));
-			app.auxDB().newQuery('SELECT min(created) AS created FROM _logs').all(first);
-			since = first.length ? first[0].created : null;
+			const today = new Date().toISOString().slice(0, 10);
+			logCounts(app, "substr(created, 1, 10) >= '" + today + "'").forEach((row) => {
+				keysFor(String(row.path || '')).forEach((k) => add(k, row.n));
+				if (!since) since = today;
+			});
 		} catch (err) {
-			console.log('wsww stats logs', err);
+			console.log('wsww stats usage', err);
 		}
 		let listNames = {};
 		try {
