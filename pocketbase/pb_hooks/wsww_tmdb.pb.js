@@ -1,18 +1,19 @@
 /// <reference path="../pb_data/types.d.ts" />
 // Issue #3: TMDB-Proxy. Nur für angemeldete Personen; der TMDB-Schlüssel verlässt nie den Server.
 
-// GET /api/wsww/tmdb/search?q=…&lang=de|en&page=1
+// POST /api/wsww/tmdb/search  Body: { q, lang: de|en, page }
+// POST statt GET: Suchbegriffe stehen so nicht in der Adresse und damit nicht im Server-Protokoll
 routerAdd(
-	'GET',
+	'POST',
 	'/api/wsww/tmdb/search',
 	(e) => {
 		const tmdb = require(`${__hooks}/wsww_tmdb.js`);
-		const query = e.request.url.query();
-		const q = String(query.get('q') || '').trim();
+		const body = e.requestInfo().body || {};
+		const q = String(body.q || '').trim();
 		if (q.length < 1) return e.json(200, { page: 1, totalPages: 0, results: [] });
 		if (q.length > 100) throw new BadRequestError('query_too_long');
-		const page = Math.max(1, Math.min(20, Number(query.get('page')) || 1));
-		return e.json(200, tmdb.search(q, query.get('lang'), page));
+		const page = Math.max(1, Math.min(20, Number(body.page) || 1));
+		return e.json(200, tmdb.search(q, String(body.lang || ''), page));
 	},
 	$apis.requireAuth('users')
 );

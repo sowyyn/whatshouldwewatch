@@ -250,6 +250,12 @@ Filter:
 - Zeigt Zahlen auf einen Blick, alle Personen und offene Einladungen.
 - Ein Admin kann für eine Person einen neuen Anmeldelink erzeugen, eine Person entfernen
   (ihre Gruppen gehen an ein anderes Mitglied) und Einladungen zurückziehen.
+- **Nutzung (anonym):** nur Summen über alle, ohne Namen. Gesehen/bewertet/Watchlist, neu eingetragene Titel
+  und aktive Personen pro Woche (8 Wochen), meistgenutzte Bereiche und Listen (aus dem 5-Tage-Protokoll von
+  PocketBase, das keine Person kennt), von den meisten gesehene Titel und Watchlist-Favoriten (erst ab zwei
+  Personen) und Genres. Es gibt kein Klick-Tracking. Server-Befehl `stats` zeigt dasselbe.
+- Suchbegriffe landen nicht im Protokoll: Suche und Filmreihen-Suche laufen per POST, und die App sendet als
+  Referrer nur ihre Adresse.
 
 ### 3.13 Listen zum Stöbern
 

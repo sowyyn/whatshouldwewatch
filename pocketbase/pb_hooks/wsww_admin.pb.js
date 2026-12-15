@@ -13,6 +13,18 @@ routerAdd(
 	$apis.requireAuth('users')
 );
 
+// GET /api/wsww/admin/stats  →  anonyme Nutzungsstatistik (nur Summen)
+routerAdd(
+	'GET',
+	'/api/wsww/admin/stats',
+	(e) => {
+		const admin = require(`${__hooks}/wsww_admin.js`);
+		admin.requireAdmin(e);
+		return e.json(200, admin.stats($app));
+	},
+	$apis.requireAuth('users')
+);
+
 // POST /api/wsww/admin/users/{id}/login-key  →  { key }  (der alte Link wird ungültig)
 routerAdd(
 	'POST',
@@ -72,6 +84,18 @@ $app.rootCmd.addCommand(
 			matches[0].set('admin', true);
 			$app.save(matches[0]);
 			console.log(`${name} ist jetzt Admin.`);
+		}
+	})
+);
+
+// Befehl: stats  – die anonyme Nutzungsstatistik als JSON (wie im Admin-Bereich)
+$app.rootCmd.addCommand(
+	new Command({
+		use: 'stats',
+		short: 'Zeigt die anonyme Nutzungsstatistik',
+		run: () => {
+			const admin = require(`${__hooks}/wsww_admin.js`);
+			console.log(JSON.stringify(admin.stats($app), null, 1));
 		}
 	})
 );

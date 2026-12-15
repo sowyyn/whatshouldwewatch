@@ -104,8 +104,10 @@ export function titleHref(item: Pick<TitleSummary, 'type' | 'id'>): string {
 }
 
 export function searchTitles(q: string, page = 1, signal?: AbortSignal): Promise<SearchPage> {
+	// POST: der Suchbegriff steht so nicht in der Adresse (und nicht im Server-Protokoll)
 	return pb.send<SearchPage>('/api/wsww/tmdb/search', {
-		query: { q, page, lang: i18n.locale },
+		method: 'POST',
+		body: { q, page, lang: i18n.locale },
 		requestKey: null,
 		signal
 	});
@@ -283,5 +285,5 @@ export function getListPage(key: string, page: number, sort: ListSort, decades: 
 }
 
 export function searchCollections(q: string, signal?: AbortSignal): Promise<{ results: { key: string; title: string; poster: string | null }[] }> {
-	return pb.send('/api/wsww/collections', { query: { q, lang: i18n.locale }, requestKey: null, signal });
+	return pb.send('/api/wsww/collections', { method: 'POST', body: { q, lang: i18n.locale }, requestKey: null, signal });
 }

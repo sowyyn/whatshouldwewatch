@@ -7,6 +7,7 @@
 	import LinkShare from '#lib/components/LinkShare.svelte';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import AdminStats from '#lib/components/AdminStats.svelte';
 
 	let data = $state<AdminOverview | null>(null);
 	let error = $state<string | null>(null);
@@ -89,6 +90,8 @@
 				<div><dt>{t('admin.statLibrary')}</dt><dd>{data.stats.library}</dd></div>
 				<div><dt>{t('admin.statPolls')}</dt><dd>{data.stats.polls}</dd></div>
 			</dl>
+
+			<AdminStats />
 
 			<section class="panel" aria-labelledby="people-h">
 				<h2 id="people-h">{t('admin.people')}</h2>

@@ -26,16 +26,18 @@ routerAdd(
 	$apis.requireAuth('users')
 );
 
-// GET /api/wsww/collections?q=…&lang=de  →  { results: [{ key, title, poster }] }
+// POST /api/wsww/collections  Body: { q, lang }  →  { results: [{ key, title, poster }] }
+// POST statt GET: Suchbegriffe landen nicht im Server-Protokoll
 routerAdd(
-	'GET',
+	'POST',
 	'/api/wsww/collections',
 	(e) => {
 		const lists = require(`${__hooks}/wsww_lists.js`);
-		const q = String(e.request.url.query().get('q') || '').trim();
+		const body = e.requestInfo().body || {};
+		const q = String(body.q || '').trim();
 		if (!q) return e.json(200, { results: [] });
 		if (q.length > 100) throw new BadRequestError('query_too_long');
-		return e.json(200, lists.searchCollections(q, e.request.url.query().get('lang')));
+		return e.json(200, lists.searchCollections(q, String(body.lang || '')));
 	},
 	$apis.requireAuth('users')
 );

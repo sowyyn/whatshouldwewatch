@@ -8,6 +8,18 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.1.0 – 15. Dezember 2026
+
+**Neu**
+
+- **Nutzungsstatistik im Admin-Bereich**, anonym und nur mit Summen: Einträge und aktive Personen pro Woche,
+  meistgenutzte Bereiche und Listen, beliebteste Titel und Genres. Kein Klick-Tracking, nichts Neues gespeichert.
+
+**Datenschutz**
+
+- Suchbegriffe landen nicht mehr im Server-Protokoll (Suche per POST, Referrer nur noch als Adresse der App).
+- Die Über-Seite erklärt, was gespeichert wird und was nicht.
+
 ## 2.0.0 – 15. Dezember 2026
 
 Die große Ausbaustufe nach dem ersten Testen mit Freunden.

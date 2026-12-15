@@ -38,7 +38,8 @@ routerUse((e) => {
 				"frame-ancestors 'none'"
 			].join('; ')
 		);
-		h.set('Referrer-Policy', 'same-origin');
+		// nur die Adresse der App, nie Pfad oder Suchbegriffe (auch nicht im eigenen Server-Protokoll)
+		h.set('Referrer-Policy', 'strict-origin');
 		h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 	}
 	return e.next();

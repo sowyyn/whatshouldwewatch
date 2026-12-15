@@ -43,3 +43,19 @@ export function removeUser(userId: string): Promise<void> {
 export function revokeInvite(inviteId: string): Promise<void> {
 	return pb.send(`/api/wsww/admin/invites/${inviteId}`, { method: 'DELETE' });
 }
+
+/** Anonyme Nutzungsstatistik: nur Summen, keine Namen */
+export interface AdminStats {
+	totals: { users: number; groups: number; seen: number; rated: number; watchlist: number; polls: number; watched: number };
+	weeks: { week: string; added: number; rated: number; active: number }[];
+	areas: { key: string; n: number }[];
+	lists: { key: string; title: string; n: number }[];
+	logsSince: string | null;
+	topSeen: { title: string; type: 'movie' | 'tv'; n: number; avg: number | null }[];
+	topWatchlist: { title: string; type: 'movie' | 'tv'; n: number }[];
+	genres: { key: string; n: number }[];
+}
+
+export function getStats(): Promise<AdminStats> {
+	return pb.send('/api/wsww/admin/stats', { requestKey: null });
+}
