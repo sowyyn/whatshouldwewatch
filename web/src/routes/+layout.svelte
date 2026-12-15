@@ -22,8 +22,13 @@
 	const signedIn = $derived(auth.user !== null);
 
 	onMount(async () => {
-		await auth.restore();
-		ready = true;
+		try {
+			await auth.restore();
+		} finally {
+			ready = true;
+			// Startbild aus app.html ausblenden, sobald die erste Seite steht
+			window.wsswHideSplash?.();
+		}
 	});
 
 	// Zurück-Taste: wieder an die Stelle scrollen, an der man die Seite verlassen hat.

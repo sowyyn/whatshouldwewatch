@@ -5,6 +5,10 @@ declare global {
 	const __APP_VERSION__: string;
 	/** Tag des Builds, YYYY-MM-DD */
 	const __BUILD_DATE__: string;
+	interface Window {
+		/** Startbild ausblenden (app.html); now = sofort statt nach der Mindestzeit */
+		wsswHideSplash?: (now?: boolean) => void;
+	}
 	namespace App {
 		// interface Error {}
 		// interface Locals {}

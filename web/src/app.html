@@ -11,8 +11,143 @@
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon.svg" />
 		<link rel="preload" href="%sveltekit.assets%/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin />
 		%sveltekit.head%
+		<style>
+			/* Startbild „Licht aus, Leinwand an“: steht schon vor dem App-Code und überbrückt dessen Ladezeit */
+			html {
+				background: #140a0e;
+			}
+			@font-face {
+				font-family: 'WSWW Splash';
+				font-weight: 100 900;
+				font-display: block;
+				src: url('%sveltekit.assets%/fonts/big-shoulders-display-latin.woff2') format('woff2');
+			}
+			#splash {
+				position: fixed;
+				inset: 0;
+				z-index: 1000;
+				display: grid;
+				place-items: center;
+				background: #140a0e;
+				cursor: pointer;
+				/* ohne JavaScript verschwindet es von selbst */
+				animation: splash-gone 0.3s ease-in 2.6s forwards;
+			}
+			#splash.out {
+				opacity: 0;
+				transition: opacity 0.28s ease-in;
+				pointer-events: none;
+			}
+			#splash .stage {
+				position: relative;
+				display: grid;
+				justify-items: center;
+			}
+			/* Lichtwurf der Leinwand: der einzige Schein, derselbe wie in der App */
+			#splash .throw {
+				position: absolute;
+				top: 70%;
+				left: 50%;
+				width: min(130vw, 760px);
+				height: 360px;
+				transform: translateX(-50%);
+				background: radial-gradient(70% 70% at 50% 0%, rgba(240, 166, 74, 0.22), rgba(240, 166, 74, 0.07) 45%, transparent 75%);
+				opacity: 0;
+				animation: splash-throw 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+			}
+			#splash .mark {
+				position: relative;
+				margin: 0;
+				font: 800 clamp(46px, 14vw, 96px) / 0.88 'WSWW Splash', system-ui, sans-serif;
+				letter-spacing: 0.005em;
+				text-transform: uppercase;
+				text-align: center;
+				color: #f4efe8;
+				/* die Leinwand öffnet sich aus einer schmalen Lichtlinie, das Bild wird scharf */
+				clip-path: inset(50% 0 50% 0);
+				filter: blur(6px);
+				animation: splash-open 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+			}
+			#splash .mark span {
+				animation: splash-we 0.25s ease-out 0.52s forwards;
+			}
+			@keyframes splash-open {
+				to {
+					clip-path: inset(0 0 0 0);
+					filter: blur(0);
+				}
+			}
+			@keyframes splash-we {
+				to {
+					color: #f0a64a;
+				}
+			}
+			@keyframes splash-throw {
+				to {
+					opacity: 1;
+				}
+			}
+			@keyframes splash-gone {
+				to {
+					opacity: 0;
+					visibility: hidden;
+				}
+			}
+			@media (prefers-reduced-motion: reduce) {
+				#splash .mark {
+					clip-path: none;
+					filter: none;
+					opacity: 0;
+					animation: splash-throw 0.2s ease-out forwards;
+				}
+				#splash .mark span {
+					color: #f0a64a;
+					animation: none;
+				}
+				#splash .throw {
+					animation-duration: 0.2s;
+					animation-delay: 0s;
+				}
+				#splash.out {
+					transition-duration: 0.15s;
+				}
+			}
+		</style>
 	</head>
 	<body data-sveltekit-preload-data="hover">
+		<div id="splash" aria-hidden="true">
+			<div class="stage">
+				<div class="throw"></div>
+				<p class="mark">What Should<br /><span>We</span> Watch?</p>
+			</div>
+		</div>
+		<script>
+			// Einmal pro App-Start (Sitzung); die App ruft wsswHideSplash(), sobald sie bereit ist. Antippen überspringt.
+			(function () {
+				var s = document.getElementById('splash');
+				var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				var gone = false;
+				try {
+					if (sessionStorage.getItem('wsww.splash')) {
+						s.remove();
+						gone = true;
+					} else sessionStorage.setItem('wsww.splash', '1');
+				} catch (e) {}
+				window.wsswHideSplash = function (now) {
+					if (gone) return;
+					var wait = now ? 0 : Math.max(0, (reduce ? 300 : 950) - performance.now());
+					setTimeout(function () {
+						if (gone) return;
+						gone = true;
+						s.classList.add('out');
+						setTimeout(function () {
+							s.remove();
+						}, 320);
+					}, wait);
+				};
+				if (!gone) s.addEventListener('click', function () { window.wsswHideSplash(true); });
+			})();
+		</script>
 		<div style="display: contents">%sveltekit.body%</div>
 	</body>
 </html>

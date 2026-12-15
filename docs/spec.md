@@ -238,6 +238,13 @@ Filter:
 - Sie stehen im eigenen Profil und auf der Profilseite, die Gruppenmitglieder sehen.
 - Sie zählen bei den persönlichen Empfehlungen und den Gruppenvorschlägen besonders viel.
 
+### 3.11b Startbild
+
+- Beim ersten Öffnen pro Sitzung zeigt `web/src/app.html` das Logo als Kinoleinwand, die sich aus einer Lichtlinie
+  öffnet; „WE“ wird bernsteinfarben, darunter der Lichtwurf. Es steht schon vor dem App-Code und verschwindet, sobald
+  die erste Seite bereit ist (mindestens ca. 0,95 s, ohne JavaScript nach 2,6 s). Antippen überspringt;
+  bei `prefers-reduced-motion` nur eine kurze Einblendung.
+
 ### 3.11a Version
 
 - Die Über-Seite zeigt Versionsnummer und Build-Datum und verlinkt auf `CHANGELOG.md`.

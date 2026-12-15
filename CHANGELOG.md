@@ -8,6 +8,14 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.3.0 – 16. Dezember 2026
+
+**Neu**
+
+- **Startbild „Licht aus, Leinwand an“:** Beim Öffnen der App öffnet sich das Logo wie eine Kinoleinwand aus einer
+  Lichtlinie, „WE“ leuchtet bernsteinfarben auf, darunter der Lichtschein. Einmal pro App-Start, höchstens etwa eine
+  Sekunde, überbrückt nur die Ladezeit; Antippen überspringt es. Mit „Bewegung reduzieren“ nur eine kurze Einblendung.
+
 ## 2.2.2 – 16. Dezember 2026
 
 **Sicherheit**
