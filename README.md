@@ -122,6 +122,8 @@ Alle laufen im Container (`docker exec <container> /pb/pocketbase …`):
 | `recs "Name" [trash]` | Empfehlungen einer Person mit Punkten und Quellen (Fehlersuche) |
 | `gsugg "Gruppe" [movie\|tv] [genre]` | Vorschläge einer Gruppe (Fehlersuche) |
 | `lists-check [liste] [jahrzehnte]` | Listen gegen TMDB prüfen |
+| `stats` | Anonyme Nutzungsstatistik als JSON |
+| `secure-admin` | Superuser nur aus Heimnetz/Tailnet, Rate-Limits für Anmeldung und Einladungen (danach Neustart) |
 
 ## Eigener Betrieb
 

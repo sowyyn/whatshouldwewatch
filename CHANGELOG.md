@@ -8,6 +8,16 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.2.2 – 16. Dezember 2026
+
+**Sicherheit**
+
+- Die Sperre des Adminbereichs ließ sich umgehen: Über die interne ID der Superuser-Sammlung oder eine andere
+  Groß-/Kleinschreibung war die Superuser-Anmeldung von außen erreichbar (Passwort raten möglich, Zugriff gab es
+  keinen). Jetzt in drei Ebenen gesperrt und von außen getestet.
+- Rate-Limits für Anmeldung und Einladungen eingeschaltet.
+- Einladungen werden per POST geprüft: das Einladungs-Token landet nicht mehr im Server-Protokoll.
+
 ## 2.2.1 – 15. Dezember 2026
 
 **Behoben**

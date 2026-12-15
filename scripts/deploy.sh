@@ -48,5 +48,5 @@ echo "▸ Prüfen"
 curl -sf http://127.0.0.1:$PORT/api/health >/dev/null || { echo '  FEHLER: Server antwortet nicht'; exit 1; }; echo '  Server: ok'
 curl -sf -o /dev/null http://127.0.0.1:$PORT/ || { echo '  FEHLER: App nicht erreichbar'; exit 1; }; echo '  App: ok'
 curl -sf -o /dev/null http://127.0.0.1:$PORT/suche || { echo '  FEHLER: Unterseiten nicht erreichbar'; exit 1; }; echo '  Unterseiten: ok'
-curl -s 'http://127.0.0.1:$PORT/api/wsww/invites/info?token=deploycheck' | grep -q '\"valid\"' || { echo '  FEHLER: API antwortet nicht wie erwartet'; exit 1; }; echo '  API: ok'"
+curl -s -X POST -H 'Content-Type: application/json' -d '{\"token\":\"deploycheck\"}' http://127.0.0.1:$PORT/api/wsww/invites/info | grep -q '\"valid\"' || { echo '  FEHLER: API antwortet nicht wie erwartet'; exit 1; }; echo '  API: ok'"
 echo "✓ Fertig"

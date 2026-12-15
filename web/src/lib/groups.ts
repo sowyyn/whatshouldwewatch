@@ -83,7 +83,7 @@ export interface InviteInfo {
 }
 
 export function inviteInfo(token: string): Promise<InviteInfo> {
-	return pb.send('/api/wsww/invites/info', { query: { token }, requestKey: null });
+	return pb.send('/api/wsww/invites/info', { method: 'POST', body: { token }, requestKey: null });
 }
 
 export function joinGroup(token: string): Promise<{ group: { id: string; name: string } }> {

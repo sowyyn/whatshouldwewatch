@@ -63,6 +63,19 @@ module.exports = {
 		return invite;
 	},
 
+	/**
+	 * Kommt die Anfrage aus dem Heimnetz bzw. Tailnet und nicht über die öffentliche Adresse?
+	 * Hinter Tailscale Funnel kommen Anfragen über das Docker-Netz (172.x) und mit einem *.ts.net-Host an;
+	 * Anfragen aus dem Heimnetz behalten ihre 192.168.x-Adresse, direkte Tailnet-Anfragen ihre 100.x/fd7a:-Adresse.
+	 */
+	fromInside(e) {
+		const ip = String(e.remoteIP() || '').toLowerCase();
+		const host = String((e.request && e.request.host) || '').toLowerCase();
+		const inside =
+			/^192\.168\./.test(ip) || /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip) || /^fd7a:115c:a1e0:/.test(ip);
+		return inside && !/\.ts\.net(:\d+)?$/.test(host);
+	},
+
 	/** Ist die Person Mitglied der Gruppe? */
 	isMember(app, groupId, userId) {
 		try {

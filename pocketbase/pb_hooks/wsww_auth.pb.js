@@ -74,11 +74,12 @@ routerAdd(
 	$apis.requireAuth('users', '_superusers')
 );
 
-// Infos zu einer Einladung für die Einladungsseite (ohne Anmeldung).  GET ?token=…
+// Infos zu einer Einladung für die Einladungsseite (ohne Anmeldung).  POST { token }
 // →  { valid, reason?, group?: { id, name }, inviter? }
-routerAdd('GET', '/api/wsww/invites/info', (e) => {
+// POST statt GET: das Token steht so nicht in der Adresse und damit nicht im Server-Protokoll
+routerAdd('POST', '/api/wsww/invites/info', (e) => {
 	const u = require(`${__hooks}/wsww_utils.js`);
-	const token = String(e.request.url.query().get('token') || '');
+	const token = String((e.requestInfo().body || {}).token || '');
 	if (!token) return e.json(200, { valid: false, reason: 'invite_missing' });
 	let invite;
 	try {

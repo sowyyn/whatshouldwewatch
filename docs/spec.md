@@ -373,7 +373,14 @@ Eigener Server (Docker)
   wenn ihr Absender die Gruppe verlässt.
 - **Header:** Content-Security-Policy (nur eigene Skripte, Bilder nur von TMDB), `Referrer-Policy: same-origin`,
   `frame-ancestors 'none'`. `robots.txt` sperrt Suchmaschinen aus.
-- **Adminbereich:** nur aus dem Heimnetz bzw. Tailnet (`pb_hooks/wsww_security.pb.js`).
+- **Adminbereich:** nur aus dem Heimnetz bzw. Tailnet, in drei Ebenen (`pb_hooks/wsww_security.pb.js`):
+  ein Router-Filter für `/_/` und die Superuser-Collection (auch über ihre interne ID `pbc_…` und in jeder
+  Groß-/Kleinschreibung), Hooks direkt an Superuser-Anmeldung, Passwort-Reset und Einmalcodes, und die
+  PocketBase-Einstellung `superuserIPs` (Heimnetz, Tailnet) für angemeldete Superuser-Anfragen.
+- **Rate-Limits** nur für Anmeldungen (`*:auth`), `/api/wsww/login`, Einladung einlösen und prüfen. Hinter Funnel
+  teilen sich alle eine IP, deshalb keine allgemeinen Limits. Server-Befehl `secure-admin` setzt beides.
+- **Keine Geheimnisse in Adressen:** Einladungen werden per POST geprüft und eingelöst, Anmeldeschlüssel per POST
+  getauscht; in Links stehen sie nur im Fragment (`#`), das nie an den Server geht.
 - **Geheimnisse** (TMDB-, OMDb-Schlüssel, Serverzugang, Backup-Passphrase) liegen nur auf dem Server bzw.
   in nicht versionierten Dateien (`.env`, `scripts/deploy.env`, `backup.env`).
 
