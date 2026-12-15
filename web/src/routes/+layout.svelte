@@ -26,8 +26,10 @@
 			await auth.restore();
 		} finally {
 			ready = true;
-			// Startbild aus app.html ausblenden, sobald die erste Seite steht
-			window.wsswHideSplash?.();
+			// Startbild aus app.html ausblenden, sobald die erste Seite steht. Die Startseite meldet sich selbst,
+			// wenn ihre Daten da sind (sonst flackern die Abschnitte nacheinander herein); Sicherheitsnetz nach 3 s.
+			if (page.url.pathname !== '/' || !auth.user) window.wsswHideSplash?.();
+			setTimeout(() => window.wsswHideSplash?.(), 3000);
 		}
 	});
 

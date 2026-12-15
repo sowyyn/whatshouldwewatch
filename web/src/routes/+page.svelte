@@ -24,17 +24,30 @@
 	// ein paar Listen zum Stöbern als Einstieg
 	const FEATURED = ['top-movies', 'top-series', 'studio-disney', 'studio-marvel', 'top-action-movie', 'top-anime-tv', 'collection-1241', 'theme-christmas', 'trash', 'network-netflix'];
 	let featured = $state<ListRef[]>([]);
+	// Die Startseite erscheint erst, wenn ihre Daten da sind (höchstens 2,5 s), und dann in einem Zug –
+	// sonst springen Empfehlungen, Listen und Abstimmungen nacheinander ins Bild
+	let listsDone = $state(false);
+	let recsDone = $state(false);
+	let pollsDone = $state(false);
+	let timedOut = $state(false);
+	const homeReady = $derived(timedOut || (listsDone && recsDone && pollsDone && library.loaded));
+	$effect(() => {
+		if (homeReady) window.wsswHideSplash?.();
+	});
 	onMount(() => {
+		const timer = setTimeout(() => (timedOut = true), 2500);
 		checkServer();
 		getLists()
 			.then((r) => {
 				const all = r.groups.flatMap((g) => g.lists);
 				featured = FEATURED.map((k) => all.find((l) => l.key === k)).filter((l): l is ListRef => !!l);
 			})
-			.catch(() => (featured = []));
+			.catch(() => (featured = []))
+			.finally(() => (listsDone = true));
 		getRecommendations()
 			.then((r) => (recs = r))
-			.catch(() => (recs = null));
+			.catch(() => (recs = null))
+			.finally(() => (recsDone = true));
 		// laufende Abstimmungen aus allen eigenen Gruppen
 		listGroups()
 			.then((groups) =>
@@ -45,7 +58,9 @@
 				)
 			)
 			.then((lists) => (openPolls = lists.flat()))
-			.catch(() => (openPolls = []));
+			.catch(() => (openPolls = []))
+			.finally(() => (pollsDone = true));
+		return () => clearTimeout(timer);
 	});
 	let openPolls = $state<(PollSummary & { groupName: string })[]>([]);
 
@@ -63,6 +78,7 @@
 	});
 </script>
 
+<div class="home" class:shown={homeReady}>
 <section class="theatre">
 	<div class="screen">
 		<h1 class="display">{t('home.greeting', { name: auth.user?.name ?? '' })}</h1>
@@ -175,8 +191,22 @@
 		</ul>
 	</section>
 {/if}
+</div>
 
 <style>
+	/* sanft einblenden, wenn alles da ist (statt Abschnitt für Abschnitt) */
+	.home {
+		opacity: 0;
+	}
+	.home.shown {
+		opacity: 1;
+		transition: opacity 0.5s var(--ease-out);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.home.shown {
+			transition-duration: 0.15s;
+		}
+	}
 	.theatre {
 		position: relative;
 		padding: 4px var(--gutter) 0;

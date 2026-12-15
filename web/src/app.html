@@ -30,12 +30,13 @@
 				place-items: center;
 				background: #140a0e;
 				cursor: pointer;
-				/* ohne JavaScript verschwindet es von selbst */
-				animation: splash-gone 0.3s ease-in 2.6s forwards;
+				/* ohne JavaScript verschwindet es von selbst (nach den 3 s Sicherheitsnetz der App) */
+				animation: splash-gone 0.5s ease-in 4s forwards;
 			}
+			/* weich in die fertige Seite überblenden */
 			#splash.out {
 				opacity: 0;
-				transition: opacity 0.28s ease-in;
+				transition: opacity 0.55s cubic-bezier(0.4, 0, 0.2, 1);
 				pointer-events: none;
 			}
 			#splash .stage {
@@ -109,7 +110,7 @@
 					animation-delay: 0s;
 				}
 				#splash.out {
-					transition-duration: 0.15s;
+					transition-duration: 0.2s;
 				}
 			}
 		</style>
@@ -142,7 +143,7 @@
 						s.classList.add('out');
 						setTimeout(function () {
 							s.remove();
-						}, 320);
+						}, 600);
 					}, wait);
 				};
 				if (!gone) s.addEventListener('click', function () { window.wsswHideSplash(true); });

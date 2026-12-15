@@ -242,7 +242,8 @@ Filter:
 
 - Beim ersten Öffnen pro Sitzung zeigt `web/src/app.html` das Logo als Kinoleinwand, die sich aus einer Lichtlinie
   öffnet; „WE“ wird bernsteinfarben, darunter der Lichtwurf. Es steht schon vor dem App-Code und verschwindet, sobald
-  die erste Seite bereit ist (mindestens ca. 0,95 s, ohne JavaScript nach 2,6 s). Antippen überspringt;
+  die erste Seite bereit ist (mindestens ca. 0,95 s; die Startseite wartet auf ihre Daten, höchstens 2,5 s, und
+  blendet dann als Ganzes ein; Sicherheitsnetz 3 s, ohne JavaScript nach 4 s). Antippen überspringt;
   bei `prefers-reduced-motion` nur eine kurze Einblendung.
 
 ### 3.11a Version

@@ -8,6 +8,14 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.3.1 – 16. Dezember 2026
+
+**Verbessert**
+
+- Kein Flackern mehr nach dem Startbild: Die Startseite wartet auf ihre Daten (höchstens 2,5 s) und erscheint dann
+  in einem Zug, statt Empfehlungen, Listen und Abstimmungen nacheinander hereinspringen zu lassen. Das Startbild
+  blendet weicher in die fertige Seite über.
+
 ## 2.3.0 – 16. Dezember 2026
 
 **Neu**
