@@ -30,6 +30,11 @@
 	--amber-hover: #f6b866;
 	--amber-ink: #2a1606;
 	--amber-rgb: 240 166 74; /* dieselbe Farbe für Lichtwurf und Schatten; die Akzentfarbe (lib/accent.ts) setzt alle vier */
+	/* Leinwand: der beleuchtete Bildschirm oben auf Startseite, Titelseite, Abstimmung und Willkommen.
+	   Aus der Akzentfarbe gemischt, damit er mit jeder gewählten Farbe mitleuchtet. */
+	--stage-top: color-mix(in oklab, var(--amber) 34%, #140a0e);
+	--stage-mid: color-mix(in oklab, var(--amber) 15%, #140a0e);
+	--stage-low: color-mix(in oklab, var(--amber) 5%, #140a0e);
 
 	/* Schrift */
 	--font-display: 'Big Shoulders Display', system-ui, sans-serif;

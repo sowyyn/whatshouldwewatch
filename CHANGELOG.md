@@ -8,6 +8,13 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.5.3 – 16. Dezember 2026
+
+**Behoben**
+
+- Akzentfarbe: Die große „Leinwand“ oben (Startseite, Titelseite, Abstimmung, Willkommen) blieb orange-braun.
+  Ihr Verlauf wird jetzt aus der gewählten Farbe gemischt (`--stage-top/-mid/-low` in global.css).
+
 ## 2.5.2 – 16. Dezember 2026
 
 **Verbessert**

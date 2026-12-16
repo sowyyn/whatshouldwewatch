@@ -219,7 +219,7 @@
 		overflow: hidden;
 		display: flex;
 		align-items: flex-end;
-		background: linear-gradient(180deg, #4a2a14 0%, #2a160e 60%, #1a0d0b 100%);
+		background: linear-gradient(180deg, color-mix(in oklab, var(--stage-top) 70%, #140a0e) 0%, color-mix(in oklab, var(--stage-mid) 70%, #140a0e) 60%, var(--stage-low) 100%);
 		box-shadow:
 			0 46px 60px -44px rgb(var(--amber-rgb) / 0.55),
 			0 12px 30px -12px rgba(0, 0, 0, 0.6);
