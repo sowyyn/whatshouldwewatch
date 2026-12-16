@@ -53,7 +53,7 @@
 				background: #140a0e;
 				cursor: pointer;
 				/* ohne JavaScript verschwindet es von selbst (nach den 3 s Sicherheitsnetz der App) */
-				animation: splash-gone 0.5s ease-in 4s forwards;
+				animation: splash-gone 0.5s ease-in 5s forwards;
 			}
 			#splash .stage {
 				position: relative;
@@ -299,7 +299,8 @@
 				var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 				var gone = false;
 				// Variante auslosen: nie zweimal hintereinander dieselbe; „Bewegung reduzieren“ → immer die ruhige
-				var min = { a: 950, b: 1150, c: 1150, d: 1100, e: 800 };
+				// Mindestzeit ab Seitenstart: Animation plus gut eine halbe Sekunde, um den Titel in Ruhe zu lesen
+				var min = { a: 1700, b: 1900, c: 1900, d: 1850, e: 1500 };
 				var v = 'e';
 				try {
 					if (sessionStorage.getItem('wsww.splash')) {
@@ -316,7 +317,7 @@
 				if (!gone) s.classList.add('v-' + v);
 				window.wsswHideSplash = function (now) {
 					if (gone) return;
-					var wait = now ? 0 : Math.max(0, (reduce ? 300 : min[v]) - performance.now());
+					var wait = now ? 0 : Math.max(0, (reduce ? 1200 : min[v]) - performance.now());
 					// erst ausblenden, wenn die Schriften geladen sind (sonst springt das Logo im Kopf kurz um), höchstens 800 ms warten
 					var fonts = now || !document.fonts ? Promise.resolve() : Promise.race([Promise.all([document.fonts.load('800 24px "Big Shoulders Display"'), document.fonts.ready]), new Promise(function (r) { setTimeout(r, 800); })]);
 					fonts.then(function () { setTimeout(function () {
@@ -324,7 +325,7 @@
 						gone = true;
 						s.classList.add('out');
 						// eigene Überblendung im Hauptthread: kann nicht „zurückspringen“
-						var dur = reduce ? 200 : 550;
+						var dur = reduce ? 300 : 800;
 						var t0 = performance.now();
 						var step = function (t) {
 							var k = Math.max(0, Math.min(1, (t - t0) / dur));

@@ -247,8 +247,8 @@ Filter:
   (Leinwand, Projektor, Vorhang, Wort für Wort, Ruhig; nie zweimal dieselbe hintereinander, gemerkt in
   `localStorage['wsww.splashLast']`); „WE“ endet in der Akzentfarbe, darunter der Lichtwurf. Das Ausblenden steuert
   das Skript per `requestAnimationFrame` (ein CSS-Übergang ließ Firefox am Ende kurz das volle Bild zeigen). Es steht schon vor dem App-Code und verschwindet, sobald
-  die erste Seite bereit ist (mindestens ca. 0,95 s; die Startseite wartet auf ihre Daten, höchstens 2,5 s, und
-  blendet dann als Ganzes ein; Sicherheitsnetz 3 s, ohne JavaScript nach 4 s). Antippen überspringt;
+  die erste Seite bereit ist (mindestens ca. 1,5–1,9 s je nach Variante, Überblendung 0,8 s; die Startseite wartet auf ihre Daten, höchstens 2,5 s, und
+  blendet dann als Ganzes ein; Sicherheitsnetz 3 s, ohne JavaScript nach 5 s). Antippen überspringt;
   bei `prefers-reduced-motion` nur eine kurze Einblendung.
 
 ### 3.11a Version

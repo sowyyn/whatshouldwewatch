@@ -200,7 +200,7 @@
 	}
 	.home.shown {
 		opacity: 1;
-		transition: opacity 0.5s var(--ease-out);
+		transition: opacity 0.8s var(--ease-out);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.home.shown {

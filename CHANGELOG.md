@@ -8,6 +8,13 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.5.2 – 16. Dezember 2026
+
+**Verbessert**
+
+- Das Startbild bleibt länger stehen (je nach Variante etwa 1,5–1,9 Sekunden), damit man den Titel in Ruhe lesen
+  kann, und blendet langsamer in die Startseite über (0,8 statt 0,55 Sekunden).
+
 ## 2.5.1 – 16. Dezember 2026
 
 **Behoben**
