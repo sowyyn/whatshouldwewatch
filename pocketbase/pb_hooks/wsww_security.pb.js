@@ -52,6 +52,10 @@ routerUse((e) => {
 		// nur die Adresse der App, nie Pfad oder Suchbegriffe (auch nicht im eigenen Server-Protokoll)
 		h.set('Referrer-Policy', 'strict-origin');
 		h.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+		// Zwischenspeichern: Dateien mit Hash im Namen (/_app/immutable/) dürfen ewig bleiben; alles andere
+		// (index.html, Service Worker, Icons) immer neu prüfen – sonst zeigt ein Browser nach einem Update noch
+		// stundenlang die alte App (ohne Angabe raten Browser die Haltbarkeit selbst)
+		h.set('Cache-Control', path.indexOf('/_app/immutable/') === 0 ? 'public, max-age=31536000, immutable' : 'no-cache');
 	}
 	return e.next();
 });

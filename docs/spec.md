@@ -384,6 +384,7 @@ Eigener Server (Docker)
   Poster und Jahr von Abstimmungsoptionen kommen vom Server, nicht aus der Anfrage. „Haben wir geschaut“
   ändern danach nur, wer es eingetragen oder die Abstimmung gestartet hat. Gruppen-Einladungen verfallen,
   wenn ihr Absender die Gruppe verlässt.
+- **Zwischenspeichern:** `/_app/immutable/…` dauerhaft (`immutable`), alles andere `no-cache`, damit Updates sofort ankommen.
 - **Header:** Content-Security-Policy (nur eigene Skripte, Bilder nur von TMDB), `Referrer-Policy: same-origin`,
   `frame-ancestors 'none'`. `robots.txt` sperrt Suchmaschinen aus.
 - **Adminbereich:** nur aus dem Heimnetz bzw. Tailnet, in drei Ebenen (`pb_hooks/wsww_security.pb.js`):

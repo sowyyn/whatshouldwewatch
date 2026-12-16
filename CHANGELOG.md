@@ -8,6 +8,14 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.5.1 – 16. Dezember 2026
+
+**Behoben**
+
+- Updates kommen sofort an: Die Startdatei und die Seiten der App werden jetzt bei jedem Öffnen neu geprüft
+  (`Cache-Control: no-cache`); vorher konnte ein Browser nach einem Update noch eine Weile die alte App zeigen.
+  Programmdateien mit Hash im Namen werden dauerhaft zwischengespeichert.
+
 ## 2.5.0 – 16. Dezember 2026
 
 **Neu**
