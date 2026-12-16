@@ -57,6 +57,14 @@ Hochzählen geht mit `cd web && npm version 2.4.0 --no-git-tag-version`.
   durch direktes Lesen aus der URL behoben.
 - **Einladungen und Anmeldeschlüssel** nie in URLs an den Server schicken (Protokoll!). Sie gehören in den POST-Body,
   in Links stehen sie nur im Fragment `#`.
+- **Farben nie fest eintragen.** Akzent- und Saal-Töne immer über die Variablen (`--amber`, `--amber-rgb`,
+  `--ground`, `--ground-rgb`, `--velvet`, `--velvet-line`, `--screen`, `--mute`, `--faint`, `--stage-*`), sonst passt
+  die Stelle nicht zur gewählten Akzentfarbe. Feste Farben gibt es nur für eigene Bedeutungen (Fehler-Rot,
+  Stempel, Abstimmungsfarben).
+- **Startbild und Farben leben auch in `web/src/app.html`** (Frühskript vor dem App-Code). Wer `lib/accent.ts`
+  ändert, muss die Tabelle dort mitziehen.
+- **Die Version auf dem Handy prüfen lassen** (Über-Seite), bevor einem „geht immer noch nicht“ nachgegangen wird.
+  Alte zwischengespeicherte Fassungen haben schon einmal in die Irre geführt.
 - **Neue Collections** bekommen API-Regeln mit `@request.auth.id != '' && (…)`; Collections, die nur der Server
   benutzt, bekommen die Regel `null`.
 

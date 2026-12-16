@@ -33,6 +33,7 @@ and group votes that end the “what do we watch?” debate. The app and these d
 | 🗳️ **Abstimmung** | 👍 / 🤷 / 👎 in Echtzeit, optional mit Veto, Frist und fairem Losentscheid. Danach „Haben wir geschaut“ und Erinnerung zum Bewerten. |
 | 🤝 **Gemeinsam** | Profile vergleichen: Welche Filme habt ihr beide gesehen, wo liegt ihr weit auseinander, was wollt ihr beide noch sehen? |
 | 📺 **Wo läuft das?** | Streaming, Leihen, Kaufen in Deutschland, dazu IMDb, Rotten Tomatoes und Metacritic. |
+| 🎨 **Deine Farbe** | Sechs Akzentfarben, jede mit passender Hintergrund-Familie. Dazu bei jedem Start eine von fünf Kino-Startanimationen. |
 | 🔐 **Nur mit Einladung** | Kein Passwort, keine E-Mail: Einladungslink öffnen, Namen wählen, fertig. Deutsch und Englisch. |
 
 ## Wie die Empfehlungen entstehen

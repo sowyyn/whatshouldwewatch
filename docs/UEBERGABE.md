@@ -1,6 +1,6 @@
 # Übergabe: Stand und offene Aufgaben
 
-Stand: **16. Dezember 2026, Version 2.5.0** (live). Diese Datei ist der Einstieg, um an einem anderen Rechner
+Stand: **16. Dezember 2026, Version 2.6.0** (live). Diese Datei ist der Einstieg, um an einem anderen Rechner
 oder in einer neuen Claude-Sitzung weiterzuarbeiten. Arbeitsregeln und Fallen stehen in [../CLAUDE.md](../CLAUDE.md).
 
 ## 1. Wo was ist
@@ -42,9 +42,21 @@ Erinnerungen aus der alten Sitzung gibt es nicht; alles Nötige steht hier und i
 
 ## 3. Offene Aufgaben
 
+Zurzeit gibt es **keine offene Hauptaufgabe**. Was zuletzt erledigt wurde, steht unten. Kleinere Punkte stehen in C).
+
 ### Erledigt seit der ersten Fassung dieser Datei
 
 - **Akzentfarbe** (2.4.0): Profil → Akzentfarbe, sechs Farben, gespeichert in `users.accent` und auf dem Gerät.
+  Seit 2.5.3 färbt sie auch die Leinwand oben (`--stage-*`). Seit 2.6.0 bringt jede Farbe ihre eigene
+  **Saal-Familie** mit (Hintergrund, Flächen, Linien, Grautöne), siehe `web/src/lib/accent.ts`. **Regel:** Saal-Töne
+  nie fest eintragen, sondern immer `var(--ground)`, `rgb(var(--ground-rgb) / x)`, `var(--velvet)` usw. verwenden.
+  Die Werte stehen doppelt: in `accent.ts` und im Frühskript von `app.html`. Beide müssen gleich bleiben.
+- **App-Symbol „Samt-W“** (2.6.0): `web/static/icon.svg`, `icon-maskable.svg`, PNGs (192/512, maskable,
+  `apple-touch-icon.png`). Die PNGs wurden mit Python/PIL aus derselben Geometrie gezeichnet; bei Änderungen am SVG
+  bitte neu erzeugen. Dasselbe Symbol steht klein in `AppHeader.svelte`, dort in Akzentfarbe.
+- **Zwischenspeichern** (2.5.1): `Cache-Control: no-cache` für die Startdatei, `immutable` für `/_app/immutable/`
+  (`wsww_security.pb.js`). Vorher zeigte Firefox am Handy noch tagelang Version 2.3.1.
+- **Startbild länger** (2.5.2): Es bleibt je nach Variante 1,5–1,9 s stehen und blendet über 0,8 s aus.
 - **Aufblitzen nach dem Start** (2.5.0): In einem Handy-Video (Firefox, Android) war es Bild für Bild zu sehen.
   Das Startbild erschien am Ende des Ausblendens noch einmal kurz voll. Behoben: Das Ausblenden steuert jetzt das
   Skript per `requestAnimationFrame` statt per CSS-Übergang. Ob es auf dem Handy wirklich weg ist, muss der Nutzer
@@ -110,6 +122,13 @@ Alle Details mit Datum stehen in der [CHANGELOG](../CHANGELOG.md). Eine grobe Re
    - **Rate-Limits** und `superuserIPs` gesetzt.
    - **Insider-Test:** mit zwei Testkonten, alle 60 Angriffe abgewehrt; die Testkonten sind wieder gelöscht.
 7. **2.3.0–2.3.1:** Startbild „Licht aus, Leinwand an“, danach ruhiger Übergang in die Startseite.
+8. **2.4.0–2.6.0:**
+   - wählbare Akzentfarbe
+   - fünf zufällige Startanimationen
+   - Flackern behoben
+   - Cache-Header
+   - Saal-Familien je Farbe
+   - App-Symbol „Samt-W“
 
 ## 5. Sicherheitsstand (16.12.)
 
