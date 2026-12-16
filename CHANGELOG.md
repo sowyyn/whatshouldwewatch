@@ -8,6 +8,18 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.4.0 – 16. Dezember 2026
+
+**Neu**
+
+- **Akzentfarbe wählbar** (Profil → Akzentfarbe): Bernstein, Lila, Rosé, Türkis, Grün oder Blau. Gilt sofort, für
+  Knöpfe, Auswahl, Sterne, Lichtschein und Startbild, und wird am Konto gespeichert (auf allen Geräten gleich).
+
+**Behoben**
+
+- Kein kurzes Aufblitzen des Schriftzugs mehr nach dem Startbild: Es wartet auf die Schriften und hält seine
+  Animation beim Ausblenden im Endzustand fest.
+
 ## 2.3.1 – 16. Dezember 2026
 
 **Verbessert**

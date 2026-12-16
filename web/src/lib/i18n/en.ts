@@ -548,7 +548,15 @@ const en: Record<MessageKey, string> = {
 	'stats.topWatchlist': "On most watchlists",
 	'stats.genres': "Seen by genre",
 	'stats.people': "{n} people",
-	'stats.privacy': "Titles only show up here once at least two people have added them."
+	'stats.privacy': "Titles only show up here once at least two people have added them.",
+	'accent.title': "Accent colour",
+	'accent.lead': "The colour for buttons, selections and stars. Applies on all your devices.",
+	'accent.bernstein': "Amber",
+	'accent.lila': "Purple",
+	'accent.rose': "Rose",
+	'accent.tuerkis': "Turquoise",
+	'accent.gruen': "Green",
+	'accent.blau': "Blue"
 };
 
 export default en;

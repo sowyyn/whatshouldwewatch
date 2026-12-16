@@ -203,7 +203,7 @@
 		overflow: hidden;
 		background: var(--velvet);
 		box-shadow:
-			0 30px 50px -30px rgba(240, 166, 74, 0.45),
+			0 30px 50px -30px rgb(var(--amber-rgb) / 0.45),
 			0 10px 20px -12px rgba(0, 0, 0, 0.8);
 	}
 	.face img {

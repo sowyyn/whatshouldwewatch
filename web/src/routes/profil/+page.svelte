@@ -7,6 +7,8 @@
 	import ServicePicker from '#lib/components/ServicePicker.svelte';
 	import TopShelf from '#lib/components/TopShelf.svelte';
 	import { readTop } from '#lib/top10.ts';
+	import { ACCENTS, applyAccent, currentAccent } from '#lib/accent.ts';
+	import type { MessageKey } from '#lib/i18n/de.ts';
 
 	const topMovies = $derived(readTop(auth.user, 'movie'));
 	const topSeries = $derived(readTop(auth.user, 'tv'));
@@ -36,6 +38,18 @@
 			await auth.updateProfile({ language: code });
 		} catch {
 			/* lokal gilt die Wahl trotzdem */
+		}
+	}
+
+	// --- Akzentfarbe: wirkt sofort, wird am Konto gespeichert (gilt dann auf allen Geräten) ---
+	let accent = $state(auth.user?.accent || currentAccent());
+	async function setAccent(key: string) {
+		accent = key;
+		applyAccent(key);
+		try {
+			await auth.updateProfile({ accent: key });
+		} catch {
+			/* auf diesem Gerät gilt die Wahl trotzdem */
 		}
 	}
 
@@ -126,6 +140,27 @@
 				</button>
 			{/each}
 		</div>
+	</section>
+
+	<section class="panel" aria-labelledby="accent-h">
+		<h2 id="accent-h">{t('accent.title')}</h2>
+		<p class="accent-lead">{t('accent.lead')}</p>
+		<div class="swatches" role="radiogroup" aria-labelledby="accent-h">
+			{#each ACCENTS as a (a.key)}
+				<button
+					role="radio"
+					aria-checked={accent === a.key}
+					aria-label={t(`accent.${a.key}` as MessageKey)}
+					title={t(`accent.${a.key}` as MessageKey)}
+					onclick={() => setAccent(a.key)}
+				>
+					<span class="dot" style:background={a.color} style:color={a.ink}>
+						{#if accent === a.key}<Icon name="check" size={18} />{/if}
+					</span>
+				</button>
+			{/each}
+		</div>
+		<p class="accent-name">{t(`accent.${accent}` as MessageKey)}</p>
 	</section>
 
 	<ServicePicker />
@@ -254,6 +289,44 @@
 	.segmented button[aria-checked='true'] {
 		background: var(--amber);
 		color: var(--amber-ink);
+	}
+	.accent-lead {
+		color: var(--mute);
+	}
+	.swatches {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin-left: -4px;
+	}
+	/* 48px Tippfläche, 36px sichtbarer Farbtupfer */
+	.swatches button {
+		width: 48px;
+		height: 48px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+	}
+	.dot {
+		width: 36px;
+		height: 36px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 1px rgba(20, 10, 14, 0.25);
+		transition: transform 0.2s var(--ease-out);
+	}
+	.swatches button:hover .dot {
+		transform: scale(1.08);
+	}
+	.swatches button[aria-checked='true'] .dot {
+		box-shadow:
+			0 0 0 2px var(--velvet),
+			0 0 0 4px var(--screen);
+	}
+	.accent-name {
+		font-size: 14px;
+		color: var(--mute);
 	}
 	.foot {
 		display: flex;

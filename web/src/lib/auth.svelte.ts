@@ -1,4 +1,5 @@
 import { ClientResponseError, type RecordModel } from 'pocketbase';
+import { applyAccent } from '#lib/accent.ts';
 import { pb } from '#lib/pocketbase.ts';
 import { i18n, type Locale } from '#lib/i18n/index.svelte.ts';
 
@@ -13,6 +14,8 @@ export interface User extends RecordModel {
 	genres?: string[];
 	/** Genres, die die Person weniger sehen will */
 	genres_less?: string[];
+	/** gewählte Akzentfarbe (lib/accent.ts), leer = Bernstein */
+	accent?: string;
 	/** darf den Admin-Bereich sehen (nur über den Server setzbar) */
 	admin?: boolean;
 	/** Top 10 (siehe top10.ts) */
@@ -25,6 +28,8 @@ let loginKey = $state<string | null>(localStorage.getItem(KEY_STORAGE));
 
 pb.authStore.onChange((_token, record) => {
 	user = pb.authStore.isValid ? (record as User) : null;
+	// Akzentfarbe des Kontos übernehmen (gilt so auf allen Geräten)
+	if (user?.accent) applyAccent(user.accent);
 });
 
 function rememberKey(key: string) {
@@ -111,7 +116,9 @@ export const auth = {
 		return { link: `${location.origin}/einladung#token=${res.token}`, expiresAt: res.expiresAt };
 	},
 
-	async updateProfile(data: Partial<Pick<User, 'name' | 'language' | 'services' | 'genres' | 'genres_less' | 'top_movie' | 'top_tv'>>) {
+	async updateProfile(
+		data: Partial<Pick<User, 'name' | 'language' | 'services' | 'genres' | 'genres_less' | 'top_movie' | 'top_tv' | 'accent'>>
+	) {
 		if (!user) return;
 		const record = await pb.collection('users').update<User>(user.id, data);
 		pb.authStore.save(pb.authStore.token, record);

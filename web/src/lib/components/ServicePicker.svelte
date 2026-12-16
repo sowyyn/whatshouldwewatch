@@ -146,7 +146,7 @@
 	}
 	.service.on {
 		border-color: var(--amber);
-		background: rgba(240, 166, 74, 0.1);
+		background: rgb(var(--amber-rgb) / 0.1);
 	}
 	.service img {
 		width: 44px;

@@ -138,7 +138,7 @@ Eine Kinosaal-Palette: samtige Rot-Schwarz-Töne als Raum, warmes Weiß als Lein
 - **Leise** (faint): Zähler, Trennpunkte, inaktive Tabs, leere Sterne, Fußzeile. Nur für Nebensachen; nicht für Fließtext.
 
 ### Named Rules
-**Die Gang-Licht-Regel.** Bernstein ist die einzige Akzentfarbe und bedeutet immer „hier handeln“ oder „das gehört dir“. Nie dekorativ, nie für Flächen größer als ein Knopf (Ausnahme: der Lichtwurf mit ≤ 22 % Deckkraft).
+**Die Gang-Licht-Regel.** Bernstein ist die Standard-Akzentfarbe; jede Person kann im Profil eine andere wählen (Lila, Rosé, Türkis, Grün, Blau – nie Rot), dann ersetzt diese das Bernstein überall. Es gibt immer genau eine Akzentfarbe und bedeutet immer „hier handeln“ oder „das gehört dir“. Nie dekorativ, nie für Flächen größer als ein Knopf (Ausnahme: der Lichtwurf mit ≤ 22 % Deckkraft).
 
 **Die Samt-statt-Grau-Regel.** Linien, Flächen und Hover-Hintergründe kommen aus der Samt-Familie. Kein neutrales Grau, kein reines Schwarz.
 

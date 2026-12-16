@@ -546,7 +546,15 @@ const de = {
 	'stats.topWatchlist': "Auf den meisten Watchlists",
 	'stats.genres': "Gesehen nach Genre",
 	'stats.people': "{n} Personen",
-	'stats.privacy': "Titel erscheinen hier erst, wenn mindestens zwei Personen sie eingetragen haben."
+	'stats.privacy': "Titel erscheinen hier erst, wenn mindestens zwei Personen sie eingetragen haben.",
+	'accent.title': "Akzentfarbe",
+	'accent.lead': "Die Farbe für Knöpfe, Auswahl und Sterne. Gilt auf all deinen Geräten.",
+	'accent.bernstein': "Bernstein",
+	'accent.lila': "Lila",
+	'accent.rose': "Rosé",
+	'accent.tuerkis': "Türkis",
+	'accent.gruen': "Grün",
+	'accent.blau': "Blau"
 } as const;
 
 export default de;

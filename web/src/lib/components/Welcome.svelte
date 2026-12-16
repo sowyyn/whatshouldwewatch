@@ -25,7 +25,7 @@
 		top: 100%;
 		height: 300px;
 		pointer-events: none;
-		background: radial-gradient(70% 70% at 50% 0%, rgba(240, 166, 74, 0.2), rgba(240, 166, 74, 0.06) 45%, transparent 75%);
+		background: radial-gradient(70% 70% at 50% 0%, rgb(var(--amber-rgb) / 0.2), rgb(var(--amber-rgb) / 0.06) 45%, transparent 75%);
 	}
 	.screen {
 		position: relative;
@@ -39,7 +39,7 @@
 		padding: 24px 20px;
 		background: linear-gradient(180deg, #6b3d18 0%, #3a2112 55%, #1e100c 100%);
 		box-shadow:
-			0 46px 60px -44px rgba(240, 166, 74, 0.55),
+			0 46px 60px -44px rgb(var(--amber-rgb) / 0.55),
 			0 12px 30px -12px rgba(0, 0, 0, 0.6);
 	}
 	.ticket {

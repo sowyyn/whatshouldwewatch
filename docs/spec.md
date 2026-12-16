@@ -44,7 +44,10 @@ Vorerst ist die App privat und nicht-kommerziell. Ob mehr daraus wird, ist offen
   Link werden beendet.
 - Anzeige anderer Personen: Anzeigename plus farbiges Kürzel aus den Initialen.
 - Profil-Einstellungen: Anzeigename, Sprache (Deutsch/Englisch), eigene Streamingdienste,
-  Genres (werden beim ersten Wischen abgefragt), Top 10, eigene Einladungen.
+  Genres (werden beim ersten Wischen abgefragt), Top 10, eigene Einladungen, **Akzentfarbe**.
+- **Akzentfarbe:** Bernstein (Standard), Lila, Rosé, Türkis, Grün oder Blau (`web/src/lib/accent.ts`, alle mit
+  geprüftem Kontrast). Sie ersetzt das Bernstein überall und wird in `users.accent` und auf dem Gerät gespeichert,
+  damit schon das Startbild passt.
 - **Genres in drei Stufen:** Antippen schaltet ein Genre von neutral auf **mag ich**, dann auf
   **weniger davon** und zurück. „Mag ich“ kommt beim Wischen doppelt so oft und hebt Empfehlungen an;
   „weniger davon“ fliegt aus dem Wischstapel und halbiert Empfehlungen mit diesem Genre.

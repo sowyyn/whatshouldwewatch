@@ -558,7 +558,7 @@
 		overflow: hidden;
 		background: var(--velvet);
 		box-shadow:
-			0 40px 60px -40px rgba(240, 166, 74, 0.5),
+			0 40px 60px -40px rgb(var(--amber-rgb) / 0.5),
 			0 14px 30px -14px rgba(0, 0, 0, 0.8);
 	}
 	.card img {

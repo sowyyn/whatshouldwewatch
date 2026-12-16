@@ -209,7 +209,7 @@
 		top: 100%;
 		height: 320px;
 		pointer-events: none;
-		background: radial-gradient(70% 70% at 50% 0%, rgba(240, 166, 74, 0.18), rgba(240, 166, 74, 0.05) 45%, transparent 75%);
+		background: radial-gradient(70% 70% at 50% 0%, rgb(var(--amber-rgb) / 0.18), rgb(var(--amber-rgb) / 0.05) 45%, transparent 75%);
 	}
 	.screen {
 		position: relative;
@@ -221,7 +221,7 @@
 		align-items: flex-end;
 		background: linear-gradient(180deg, #4a2a14 0%, #2a160e 60%, #1a0d0b 100%);
 		box-shadow:
-			0 46px 60px -44px rgba(240, 166, 74, 0.55),
+			0 46px 60px -44px rgb(var(--amber-rgb) / 0.55),
 			0 12px 30px -12px rgba(0, 0, 0, 0.6);
 	}
 	.skeleton {

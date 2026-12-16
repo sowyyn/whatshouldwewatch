@@ -29,6 +29,7 @@
 	--amber: #f0a64a; /* Gang-Licht: Hauptaktion und Auswahl */
 	--amber-hover: #f6b866;
 	--amber-ink: #2a1606;
+	--amber-rgb: 240 166 74; /* dieselbe Farbe für Lichtwurf und Schatten; die Akzentfarbe (lib/accent.ts) setzt alle vier */
 
 	/* Schrift */
 	--font-display: 'Big Shoulders Display', system-ui, sans-serif;

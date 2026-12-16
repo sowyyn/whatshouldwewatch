@@ -11,6 +11,27 @@
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon.svg" />
 		<link rel="preload" href="%sveltekit.assets%/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin />
 		%sveltekit.head%
+		<script>
+			// gewählte Akzentfarbe sofort setzen (gleiche Werte wie in src/lib/accent.ts), damit schon das Startbild passt
+			(function () {
+				var c = {
+					lila: ['#b79bff', '#cab4ff', '#1c1033', '183 155 255'],
+					rose: ['#f28fb4', '#f6afca', '#2e0d1b', '242 143 180'],
+					tuerkis: ['#5ccfc3', '#80dcd3', '#05231f', '92 207 195'],
+					gruen: ['#9ad27c', '#b3df9b', '#122507', '154 210 124'],
+					blau: ['#89b3ff', '#a8c7ff', '#0a1832', '137 179 255']
+				};
+				try {
+					var a = c[localStorage.getItem('wsww.accent')];
+					if (!a) return;
+					var s = document.documentElement.style;
+					s.setProperty('--amber', a[0]);
+					s.setProperty('--amber-hover', a[1]);
+					s.setProperty('--amber-ink', a[2]);
+					s.setProperty('--amber-rgb', a[3]);
+				} catch (e) {}
+			})();
+		</script>
 		<style>
 			/* Startbild „Licht aus, Leinwand an“: steht schon vor dem App-Code und überbrückt dessen Ladezeit */
 			html {
@@ -33,6 +54,18 @@
 				/* ohne JavaScript verschwindet es von selbst (nach den 3 s Sicherheitsnetz der App) */
 				animation: splash-gone 0.5s ease-in 4s forwards;
 			}
+			/* beim Ausblenden alles im Endzustand festhalten: keine laufende Animation, die Firefox neu malen könnte */
+			#splash.out .mark,
+			#splash.out .mark span,
+			#splash.out .throw {
+				animation: none;
+				clip-path: none;
+				filter: none;
+				opacity: 1;
+			}
+			#splash.out .mark span {
+				color: var(--amber, #f0a64a);
+			}
 			/* weich in die fertige Seite überblenden */
 			#splash.out {
 				opacity: 0;
@@ -52,7 +85,7 @@
 				width: min(130vw, 760px);
 				height: 360px;
 				transform: translateX(-50%);
-				background: radial-gradient(70% 70% at 50% 0%, rgba(240, 166, 74, 0.22), rgba(240, 166, 74, 0.07) 45%, transparent 75%);
+				background: radial-gradient(70% 70% at 50% 0%, rgb(var(--amber-rgb, 240 166 74) / 0.22), rgb(var(--amber-rgb, 240 166 74) / 0.07) 45%, transparent 75%);
 				opacity: 0;
 				animation: splash-throw 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
 			}
@@ -80,7 +113,7 @@
 			}
 			@keyframes splash-we {
 				to {
-					color: #f0a64a;
+					color: var(--amber, #f0a64a);
 				}
 			}
 			@keyframes splash-throw {
@@ -102,7 +135,7 @@
 					animation: splash-throw 0.2s ease-out forwards;
 				}
 				#splash .mark span {
-					color: #f0a64a;
+					color: var(--amber, #f0a64a);
 					animation: none;
 				}
 				#splash .throw {
@@ -137,14 +170,16 @@
 				window.wsswHideSplash = function (now) {
 					if (gone) return;
 					var wait = now ? 0 : Math.max(0, (reduce ? 300 : 950) - performance.now());
-					setTimeout(function () {
+					// erst ausblenden, wenn die Schriften geladen sind (sonst springt das Logo im Kopf kurz um), höchstens 800 ms warten
+					var fonts = now || !document.fonts ? Promise.resolve() : Promise.race([Promise.all([document.fonts.load('800 24px "Big Shoulders Display"'), document.fonts.ready]), new Promise(function (r) { setTimeout(r, 800); })]);
+					fonts.then(function () { setTimeout(function () {
 						if (gone) return;
 						gone = true;
 						s.classList.add('out');
 						setTimeout(function () {
 							s.remove();
 						}, 600);
-					}, wait);
+					}, wait); });
 				};
 				if (!gone) s.addEventListener('click', function () { window.wsswHideSplash(true); });
 			})();

@@ -290,7 +290,7 @@
 		top: 100%;
 		height: 260px;
 		pointer-events: none;
-		background: radial-gradient(60% 70% at 50% 0%, rgba(240, 166, 74, 0.22), transparent 75%);
+		background: radial-gradient(60% 70% at 50% 0%, rgb(var(--amber-rgb) / 0.22), transparent 75%);
 	}
 	.screen {
 		position: relative;
@@ -303,7 +303,7 @@
 		border-radius: var(--radius-surface);
 		background: linear-gradient(180deg, #6b3d18 0%, #3a2112 55%, #1e100c 100%);
 		box-shadow:
-			0 46px 60px -44px rgba(240, 166, 74, 0.55),
+			0 46px 60px -44px rgb(var(--amber-rgb) / 0.55),
 			0 12px 30px -12px rgba(0, 0, 0, 0.6);
 	}
 	.winner-poster {
