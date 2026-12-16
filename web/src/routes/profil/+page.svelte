@@ -313,7 +313,7 @@
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		box-shadow: inset 0 0 0 1px rgba(20, 10, 14, 0.25);
+		box-shadow: inset 0 0 0 1px rgb(var(--ground-rgb) / 0.25);
 		transition: transform 0.2s var(--ease-out);
 	}
 	.swatches button:hover .dot {

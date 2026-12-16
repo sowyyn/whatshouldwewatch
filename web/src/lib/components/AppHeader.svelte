@@ -18,7 +18,19 @@
 </script>
 
 <header class="top">
-	<a class="brand" href="/" aria-label="What Should We Watch?">What Should <span aria-hidden="true">We</span> Watch?</a>
+	<a class="brand" href="/" aria-label="What Should We Watch?">
+		<!-- App-Symbol „Samt-W“ (wie static/icon.svg), hier in der gewählten Akzentfarbe -->
+		<svg class="logo" viewBox="0 0 512 512" aria-hidden="true">
+			<defs><clipPath id="logo-clip"><rect width="512" height="512" rx="112" /></clipPath></defs>
+			<g clip-path="url(#logo-clip)">
+				<rect width="512" height="512" class="logo-bg" />
+				<path d="M60 552 L180 330 H332 L452 552 Z" class="logo-cone" />
+			</g>
+			<path transform="translate(116 120) scale(1.17)" d="M0 0H44L72 112L98 0H142L168 112L196 0H240L194 170H146L120 64L94 170H46Z" class="logo-w" />
+			<circle cx="256" cy="400" r="16" class="logo-dot" />
+		</svg>
+		<span class="brand-text">What Should <span class="we" aria-hidden="true">We</span> Watch?</span>
+	</a>
 
 	{#if showNav}
 		<nav class="top-nav" aria-label={t('nav.main')}>
@@ -50,7 +62,7 @@
 		padding: 12px var(--gutter);
 		padding-top: calc(12px + env(safe-area-inset-top));
 		min-height: 60px;
-		background: linear-gradient(var(--ground) 60%, rgba(20, 10, 14, 0));
+		background: linear-gradient(var(--ground) 60%, rgb(var(--ground-rgb) / 0));
 	}
 	.brand {
 		font: 800 21px/1 var(--font-display);
@@ -58,8 +70,42 @@
 		letter-spacing: 0.01em;
 		white-space: nowrap;
 	}
-	.brand span {
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+	.brand .we {
 		color: var(--amber);
+	}
+	.logo {
+		width: 30px;
+		height: 30px;
+		flex: none;
+	}
+	.logo-bg {
+		fill: var(--velvet);
+	}
+	.logo-cone {
+		fill: var(--amber);
+		opacity: 0.22;
+	}
+	.logo-w {
+		fill: var(--screen);
+	}
+	.logo-dot {
+		fill: var(--amber);
+	}
+	/* schmale Handys (360 px): Platz für Suche und Profil lassen */
+	@media (max-width: 389px) {
+		.brand {
+			font-size: 19px;
+			gap: 8px;
+		}
+		.logo {
+			width: 24px;
+			height: 24px;
+		}
 	}
 	.top-nav {
 		display: none;

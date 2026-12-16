@@ -1,5 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-	<rect width="512" height="512" fill="#140A0E"/>
-	<rect x="136" y="164" width="240" height="174" rx="18" fill="#F0A64A"/>
-	<path d="M218 215 L308 251 L218 287 Z" fill="#2A1606"/>
+	<!-- wie icon.svg, aber randlos und auf 80 % verkleinert (sicherer Bereich für runde/abgeschnittene Symbole) -->
+	<rect width="512" height="512" fill="#2E1119"/>
+	<g transform="translate(51.2 51.2) scale(0.8)">
+		<path d="M60 592 L180 330 H332 L452 592 Z" fill="#F0A64A" opacity=".22"/>
+		<path transform="translate(116 120) scale(1.17)" d="M0 0H44L72 112L98 0H142L168 112L196 0H240L194 170H146L120 64L94 170H46Z" fill="#F4EFE8"/>
+		<circle cx="256" cy="400" r="16" fill="#F0A64A"/>
+	</g>
 </svg>

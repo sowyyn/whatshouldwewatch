@@ -24,7 +24,7 @@
 		display: flex;
 		justify-content: space-around;
 		padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-		background: rgba(17, 8, 12, 0.94);
+		background: rgb(var(--ground-rgb) / 0.94);
 		backdrop-filter: blur(14px);
 		border-top: 1px solid var(--velvet);
 	}

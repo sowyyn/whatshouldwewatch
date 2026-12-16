@@ -21,6 +21,7 @@
 :root {
 	/* Farben */
 	--ground: #140a0e; /* Saal */
+	--ground-rgb: 20 10 14; /* derselbe Ton für halbtransparente Scrims */
 	--velvet: #2e1119; /* Samt: Flächen */
 	--velvet-line: #4a1e2a; /* Samt: Linien */
 	--screen: #f4efe8; /* Leinwandweiß: Text */
@@ -32,9 +33,9 @@
 	--amber-rgb: 240 166 74; /* dieselbe Farbe für Lichtwurf und Schatten; die Akzentfarbe (lib/accent.ts) setzt alle vier */
 	/* Leinwand: der beleuchtete Bildschirm oben auf Startseite, Titelseite, Abstimmung und Willkommen.
 	   Aus der Akzentfarbe gemischt, damit er mit jeder gewählten Farbe mitleuchtet. */
-	--stage-top: color-mix(in oklab, var(--amber) 34%, #140a0e);
-	--stage-mid: color-mix(in oklab, var(--amber) 15%, #140a0e);
-	--stage-low: color-mix(in oklab, var(--amber) 5%, #140a0e);
+	--stage-top: color-mix(in oklab, var(--amber) 34%, var(--ground));
+	--stage-mid: color-mix(in oklab, var(--amber) 15%, var(--ground));
+	--stage-low: color-mix(in oklab, var(--amber) 5%, var(--ground));
 
 	/* Schrift */
 	--font-display: 'Big Shoulders Display', system-ui, sans-serif;

@@ -144,7 +144,7 @@
 		gap: 3px;
 		padding: 3px 7px 3px 6px;
 		border-radius: var(--radius-pill);
-		background: rgba(20, 10, 14, 0.82);
+		background: rgb(var(--ground-rgb) / 0.82);
 		color: var(--screen);
 		font-size: 12px;
 		font-weight: 700;
@@ -179,7 +179,7 @@
 		border-radius: 50%;
 		display: grid;
 		place-items: center;
-		background: rgba(20, 10, 14, 0.6);
+		background: rgb(var(--ground-rgb) / 0.6);
 		border: 1.5px solid rgba(255, 255, 255, 0.75);
 		color: rgba(255, 255, 255, 0.55);
 		box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);

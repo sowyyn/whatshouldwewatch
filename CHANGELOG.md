@@ -8,6 +8,17 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.6.0 – 16. Dezember 2026
+
+**Neu**
+
+- **Neues App-Symbol „Samt-W“:** helles W auf Samt, darunter der Lichtkegel des Kinos. Für den Startbildschirm
+  jetzt auch als PNG in allen üblichen Größen (Android, iPhone). Klein auch oben in der App neben dem Titel, dort in
+  der gewählten Akzentfarbe.
+- **Hintergründe passen zur Akzentfarbe:** Jede Akzentfarbe bringt ihre eigene Saal-Familie mit (Hintergrund,
+  Flächen, Linien, Grautöne), z. B. dunkles Petrol bei Türkis oder tiefes Violett bei Lila. Gleiche Helligkeit und
+  Kontraste wie der Samt-Saal; bei Bernstein bleibt alles wie bisher.
+
 ## 2.5.3 – 16. Dezember 2026
 
 **Behoben**

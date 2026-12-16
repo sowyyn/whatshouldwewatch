@@ -219,7 +219,7 @@
 		overflow: hidden;
 		display: flex;
 		align-items: flex-end;
-		background: linear-gradient(180deg, color-mix(in oklab, var(--stage-top) 70%, #140a0e) 0%, color-mix(in oklab, var(--stage-mid) 70%, #140a0e) 60%, var(--stage-low) 100%);
+		background: linear-gradient(180deg, color-mix(in oklab, var(--stage-top) 70%, var(--ground)) 0%, color-mix(in oklab, var(--stage-mid) 70%, var(--ground)) 60%, var(--stage-low) 100%);
 		box-shadow:
 			0 46px 60px -44px rgb(var(--amber-rgb) / 0.55),
 			0 12px 30px -12px rgba(0, 0, 0, 0.6);
@@ -243,7 +243,7 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(180deg, rgba(20, 10, 14, 0) 25%, rgba(20, 10, 14, 0.6) 60%, rgba(20, 10, 14, 0.95) 100%);
+		background: linear-gradient(180deg, rgb(var(--ground-rgb) / 0) 25%, rgb(var(--ground-rgb) / 0.6) 60%, rgb(var(--ground-rgb) / 0.95) 100%);
 	}
 	.screen-body {
 		position: relative;
@@ -308,7 +308,7 @@
 	.ratings li {
 		padding: 5px 11px;
 		border-radius: var(--radius-pill);
-		background: rgba(20, 10, 14, 0.62);
+		background: rgb(var(--ground-rgb) / 0.62);
 		border: 1px solid rgba(244, 239, 232, 0.16);
 		font-size: 13px;
 	}

@@ -138,6 +138,8 @@ Eine Kinosaal-Palette: samtige Rot-Schwarz-Töne als Raum, warmes Weiß als Lein
 - **Leise** (faint): Zähler, Trennpunkte, inaktive Tabs, leere Sterne, Fußzeile. Nur für Nebensachen; nicht für Fließtext.
 
 ### Named Rules
+**Die Saal-Familie folgt der Akzentfarbe.** Samt (Bernstein-Standard) ist eine von sechs Saal-Familien; jede Akzentfarbe bringt Hintergrund, Flächen, Linien und Grautöne im eigenen Farbton mit (gleiche Helligkeit und Kontraste, `web/src/lib/accent.ts`). Feste Farbwerte für Saal-Töne sind deshalb tabu: immer `var(--ground)`, `rgb(var(--ground-rgb) / x)`, `var(--velvet)` usw.
+
 **Die Gang-Licht-Regel.** Bernstein ist die Standard-Akzentfarbe; jede Person kann im Profil eine andere wählen (Lila, Rosé, Türkis, Grün, Blau – nie Rot), dann ersetzt diese das Bernstein überall. Es gibt immer genau eine Akzentfarbe und bedeutet immer „hier handeln“ oder „das gehört dir“. Nie dekorativ, nie für Flächen größer als ein Knopf (Ausnahme: der Lichtwurf mit ≤ 22 % Deckkraft).
 
 **Die Samt-statt-Grau-Regel.** Linien, Flächen und Hover-Hintergründe kommen aus der Samt-Familie. Kein neutrales Grau, kein reines Schwarz.

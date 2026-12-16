@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-	<rect width="512" height="512" rx="112" fill="#140A0E"/>
-	<!-- Leinwand mit Lichtwurf -->
-	<path d="M96 368 L416 368 L470 470 L42 470 Z" fill="#F0A64A" opacity=".18"/>
-	<rect x="96" y="128" width="320" height="232" rx="22" fill="#F0A64A"/>
-	<path d="M206 196 L326 244 L206 292 Z" fill="#2A1606"/>
+	<!-- App-Symbol „Samt-W“: helles W auf Samt, darunter der Lichtkegel des Kinos und ein Punkt in Bernstein -->
+	<defs><clipPath id="r"><rect width="512" height="512" rx="112"/></clipPath></defs>
+	<g clip-path="url(#r)">
+		<rect width="512" height="512" fill="#2E1119"/>
+		<path d="M60 552 L180 330 H332 L452 552 Z" fill="#F0A64A" opacity=".22"/>
+	</g>
+	<path transform="translate(116 120) scale(1.17)" d="M0 0H44L72 112L98 0H142L168 112L196 0H240L194 170H146L120 64L94 170H46Z" fill="#F4EFE8"/>
+	<circle cx="256" cy="400" r="16" fill="#F0A64A"/>
 </svg>

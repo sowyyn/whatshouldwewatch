@@ -618,7 +618,7 @@
 		display: grid;
 		place-items: center;
 		border-radius: 50%;
-		background: rgba(20, 10, 14, 0.6);
+		background: rgb(var(--ground-rgb) / 0.6);
 		color: var(--screen);
 	}
 	.card-score {
@@ -643,7 +643,7 @@
 		flex-direction: column;
 		gap: 8px;
 		padding: 22px 20px 18px;
-		background: linear-gradient(180deg, rgba(20, 10, 14, 0.55), rgba(20, 10, 14, 0.9));
+		background: linear-gradient(180deg, rgb(var(--ground-rgb) / 0.55), rgb(var(--ground-rgb) / 0.9));
 	}
 	.back-body h2 {
 		font-size: clamp(24px, 6vw, 34px);
@@ -692,7 +692,7 @@
 		position: absolute;
 		inset: auto 0 0;
 		padding: 60px 18px 18px;
-		background: linear-gradient(180deg, rgba(20, 10, 14, 0), rgba(20, 10, 14, 0.92) 55%);
+		background: linear-gradient(180deg, rgb(var(--ground-rgb) / 0), rgb(var(--ground-rgb) / 0.92) 55%);
 	}
 	.caption h2 {
 		font-size: clamp(28px, 7vw, 40px);
@@ -712,7 +712,7 @@
 		border: 3px solid currentColor;
 		font: 800 26px/1 var(--font-display);
 		text-transform: uppercase;
-		background: rgba(20, 10, 14, 0.7);
+		background: rgb(var(--ground-rgb) / 0.7);
 	}
 	.stamp-seen {
 		left: 18px;

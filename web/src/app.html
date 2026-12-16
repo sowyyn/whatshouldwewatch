@@ -8,34 +8,35 @@
 		<meta name="color-scheme" content="dark" />
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 		<link rel="icon" href="%sveltekit.assets%/icon.svg" type="image/svg+xml" />
-		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon.svg" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<link rel="preload" href="%sveltekit.assets%/fonts/big-shoulders-display-latin.woff2" as="font" type="font/woff2" crossorigin />
 		%sveltekit.head%
 		<script>
 			// gewählte Akzentfarbe sofort setzen (gleiche Werte wie in src/lib/accent.ts), damit schon das Startbild passt
 			(function () {
+				// Reihenfolge: Farbe, Hover, Tinte, RGB, Saal, Saal-RGB, Samt, Samtkante, Leinwandweiß, Leise, Sehr leise
 				var c = {
-					lila: ['#b79bff', '#cab4ff', '#1c1033', '183 155 255'],
-					rose: ['#f28fb4', '#f6afca', '#2e0d1b', '242 143 180'],
-					tuerkis: ['#5ccfc3', '#80dcd3', '#05231f', '92 207 195'],
-					gruen: ['#9ad27c', '#b3df9b', '#122507', '154 210 124'],
-					blau: ['#89b3ff', '#a8c7ff', '#0a1832', '137 179 255']
+					lila: ["#b79bff", "#cab4ff", "#1c1033", "183 155 255", "#0e0c14", "14 12 20", "#1d182d", "#312848", "#f0eff5", "#b2afbd", "#817e8d"],
+					rose: ["#f28fb4", "#f6afca", "#2e0d1b", "242 143 180", "#140a0e", "20 10 14", "#2d111c", "#491e2f", "#f6edf0", "#beacb2", "#8e7a80"],
+					tuerkis: ["#5ccfc3", "#80dcd3", "#05231f", "92 207 195", "#070f0e", "7 15 14", "#05211e", "#093632", "#ebf1f0", "#a7b5b3", "#748482"],
+					gruen: ["#9ad27c", "#b3df9b", "#122507", "154 210 124", "#0b0f09", "11 15 9", "#151f0f", "#24341b", "#eef1ec", "#adb4aa", "#7b8378"],
+					blau: ["#89b3ff", "#a8c7ff", "#0a1832", "137 179 255", "#0a0e14", "10 14 20", "#121c2e", "#1f2e4a", "#edf0f6", "#abb2be", "#79808d"]
 				};
 				try {
 					var a = c[localStorage.getItem('wsww.accent')];
 					if (!a) return;
 					var s = document.documentElement.style;
-					s.setProperty('--amber', a[0]);
-					s.setProperty('--amber-hover', a[1]);
-					s.setProperty('--amber-ink', a[2]);
-					s.setProperty('--amber-rgb', a[3]);
+					var names = ['--amber', '--amber-hover', '--amber-ink', '--amber-rgb', '--ground', '--ground-rgb', '--velvet', '--velvet-line', '--screen', '--mute', '--faint'];
+					for (var i = 0; i < names.length; i++) s.setProperty(names[i], a[i]);
+					var meta = document.querySelector('meta[name="theme-color"]');
+					if (meta) meta.setAttribute('content', a[4]);
 				} catch (e) {}
 			})();
 		</script>
 		<style>
 			/* Startbild (fünf Varianten, zufällig): steht schon vor dem App-Code und überbrückt dessen Ladezeit */
 			html {
-				background: #140a0e;
+				background: var(--ground, #140a0e);
 			}
 			@font-face {
 				font-family: 'WSWW Splash';
@@ -50,7 +51,7 @@
 				display: grid;
 				place-items: center;
 				overflow: hidden;
-				background: #140a0e;
+				background: var(--ground, #140a0e);
 				cursor: pointer;
 				/* ohne JavaScript verschwindet es von selbst (nach den 3 s Sicherheitsnetz der App) */
 				animation: splash-gone 0.5s ease-in 5s forwards;
@@ -78,7 +79,7 @@
 				letter-spacing: 0.005em;
 				text-transform: uppercase;
 				text-align: center;
-				color: #f4efe8;
+				color: var(--screen, #f4efe8);
 			}
 			#splash .w {
 				display: inline-block;
@@ -94,8 +95,8 @@
 				bottom: 0;
 				width: 51%;
 				z-index: 2;
-				background: #4a1e2a;
-				box-shadow: inset 0 0 60px rgba(20, 10, 14, 0.55);
+				background: var(--velvet-line, #4a1e2a);
+				box-shadow: inset 0 0 60px rgb(var(--ground-rgb, 20 10 14) / 0.55);
 			}
 			#splash .curtain.l {
 				left: 0;
@@ -179,7 +180,7 @@
 			}
 			@keyframes splash-we {
 				from {
-					color: #f4efe8;
+					color: var(--screen, #f4efe8);
 				}
 				to {
 					color: var(--amber, #f0a64a);

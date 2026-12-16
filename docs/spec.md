@@ -47,7 +47,11 @@ Vorerst ist die App privat und nicht-kommerziell. Ob mehr daraus wird, ist offen
   Genres (werden beim ersten Wischen abgefragt), Top 10, eigene Einladungen, **Akzentfarbe**.
 - **Akzentfarbe:** Bernstein (Standard), Lila, Rosé, Türkis, Grün oder Blau (`web/src/lib/accent.ts`, alle mit
   geprüftem Kontrast). Sie ersetzt das Bernstein überall und wird in `users.accent` und auf dem Gerät gespeichert,
-  damit schon das Startbild passt.
+  damit schon das Startbild passt. Jede Farbe bringt eine passende Saal-Familie mit (`--ground`, `--velvet`,
+  `--velvet-line`, `--screen`, `--mute`, `--faint`): gleiche Helligkeit und Sättigung wie der Samt-Saal in OKLCH, nur
+  im Farbton der Akzentfarbe (bei kühlen Farben etwas weniger satt). Kontraste wie beim Samt-Saal.
+- **App-Symbol „Samt-W“:** `static/icon.svg`, `icon-maskable.svg` und PNGs (192/512, maskable, `apple-touch-icon.png`).
+  Dasselbe Symbol klein in der Kopfzeile neben dem Titel, dort in Akzent- und Saalfarben.
 - **Genres in drei Stufen:** Antippen schaltet ein Genre von neutral auf **mag ich**, dann auf
   **weniger davon** und zurück. „Mag ich“ kommt beim Wischen doppelt so oft und hebt Empfehlungen an;
   „weniger davon“ fliegt aus dem Wischstapel und halbiert Empfehlungen mit diesem Genre.
