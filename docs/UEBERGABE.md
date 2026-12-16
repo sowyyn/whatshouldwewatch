@@ -56,6 +56,14 @@ Erinnerungen aus der alten Sitzung gibt es nicht; alles Nötige steht hier und i
   Canvas; das Ergebnis im Browser-Fenster per Screenshot ansehen. Springen im Video geht nicht, weil der einfache
   Server keine Range-Anfragen kann. Danach Server stoppen und Ordner löschen.
 
+### B2) Startbild flackert noch in Firefox auf Android (offen, niedrige Priorität)
+
+- Stand 2.5.1: In Firefox am PC und in Chrome am Handy (auch als installierte App) flackert nichts mehr.
+  Gemeldet ist es nur noch für **Firefox 162 auf Android**. Der Nutzer benutzt die App jetzt als Chrome-App.
+- Noch nicht geklärt: Lief dort schon 2.5.x (Versionsnummer auf der Über-Seite), oder noch eine zwischengespeicherte
+  ältere Version? Seit 2.5.1 sendet der Server `Cache-Control: no-cache` für die Startdatei.
+- Falls es weiter auftritt: ein Video aus Firefox am Handy anfordern und Bild für Bild auswerten (Tipp siehe oben).
+
 ### C) Kleinere offene Punkte
 
 - **Abstimmungen:** Laut Spezifikation 5–10 Titel, gebaut sind mindestens 2 (Empfehlung war: bei 2 bleiben). Der
