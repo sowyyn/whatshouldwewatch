@@ -1,6 +1,6 @@
 # Übergabe: Stand und offene Aufgaben
 
-Stand: **16. Dezember 2026, Version 2.3.1** (live). Diese Datei ist der Einstieg, um an einem anderen Rechner
+Stand: **16. Dezember 2026, Version 2.5.0** (live). Diese Datei ist der Einstieg, um an einem anderen Rechner
 oder in einer neuen Claude-Sitzung weiterzuarbeiten. Arbeitsregeln und Fallen stehen in [../CLAUDE.md](../CLAUDE.md).
 
 ## 1. Wo was ist
@@ -42,60 +42,19 @@ Erinnerungen aus der alten Sitzung gibt es nicht; alles Nötige steht hier und i
 
 ## 3. Offene Aufgaben
 
-### A) Akzentfarbe im Profil wählbar (gewünscht, angefangen)
+### Erledigt seit der ersten Fassung dieser Datei
 
-**Wunsch:** In den Profil-Einstellungen soll man die Akzentfarbe ändern können, also vom Bernstein-Orange
-zum Beispiel zu Lila.
-
-**Bisher gemacht:**
-- `web/src/lib/accent.ts` liegt bereit, ist aber noch **nirgends eingebunden** und wirkt deshalb noch nicht.
-- Darin stehen sechs Farben mit Hover- und Tintenfarbe: Bernstein, Lila, Rosé, Türkis, Grün, Blau.
-  Alle Kontraste sind geprüft (Farbe auf Hintergrund ≥ 7,6:1, Tinte auf Farbe ≥ 7,8:1).
-  Rot ist bewusst nicht dabei, weil DESIGN.md Rot verbietet (keine Netflix-Optik).
-- `applyAccent(key)` setzt die CSS-Variablen `--amber`, `--amber-hover`, `--amber-ink`, `--amber-rgb` am `<html>`
-  und merkt die Wahl in `localStorage` unter `wsww.accent`.
-
-**Noch zu tun:**
-1. In `web/src/lib/styles/global.css` `--amber-rgb: 240 166 74;` ergänzen und alle festen
-   `rgba(240, 166, 74, X)` durch `rgb(var(--amber-rgb) / X)` ersetzen. Betroffen sind `ServicePicker.svelte`,
-   `Welcome.svelte`, `routes/+page.svelte`, `abstimmung/[id]`, `nachtragen`, `person/[id]` und `titel/[type]/[id]`
-   (finden mit `grep -rn "240, 166, 74" web/src`).
-2. **Konto-Feld:** Eine Migration für `users.accent` anlegen (Textfeld, max. 20 Zeichen). Die updateRule erlaubt es schon,
-   weil nur admin, E-Mail, Passwort und Schlüssel gesperrt sind.
-3. In `web/src/lib/auth.svelte.ts` `accent` zum User-Typ und zu `updateProfile` hinzufügen, und in
-   `pb.authStore.onChange` `applyAccent(record.accent)` aufrufen, wenn gesetzt. Dann gilt die Farbe auch auf allen
-   anderen Geräten des Kontos.
-4. **Startbild:** In `web/src/app.html` vor dem `<style>` ein kleines Skript einfügen, das `localStorage['wsww.accent']`
-   liest und dieselben CSS-Variablen setzt. Die Farbtabelle dafür doppelt hinterlegen. Im Startbild-CSS
-   `#f0a64a` durch `var(--amber, #f0a64a)` und den Lichtwurf durch `rgb(var(--amber-rgb, 240 166 74) / .22)` ersetzen.
-5. **Profil-UI** (`web/src/routes/profil/+page.svelte`): neuer Abschnitt „Akzentfarbe“ nach „Sprache“, mit runden
-   Farbtupfern als `role="radiogroup"`, je ≥ 44px Tippfläche, Name als `aria-label`, Haken auf der gewählten Farbe.
-   Ein Klick ruft `applyAccent` auf (wirkt sofort) und `auth.updateProfile({ accent })`.
-6. i18n-Texte in `de.ts`/`en.ts` (`profile.accentTitle`, `accent.bernstein` …).
-7. In DESIGN.md festhalten, dass Bernstein der Standard ist, die Person aber eine andere Akzentfarbe wählen kann.
-   Die Regel „genau eine Akzentfarbe“ bleibt.
-8. Version **2.4.0**, CHANGELOG, spec.md (Abschnitt 3.1 Profil). Das Ergebnis im Browser bei allen Farben ansehen.
-
-### B) Kurzes Aufblitzen nach dem Start (gemeldet, Ursache noch unklar)
-
-**Meldung des Nutzers** (zu Version 2.3.1): Die Startanimation ist besser, aber nachdem die Seite geladen ist, blitzt
-„für einen Frame“ der Schriftzug „What Should We Watch“ noch einmal auf.
-
-**Stand:** Das Video vom Handy (Firefox auf Android) konnte nicht angesehen werden. Es ist noch offen, **welcher**
-Schriftzug aufblitzt: das große Logo aus der Animation oder der kleine im Kopf der App. Das bitte zuerst den Nutzer
-fragen.
-
-**Vermutungen und Ideen:**
-- Kleiner Schriftzug im Kopf: Vermutlich wird die Schrift Big Shoulders Display erst kurz nach dem Startbild fertig
-  geladen, der Text blitzt in der Ersatzschrift auf und springt dann um. Gegenmittel: In `window.wsswHideSplash`
-  (in `app.html`) vor dem Ausblenden auf `document.fonts.ready` warten, mit Obergrenze. Oder in `global.css`
-  `font-display: block` für die Logo-Schrift setzen.
-- Großes Logo: Firefox malt beim Ausblenden (`#splash.out`, Deckkraft-Übergang 0,55 s) die laufenden
-  clip-path- und filter-Animationen der `.mark` eventuell kurz neu. Gegenmittel: Beim Ausblenden die Animationen der
-  `.mark` auf den Endzustand festsetzen (`animation: none; clip-path: none; filter: none`) und die Deckkraft an einem
-  eigenen Wrapper mit `will-change: opacity` ändern.
-- Das Startbild lebt in `web/src/app.html` (CSS und Skript dort). Die Startseite meldet sich in
-  `web/src/routes/+page.svelte` über `homeReady`; das Sicherheitsnetz sitzt im Layout und greift nach 3 s.
+- **Akzentfarbe** (2.4.0): Profil → Akzentfarbe, sechs Farben, gespeichert in `users.accent` und auf dem Gerät.
+- **Aufblitzen nach dem Start** (2.5.0): In einem Handy-Video (Firefox, Android) war es Bild für Bild zu sehen.
+  Das Startbild erschien am Ende des Ausblendens noch einmal kurz voll. Behoben: Das Ausblenden steuert jetzt das
+  Skript per `requestAnimationFrame` statt per CSS-Übergang. Ob es auf dem Handy wirklich weg ist, muss der Nutzer
+  bestätigen.
+- **Fünf zufällige Startanimationen** (2.5.0), siehe spec.md 3.11b.
+- **Tipp zum Ansehen von Handy-Videos** (es gibt hier weder ffmpeg noch OpenCV): Eine kleine HTML-Seite mit `<video>` ins
+  Scratchpad legen, das Video daneben kopieren und mit `python -m http.server --bind 127.0.0.1` ausliefern. Die Seite
+  spielt das Video mit `playbackRate = 0.25` ab und zeichnet per `requestVideoFrameCallback` jedes Bild auf ein
+  Canvas; das Ergebnis im Browser-Fenster per Screenshot ansehen. Springen im Video geht nicht, weil der einfache
+  Server keine Range-Anfragen kann. Danach Server stoppen und Ordner löschen.
 
 ### C) Kleinere offene Punkte
 

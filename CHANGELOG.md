@@ -8,6 +8,20 @@ Die Version steht in `web/package.json` und wird in der App auf der Über-Seite 
 - **Neue Funktion oder sichtbare Verbesserung**: `2.0.0` → `2.1.0`
 - **Kleine Korrektur** (Fehler behoben, Text, Feinschliff): `2.1.0` → `2.1.1`
 
+## 2.5.0 – 16. Dezember 2026
+
+**Neu**
+
+- **Fünf Startanimationen, bei jedem App-Start eine zufällige** (nie zweimal dieselbe hintereinander): Leinwand,
+  Projektor (sanftes Anlaufen, ohne harte Blitze), Vorhang, Wort für Wort und Ruhig. Mit „Bewegung reduzieren“
+  immer die ruhige.
+
+**Behoben**
+
+- Das Startbild blitzte nach dem Ausblenden noch einmal kurz voll auf (Firefox, im Handy-Video Bild für Bild
+  nachvollzogen). Das Ausblenden läuft jetzt Bild für Bild im Skript statt als CSS-Übergang, und die Notbremse-
+  Animation ist dabei abgeschaltet.
+
 ## 2.4.0 – 16. Dezember 2026
 
 **Neu**
